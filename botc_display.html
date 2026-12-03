@@ -63,7 +63,7 @@
     </div>
 
     <!-- Quick Utilities & Global Script Selector -->
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-2 flex-wrap">
       <!-- Direct Link / Connect Phones Button -->
       <button id="shareRoomBtn" class="px-2.5 py-1 rounded-lg bg-indigo-950 hover:bg-indigo-900 text-indigo-300 border border-indigo-700/80 text-xs font-semibold transition active:scale-95 flex items-center gap-1.5 shadow">
         <span>📱</span>
@@ -409,7 +409,7 @@
           </div>
 
           <!-- Roster Container -->
-          <div id="playerRosterContainer" class="w-full h-full relative">
+          <div id="playerRosterContainer" class="absolute inset-0 overflow-y-auto">
             <!-- Dynamically populated -->
           </div>
 
@@ -1448,11 +1448,15 @@
       } else if (count > 10) {
         cardW = 130; cardH = 76;
       }
+      if (W < 420) {
+        cardW = Math.min(cardW, Math.max(92, Math.floor((W - 40) / 2.6)));
+        cardH = Math.min(cardH, 66);
+      }
 
       const cx = W / 2;
       const cy = (H / 2) + 14;
-      const rx = Math.max(90, (W / 2) - (cardW / 2) - 16);
-      const ry = Math.max(90, (H / 2) - (cardH / 2) - 22);
+      const rx = Math.max(55, (W / 2) - (cardW / 2) - 10);
+      const ry = Math.max(65, (H / 2) - (cardH / 2) - 20);
 
       const startDeg = -155;
       const endDeg = 155;
@@ -2267,6 +2271,9 @@
       });
 
       window.addEventListener('resize', () => {
+        const active = document.activeElement;
+        const stage = document.getElementById('stageViewport');
+        if (active && stage && stage.contains(active) && /^(INPUT|TEXTAREA|SELECT)$/i.test(active.tagName)) return;
         if (state.layoutMode === 'circle') {
           renderRoster();
         }

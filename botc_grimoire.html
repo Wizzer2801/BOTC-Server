@@ -4540,6 +4540,9 @@
       });
 
       window.addEventListener('resize', () => {
+        const active = document.activeElement;
+        const stage = document.getElementById('grimoireStageViewport');
+        if (active && stage && stage.contains(active) && /^(INPUT|TEXTAREA|SELECT)$/i.test(active.tagName)) return;
         if (state.layoutMode === 'circle') renderRoster();
       });
 

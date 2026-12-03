@@ -1668,7 +1668,7 @@ window.initBotcDashboard = function(opts = {}) {
         inset: 0 !important;
         touch-action: pan-y;
       }
-      @media (max-width: 767px) {
+      @media (max-width: 900px) {
         #botcDashboardGrid {
           display: flex !important;
           flex-direction: column !important;
@@ -1831,11 +1831,28 @@ window.initBotcDashboard = function(opts = {}) {
   };
 
   let resizeRaf = null;
+  let pendingCircleResize = false;
+  const circleEl = document.querySelector(circleSelector);
+  const isEditingInsideCircle = () => {
+    const active = document.activeElement;
+    if (!active || !circleEl || !circleEl.contains(active)) return false;
+    const tag = (active.tagName || '').toLowerCase();
+    return tag === 'input' || tag === 'textarea' || tag === 'select';
+  };
   const triggerCircleResize = () => {
     if (typeof onCircleResize !== 'function') return;
+    if (isEditingInsideCircle()) {
+      pendingCircleResize = true;
+      return;
+    }
     if (resizeRaf) cancelAnimationFrame(resizeRaf);
     resizeRaf = requestAnimationFrame(() => {
       resizeRaf = null;
+      if (isEditingInsideCircle()) {
+        pendingCircleResize = true;
+        return;
+      }
+      pendingCircleResize = false;
       onCircleResize();
     });
   };
@@ -1847,10 +1864,19 @@ window.initBotcDashboard = function(opts = {}) {
   grid.on('resizestop', triggerCircleResize);
   grid.on('dragstop', triggerCircleResize);
 
-  const circleEl = document.querySelector(circleSelector);
-  if (circleEl && typeof ResizeObserver !== 'undefined') {
-    const ro = new ResizeObserver(triggerCircleResize);
-    ro.observe(circleEl);
+  if (circleEl) {
+    circleEl.addEventListener('focusout', () => {
+      if (!pendingCircleResize) return;
+      setTimeout(() => {
+        if (pendingCircleResize && !isEditingInsideCircle()) {
+          triggerCircleResize();
+        }
+      }, 100);
+    });
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(triggerCircleResize);
+      ro.observe(circleEl);
+    }
   }
 
   // Load server-saved default layout if available (syncs across machines)
@@ -2233,4 +2259,26 @@ window.botcTheme = (function() {
   }
 
   return { apply, toggle, isParchment };
+})();
+
+// Scroll focused inputs/textareas into view when on-screen keyboard opens
+(function() {
+  const scrollFocusedIntoView = (el) => {
+    if (!el || typeof el.scrollIntoView !== 'function') return;
+    const tag = (el.tagName || '').toLowerCase();
+    if (tag !== 'textarea' && tag !== 'input') return;
+    setTimeout(() => {
+      try {
+        el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      } catch (e) {
+        el.scrollIntoView(false);
+      }
+    }, 280);
+  };
+  document.addEventListener('focusin', (e) => scrollFocusedIntoView(e.target));
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', () => {
+      if (document.activeElement) scrollFocusedIntoView(document.activeElement);
+    });
+  }
 })();
