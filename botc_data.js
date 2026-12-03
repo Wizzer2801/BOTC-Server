@@ -1674,14 +1674,27 @@ window.initBotcDashboard = function(opts = {}) {
         gap: 0.75rem !important;
         height: auto !important;
       }
-      .grid-stack.gs-1 > .grid-stack-item {
+      .grid-stack.gs-2 {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.75rem !important;
+        align-items: start !important;
+        height: auto !important;
+      }
+      .grid-stack.gs-1 > .grid-stack-item,
+      .grid-stack.gs-2 > .grid-stack-item {
         position: relative !important;
         top: auto !important;
         left: auto !important;
         width: 100% !important;
         height: auto !important;
       }
-      .grid-stack.gs-1 > .grid-stack-item > .grid-stack-item-content {
+      .grid-stack.gs-2 > .grid-stack-item[gs-id="tile-circle"],
+      .grid-stack.gs-2 > .grid-stack-item[gs-id="tile-town-circle"] {
+        grid-column: span 2;
+      }
+      .grid-stack.gs-1 > .grid-stack-item > .grid-stack-item-content,
+      .grid-stack.gs-2 > .grid-stack-item > .grid-stack-item-content {
         position: relative !important;
         height: auto !important;
         overflow: visible !important;
@@ -1689,6 +1702,10 @@ window.initBotcDashboard = function(opts = {}) {
       .grid-stack.gs-1 #stageViewport,
       .grid-stack.gs-1 #phoneCircleViewport {
         min-height: 360px;
+      }
+      .grid-stack.gs-2 #stageViewport,
+      .grid-stack.gs-2 #phoneCircleViewport {
+        min-height: 460px;
       }
       .botc-drag-handle { cursor: grab; user-select: none; touch-action: none; }
       .botc-drag-handle:active { cursor: grabbing; }
@@ -2147,7 +2164,8 @@ window.botcTheme = (function() {
       html.botc-parchment [class*="text-amber-100"],
       html.botc-parchment [class*="text-amber-200"],
       html.botc-parchment [class*="text-amber-300"],
-      html.botc-parchment [class*="text-amber-400"] {
+      html.botc-parchment [class*="text-amber-400"],
+      html.botc-parchment [class*="text-yellow-300"] {
         color: #78350f !important;
       }
       html.botc-parchment [class*="bg-sky-950"],
