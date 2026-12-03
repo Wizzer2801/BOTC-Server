@@ -1643,7 +1643,7 @@ window.initBotcDashboard = function(opts = {}) {
     storageKey = 'botc_dashboard_layout_v1',
     pageKey = '',
     column = 12,
-    columnOpts = { layout: 'moveScale', breakpoints: [{ w: 960, c: 1 }, { w: 1200, c: 2 }] },
+    columnOpts = null,
     circleSelector = '#stageViewport',
     onCircleResize = null,
     resetBtnId = 'resetLayoutBtn',
@@ -1668,44 +1668,61 @@ window.initBotcDashboard = function(opts = {}) {
         inset: 0 !important;
         touch-action: pan-y;
       }
-      .grid-stack.gs-1 {
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 0.75rem !important;
-        height: auto !important;
+      @media (max-width: 767px) {
+        #botcDashboardGrid {
+          display: flex !important;
+          flex-direction: column !important;
+          gap: 0.75rem !important;
+          height: auto !important;
+        }
+        #botcDashboardGrid > .grid-stack-item {
+          position: relative !important;
+          top: auto !important;
+          left: auto !important;
+          width: 100% !important;
+          height: auto !important;
+          min-width: 0 !important;
+        }
+        #botcDashboardGrid > .grid-stack-item > .grid-stack-item-content {
+          position: relative !important;
+          height: auto !important;
+          overflow: visible !important;
+        }
+        #botcDashboardGrid #stageViewport,
+        #botcDashboardGrid #grimoireStageViewport {
+          min-height: 360px;
+        }
       }
-      .grid-stack.gs-2 {
-        display: grid !important;
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        gap: 0.75rem !important;
-        align-items: start !important;
-        height: auto !important;
-      }
-      .grid-stack.gs-1 > .grid-stack-item,
-      .grid-stack.gs-2 > .grid-stack-item {
-        position: relative !important;
-        top: auto !important;
-        left: auto !important;
-        width: 100% !important;
-        height: auto !important;
-      }
-      .grid-stack.gs-2 > .grid-stack-item[gs-id="tile-circle"],
-      .grid-stack.gs-2 > .grid-stack-item[gs-id="tile-town-circle"] {
-        grid-column: span 2;
-      }
-      .grid-stack.gs-1 > .grid-stack-item > .grid-stack-item-content,
-      .grid-stack.gs-2 > .grid-stack-item > .grid-stack-item-content {
-        position: relative !important;
-        height: auto !important;
-        overflow: visible !important;
-      }
-      .grid-stack.gs-1 #stageViewport,
-      .grid-stack.gs-1 #phoneCircleViewport {
-        min-height: 360px;
-      }
-      .grid-stack.gs-2 #stageViewport,
-      .grid-stack.gs-2 #phoneCircleViewport {
-        min-height: 460px;
+      @media (min-width: 768px) and (max-width: 1280px),
+             (min-width: 768px) and (max-width: 1400px) and (pointer: coarse) {
+        #botcDashboardGrid {
+          display: grid !important;
+          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+          gap: 0.75rem !important;
+          align-items: start !important;
+          height: auto !important;
+        }
+        #botcDashboardGrid > .grid-stack-item {
+          position: relative !important;
+          top: auto !important;
+          left: auto !important;
+          width: 100% !important;
+          height: auto !important;
+          min-width: 0 !important;
+        }
+        #botcDashboardGrid > .grid-stack-item[gs-id="tile-circle"],
+        #botcDashboardGrid > .grid-stack-item[gs-id="tile-town-circle"] {
+          grid-column: span 2 !important;
+        }
+        #botcDashboardGrid > .grid-stack-item > .grid-stack-item-content {
+          position: relative !important;
+          height: auto !important;
+          overflow: visible !important;
+        }
+        #botcDashboardGrid #stageViewport,
+        #botcDashboardGrid #grimoireStageViewport {
+          min-height: 500px;
+        }
       }
       .botc-drag-handle { cursor: grab; user-select: none; touch-action: none; }
       .botc-drag-handle:active { cursor: grabbing; }
@@ -1770,16 +1787,25 @@ window.initBotcDashboard = function(opts = {}) {
       const saved = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.nodes) ? parsed.nodes : null);
       if (parsed && typeof parsed.updatedAt === 'number') localSavedAt = parsed.updatedAt;
       if (Array.isArray(saved)) {
-        saved.forEach(item => {
-          if (!item || !item.id) return;
-          const el = gridEl.querySelector(`:scope > .grid-stack-item[gs-id="${item.id}"]`);
-          if (el) {
-            if (Number.isFinite(item.x)) el.setAttribute('gs-x', String(item.x));
-            if (Number.isFinite(item.y)) el.setAttribute('gs-y', String(item.y));
-            if (Number.isFinite(item.w)) el.setAttribute('gs-w', String(item.w));
-            if (Number.isFinite(item.h)) el.setAttribute('gs-h', String(item.h));
-          }
-        });
+        const looksCorrupted = saved.some(item =>
+          item && ((item.id === 'tile-circle' && Number(item.w) < 5) ||
+                   (item.id === 'tile-census' && Number(item.w) < 4))
+        );
+        if (looksCorrupted) {
+          localStorage.removeItem(storageKey);
+          localSavedAt = 0;
+        } else {
+          saved.forEach(item => {
+            if (!item || !item.id) return;
+            const el = gridEl.querySelector(`:scope > .grid-stack-item[gs-id="${item.id}"]`);
+            if (el) {
+              if (Number.isFinite(item.x)) el.setAttribute('gs-x', String(item.x));
+              if (Number.isFinite(item.y)) el.setAttribute('gs-y', String(item.y));
+              if (Number.isFinite(item.w)) el.setAttribute('gs-w', String(item.w));
+              if (Number.isFinite(item.h)) el.setAttribute('gs-h', String(item.h));
+            }
+          });
+        }
       }
     }
   } catch (e) {}
