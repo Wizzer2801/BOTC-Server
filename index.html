@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blood on the Clocktower - Town Square Portal</title>
+  <script src="vendor/tailwindcss.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      user-select: none;
+    }
+    .cinzel {
+      font-family: 'Cinzel', serif;
+    }
+    @keyframes pulse-slow {
+      0%, 100% { opacity: 0.35; transform: scale(1); }
+      50% { opacity: 0.65; transform: scale(1.04); }
+    }
+    .glow-backdrop {
+      animation: pulse-slow 6s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-stone-950 text-stone-200 min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 relative overflow-x-hidden selection:bg-rose-900 selection:text-white">
+
+  <!-- Atmospheric Crimson Glow -->
+  <div class="glow-backdrop pointer-events-none fixed w-[550px] h-[550px] rounded-full bg-rose-950/40 blur-3xl -z-10"></div>
+  <div class="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_center,transparent_20%,#0c0a09_85%)] -z-10"></div>
+
+  <!-- Main Portal Card -->
+  <main class="w-full max-w-3xl bg-stone-900/90 border border-stone-800 rounded-2xl p-6 sm:p-8 shadow-2xl text-center relative my-6">
+    <!-- Top Decorative Crest -->
+    <div class="mx-auto mb-4 w-14 h-14 rounded-2xl bg-rose-950/90 border border-rose-700/70 flex items-center justify-center text-2xl shadow-lg shadow-rose-950/50">
+      🩸
+    </div>
+
+    <!-- Title & Subtitle -->
+    <div class="mb-2">
+      <span class="inline-block text-[10px] px-2.5 py-0.5 rounded-full bg-rose-950 text-rose-300 border border-rose-800/80 font-bold uppercase tracking-widest mb-2">
+        Ravenswood Bluff
+      </span>
+      <h1 class="cinzel text-2xl sm:text-4xl font-black tracking-wider text-stone-100 leading-tight">
+        BLOOD ON THE CLOCKTOWER
+      </h1>
+    </div>
+
+    <p class="text-xs sm:text-sm text-stone-400 font-medium max-w-md mx-auto mb-5 leading-relaxed">
+      Town Square Dashboard, Grimoire Companion &amp; Script Reference Sheets
+    </p>
+
+    <!-- Game Room Selector (Server Active Rooms + Optional Password) -->
+    <div class="mb-5 p-3.5 rounded-2xl bg-stone-900/80 border border-stone-800/90 shadow-lg text-left">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="text-base">🚪</span>
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-stone-200">Game Room</div>
+            <div class="text-[10px] text-stone-400">Isolates your group’s game</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 flex-1 min-w-0">
+          <input id="roomCodeInput" type="text" maxlength="40" spellcheck="false" autocomplete="off"
+                 placeholder="e.g. raven-k7m3"
+                 class="flex-1 min-w-[120px] px-3 py-2 rounded-xl bg-stone-950 border border-stone-700 focus:border-amber-500 focus:outline-none font-mono text-xs sm:text-sm font-bold text-amber-300 tracking-wide">
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-stone-950 border border-stone-700/80 text-xs font-bold text-stone-300 cursor-pointer hover:border-amber-600/70 transition shrink-0" title="Optional: protect this room with a password">
+            <input id="roomPasswordCheck" type="checkbox" class="accent-amber-500 w-3.5 h-3.5 cursor-pointer">
+            <span id="roomPasswordLabel">🔒 Password</span>
+          </label>
+          <button id="newRoomBtn" type="button" title="Generate a fresh random room code"
+                  class="px-3 py-2 rounded-xl bg-amber-950/70 hover:bg-amber-900/80 border border-amber-700/70 text-amber-200 text-xs font-bold transition active:scale-95 shrink-0 flex items-center gap-1.5">
+            <span>🎲</span>
+            <span>New</span>
+          </button>
+          <button id="copyRoomUrlBtn" type="button" title="Copy shareable room link"
+                  class="px-3 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-700 text-stone-200 text-xs font-bold transition active:scale-95 shrink-0">
+            Copy
+          </button>
+        </div>
+      </div>
+      <div id="activeRoomsRow" class="mt-2.5 pt-2.5 border-t border-stone-800/80 flex flex-wrap items-center gap-1.5">
+        <span class="text-[10px] font-semibold uppercase tracking-wider text-stone-400 mr-1 flex items-center gap-1">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse inline-block"></span>
+          <span>Active Rooms:</span>
+        </span>
+        <span id="activeRoomsEmpty" class="text-[10px] text-stone-500 italic">Checking active rooms...</span>
+      </div>
+    </div>
+
+    <!-- Primary Actions: Launch Main Display, Player Phone & Storyteller Grimoire -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8">
+      <a id="launchDisplayLink" href="botc_display.html"
+         class="group w-full py-4 px-5 rounded-xl bg-gradient-to-r from-rose-900 via-rose-800 to-rose-900 hover:from-rose-800 hover:via-rose-700 hover:to-rose-800 text-stone-100 border border-rose-600/80 shadow-xl shadow-rose-950/60 transition-all duration-200 active:scale-[0.98] flex items-center gap-3">
+        <span class="text-2xl">📺</span>
+        <div class="text-left min-w-0">
+          <div class="cinzel text-sm sm:text-base font-extrabold tracking-wide text-white group-hover:text-amber-200 transition-colors">
+            Launch Main Display
+          </div>
+          <div class="text-[11px] text-rose-200/80 font-medium truncate">
+            Open BOTC-Display for TV
+          </div>
+        </div>
+        <span class="ml-auto text-rose-300 group-hover:translate-x-1 transition-transform text-lg">→</span>
+      </a>
+
+      <a id="launchPhoneLink" href="botc_phone.html"
+         class="group w-full py-4 px-5 rounded-xl bg-gradient-to-r from-emerald-950 via-emerald-900 to-emerald-950 hover:from-emerald-900 hover:via-emerald-800 hover:to-emerald-900 text-stone-100 border border-emerald-600/80 shadow-xl shadow-emerald-950/60 transition-all duration-200 active:scale-[0.98] flex items-center gap-3">
+        <span class="text-2xl">📱</span>
+        <div class="text-left min-w-0">
+          <div class="cinzel text-sm sm:text-base font-extrabold tracking-wide text-white group-hover:text-emerald-200 transition-colors">
+            Player Phone
+          </div>
+          <div class="text-[11px] text-emerald-200/80 font-medium truncate">
+            Claim Seat &amp; Secret Role
+          </div>
+        </div>
+        <span class="ml-auto text-emerald-300 group-hover:translate-x-1 transition-transform text-lg">→</span>
+      </a>
+
+      <a id="launchGrimoireLink" href="botc_grimoire.html"
+         class="group w-full py-4 px-5 rounded-xl bg-gradient-to-r from-purple-950 via-purple-900 to-purple-950 hover:from-purple-900 hover:via-purple-800 hover:to-purple-900 text-stone-100 border border-purple-600/80 shadow-xl shadow-purple-950/60 transition-all duration-200 active:scale-[0.98] flex items-center gap-3">
+        <span class="text-2xl">📖</span>
+        <div class="text-left min-w-0">
+          <div class="cinzel text-sm sm:text-base font-extrabold tracking-wide text-white group-hover:text-purple-200 transition-colors">
+            Storyteller Grimoire
+          </div>
+          <div class="text-[11px] text-purple-200/80 font-medium truncate">
+            Secret Roles, Tokens &amp; Setup
+          </div>
+        </div>
+        <span class="ml-auto text-purple-300 group-hover:translate-x-1 transition-transform text-lg">→</span>
+      </a>
+    </div>
+
+    <!-- Scripts, Characters & Reference Section -->
+    <section class="text-left pt-6 border-t border-stone-800/90 space-y-3">
+      <!-- Scripts & Characters Side-by-Side -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- Loaded Game Scripts Popup Button -->
+        <button id="openScriptsModalBtn" type="button" class="w-full text-left group p-3.5 rounded-xl bg-gradient-to-r from-rose-950/60 via-stone-950/90 to-amber-950/50 hover:from-rose-900/60 hover:to-amber-900/50 border border-rose-800/70 hover:border-rose-500 transition flex items-center justify-between shadow-md active:scale-[0.99] cursor-pointer">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="text-xl">📜</span>
+            <div class="min-w-0">
+              <div class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-rose-300 transition-colors truncate">Loaded Game Scripts</div>
+              <div class="text-[10px] text-stone-300">16 Scripts (3 Base + 13 Custom)</div>
+            </div>
+          </div>
+          <span class="text-rose-400 group-hover:text-rose-200 group-hover:translate-x-1 transition-all text-xs font-bold ml-2 whitespace-nowrap">Browse →</span>
+        </button>
+
+        <!-- All Characters -->
+        <a href="botc_characters.html" class="group p-3.5 rounded-xl bg-gradient-to-r from-purple-950/60 via-stone-950/90 to-indigo-950/60 hover:from-purple-900/60 hover:to-indigo-900/60 border border-purple-800/70 hover:border-purple-500 transition flex items-center justify-between shadow-md active:scale-[0.99]">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="text-xl">🎭</span>
+            <div class="min-w-0">
+              <div class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-purple-300 transition-colors truncate">All Characters</div>
+              <div class="text-[10px] text-stone-300">Full Almanac Across All Scripts</div>
+            </div>
+          </div>
+          <span class="text-purple-400 group-hover:text-purple-200 group-hover:translate-x-1 transition-all text-sm font-bold ml-2">→</span>
+        </a>
+      </div>
+
+      <!-- Features & Changes + Illustrated Manual (Full Width Below Scripts & Characters) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <a href="botc_guide.html" class="group p-3.5 rounded-xl bg-gradient-to-r from-amber-950/50 via-stone-950/90 to-indigo-950/50 hover:from-amber-900/50 hover:to-indigo-900/50 border border-amber-800/70 hover:border-amber-500 transition flex items-center justify-between shadow-md active:scale-[0.99]">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="text-xl">✨</span>
+            <div class="min-w-0">
+              <div class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-amber-300 transition-colors truncate">Features &amp; Changes</div>
+              <div class="text-[10px] text-stone-300 truncate">Interactive modes, script rules &amp; latest updates</div>
+            </div>
+          </div>
+          <span class="text-amber-400 group-hover:text-amber-200 group-hover:translate-x-1 transition-all text-sm font-bold ml-2">→</span>
+        </a>
+
+        <a href="botc_manual.html" class="group p-3.5 rounded-xl bg-gradient-to-r from-rose-950/50 via-stone-950/90 to-purple-950/50 hover:from-rose-900/50 hover:to-purple-900/50 border border-rose-800/70 hover:border-rose-500 transition flex items-center justify-between shadow-md active:scale-[0.99]">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="text-xl">🖼️</span>
+            <div class="min-w-0">
+              <div class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-rose-300 transition-colors truncate">Illustrated Manual</div>
+              <div class="text-[10px] text-stone-300 truncate">Screenshots &amp; button callouts</div>
+            </div>
+          </div>
+          <span class="text-rose-400 group-hover:text-rose-200 group-hover:translate-x-1 transition-all text-sm font-bold ml-2">→</span>
+        </a>
+      </div>
+
+      <div class="pt-1 space-y-3">
+
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-widest text-sky-400/90 mb-2 flex items-center gap-1.5">
+            <span>📦</span>
+            <span>Self-Hosted Application Bundle</span>
+          </div>
+          <button id="openDownloadModalBtn" type="button" class="w-full text-left group p-3.5 rounded-xl bg-gradient-to-r from-sky-950/60 via-stone-950/90 to-indigo-950/60 hover:from-sky-900/60 hover:to-indigo-900/60 border border-sky-800/70 hover:border-sky-500 transition flex items-center justify-between shadow-md active:scale-[0.99] cursor-pointer">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="text-xl">📦</span>
+              <div class="min-w-0">
+                <div class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-sky-300 transition-colors truncate">Download BOTC-App (.zip) &amp; System Requirements</div>
+                <div class="text-[10px] text-stone-300">Complete offline &amp; online web package with PHP sync &amp; bundled vendor libraries</div>
+              </div>
+            </div>
+            <span class="text-sky-400 group-hover:text-sky-200 group-hover:translate-x-1 transition-all text-xs font-bold ml-2 whitespace-nowrap">View &amp; Download →</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer Metadata -->
+    <footer class="mt-8 pt-4 border-t border-stone-800/50 flex items-center justify-between text-[10px] text-stone-500 font-medium">
+      <span>16 Official &amp; Custom Scripts</span>
+      <span>•</span>
+      <span>Click any script for full character reference</span>
+    </footer>
+  </main>
+
+  <!-- Loaded Game Scripts Popup Modal -->
+  <div id="scriptsModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-stone-900 border border-rose-700/80 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto text-left">
+      <div class="flex items-start justify-between gap-3 border-b border-stone-800 pb-3">
+        <div>
+          <h3 class="cinzel text-base sm:text-lg font-extrabold text-rose-300 flex items-center gap-2">
+            <span>📜</span>
+            <span>Loaded Game Scripts</span>
+          </h3>
+          <p class="text-[11px] text-stone-400 mt-0.5">Select any script to view its full character sheet &amp; Almanac links (16 Scripts Available)</p>
+        </div>
+        <button id="closeScriptsModalTopBtn" type="button" class="text-stone-400 hover:text-stone-100 text-lg font-bold px-2 leading-none">✕</button>
+      </div>
+
+      <!-- Official Base Editions -->
+      <div>
+        <div class="text-[10px] font-bold uppercase tracking-widest text-amber-400/90 mb-2 flex items-center gap-1.5">
+          <span>🏛️</span>
+          <span>Official Base Editions</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <a href="script_tb.html" class="group p-3 rounded-xl bg-stone-950/90 hover:bg-stone-800/80 border border-stone-800 hover:border-amber-700/70 transition flex items-center justify-between shadow-sm active:scale-[0.98]">
+            <div class="min-w-0">
+              <div class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-amber-300 transition-colors truncate">Trouble Brewing</div>
+              <div class="text-[10px] text-stone-400">Base Edition • 22 Roles</div>
+            </div>
+            <span class="text-stone-500 group-hover:text-amber-300 group-hover:translate-x-0.5 transition-all text-xs ml-2">→</span>
+          </a>
+
+          <a href="script_bmr.html" class="group p-3 rounded-xl bg-stone-950/90 hover:bg-stone-800/80 border border-stone-800 hover:border-amber-700/70 transition flex items-center justify-between shadow-sm active:scale-[0.98]">
+            <div class="min-w-0">
+              <div class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-amber-300 transition-colors truncate">Bad Moon Rising</div>
+              <div class="text-[10px] text-stone-400">Base Edition • 25 Roles</div>
+            </div>
+            <span class="text-stone-500 group-hover:text-amber-300 group-hover:translate-x-0.5 transition-all text-xs ml-2">→</span>
+          </a>
+
+          <a href="script_snv.html" class="group p-3 rounded-xl bg-stone-950/90 hover:bg-stone-800/80 border border-stone-800 hover:border-amber-700/70 transition flex items-center justify-between shadow-sm active:scale-[0.98]">
+            <div class="min-w-0">
+              <div class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-amber-300 transition-colors truncate">Sects &amp; Violets</div>
+              <div class="text-[10px] text-stone-400">Base Edition • 25 Roles</div>
+            </div>
+            <span class="text-stone-500 group-hover:text-amber-300 group-hover:translate-x-0.5 transition-all text-xs ml-2">→</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Custom Scripts -->
+      <div>
+        <div class="text-[10px] font-bold uppercase tracking-widest text-rose-400/90 mb-2 flex items-center gap-1.5">
+          <span>✨</span>
+          <span>Custom Scripts</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <a href="script_devout.html" class="group p-3 rounded-xl bg-stone-950/90 hover:bg-stone-800/80 border border-stone-800 hover:border-rose-700/70 transition flex items-center justify-between shadow-sm active:scale-[0.98]">
+            <div class="min-w-0">
+              <div class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-rose-300 transition-colors truncate">Devout Theists</div>
+              <div class="text-[10px] text-stone-400">Custom Script • 25 Roles</div>
+            </div>
+            <span class="text-stone-500 group-hover:text-rose-300 group-hover:translate-x-0.5 transition-all text-xs ml-2">→</span>
+          </a>
+
+          <a href="script_punchy.html" class="group p-3 rounded-xl bg-stone-950/90 hover:bg-stone-800/80 border border-stone-800 hover:border-rose-700/70 transition flex items-center justify-between shadow-sm active:scale-[0.98]">
+            <div class="min-w-0">
+              <div class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-rose-300 transition-colors truncate">Punchy</div>
+              <div class="text-[10px] text-stone-400">Custom Script • 25 Roles</div>
+            </div>
+            <span class="text-stone-500 group-hover:text-rose-300 group-hover:translate-x-0.5 transition-all text-xs ml-2">→</span>
+          </a>
+
+          <a href="script_ib.html" class="group p-3 rounded-xl bg-stone-950/90 hover:bg-stone-800/80 border border-stone-800 hover:border-rose-700/70 transition flex items-center justify-between shadow-sm active:scale-[0.98]">
+            <div class="min-w-0">
+              <div class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-rose-300 transition-colors truncate">Irrational Behaviour</div>
+              <div class="text-[10px] text-stone-400">Custom Script • 25 Roles</div>
+            </div>
+            <span class="text-stone-500 group-hover:text-rose-300 group-hover:translate-x-0.5 transition-all text-xs ml-2">→</span>
+          </a>
+
+          <a href="script_tmo.html" class="group p-3 rounded-xl bg-stone-950/90 hover:bg-stone-800/80 border border-stone-800 hover:border-rose-700/70 transition flex items-center justify-between shadow-sm active:scale-[0.98]">
+            <div class="min-w-0">
+              <div class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-rose-300 transition-colors truncate">The Midnight Oasis</div>
+              <div class="text-[10px] text-stone-400">Custom Script • 23 Roles</div>
+            </div>
+            <span class="text-stone-500 group-hover:text-rose-300 group-hover:translate-x-0.5 transition-all text-xs ml-2">→</span>
+          </a>
+
+          <a href="script_ad.html" class="group p-3 rounded-xl bg-stone-950/90 hover:bg-stone-800/80 border border-stone-800 hover:border-rose-700/70 transition flex items-center justify-between shadow-sm active:scale-[0.98]">
+            <div class="min-w-0">
+              <div class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-rose-300 transition-colors truncate">Anonymous Dishonesty</div>
+              <div class="text-[10px] text-stone-400">Custom Script • 24 Roles</div>
+            </div>
+            <span class="text-stone-500 group-hover:text-rose-300 group-hover:translate-x-0.5 transition-all text-xs ml-2">→</span>
+          </a>
+
+          <a href="script_rotmv.html" class="group p-3 rounded-xl bg-stone-950/90 hover:bg-stone-800/80 border border-stone-800 hover:border-rose-700/70 transition flex items-center justify-between shadow-sm active:scale-[0.98]">
+            <div class="min-w-0">
+              <div class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-rose-300 transition-colors truncate">Revenge of the Martian Vampires</div>
+              <div class="text-[10px] text-stone-400">Custom Script • 25 Roles</div>
+            </div>
+            <span class="text-stone-500 group-hover:text-rose-300 group-hover:translate-x-0.5 transition-all text-xs ml-2">→</span>
+          </a>
+
+          <a href="script_qm.html" class="group p-3 rounded-xl bg-stone-950/90 hover:bg-stone-800/80 border border-stone-800 hover:border-rose-700/70 transition flex items-center justify-between shadow-sm active:scale-[0.98]">
+            <div class="min-w-0">
+              <div class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-rose-300 transition-colors truncate">Quick Maths</div>
+              <div class="text-[10px] text-stone-400">Custom Script • 22 Roles</div>
+            </div>
+            <span class="text-stone-500 group-hover:text-rose-300 group-hover:translate-x-0.5 transition-all text-xs ml-2">→</span>
+          </a>
+
+          <a href="script_ec.html" class="group p-3 rounded-xl bg-stone-950/90 hover:bg-stone-800/80 border border-stone-800 hover:border-rose-700/70 transition flex items-center justify-between shadow-sm active:scale-[0.98]">
+            <div class="min-w-0">
+              <div class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-rose-300 transition-colors truncate">Extension Cord</div>
+              <div class="text-[10px] text-stone-400">Custom Script • 24 Roles</div>
+            </div>
+            <span class="text-stone-500 group-hover:text-rose-300 group-hover:translate-x-0.5 transition-all text-xs ml-2">→</span>
+          </a>
+
+          <a href="script_cf.html" class="group p-3 rounded-xl bg-stone-950/90 hover:bg-stone-800/80 border border-stone-800 hover:border-rose-700/70 transition flex items-center justify-between shadow-sm active:scale-[0.98]">
+            <div class="min-w-0">
+              <div class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-rose-300 transition-colors truncate">Catfishing</div>
+              <div class="text-[10px] text-stone-400">Custom Script • 25 Roles</div>
+            </div>
+            <span class="text-stone-500 group-hover:text-rose-300 group-hover:translate-x-0.5 transition-all text-xs ml-2">→</span>
+          </a>
+
+          <a href="script_sp.html" class="group p-3 rounded-xl bg-stone-950/90 hover:bg-stone-800/80 border border-stone-800 hover:border-rose-700/70 transition flex items-center justify-between shadow-sm active:scale-[0.98]">
+            <div class="min-w-0">
+              <div class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-rose-300 transition-colors truncate">Strings Pulling</div>
+              <div class="text-[10px] text-stone-400">TB + Marionette • 23 Roles</div>
+            </div>
+            <span class="text-stone-500 group-hover:text-rose-300 group-hover:translate-x-0.5 transition-all text-xs ml-2">→</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Teensyville (5-6 Players) -->
+      <div>
+        <div class="text-[10px] font-bold uppercase tracking-widest text-emerald-400/90 mb-2 flex items-center gap-1.5">
+          <span>🏘️</span>
+          <span>Teensyville (5–6 Players)</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <a href="script_ngj.html" class="group p-3 rounded-xl bg-stone-950/90 hover:bg-stone-800/80 border border-stone-800 hover:border-emerald-700/70 transition flex items-center justify-between shadow-sm active:scale-[0.98]">
+            <div class="min-w-0">
+              <div class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-emerald-300 transition-colors truncate">No Greater Joy</div>
+              <div class="text-[10px] text-stone-400">Teensyville • 11 Roles</div>
+            </div>
+            <span class="text-stone-500 group-hover:text-emerald-300 group-hover:translate-x-0.5 transition-all text-xs ml-2">→</span>
+          </a>
+
+          <a href="script_luf.html" class="group p-3 rounded-xl bg-stone-950/90 hover:bg-stone-800/80 border border-stone-800 hover:border-emerald-700/70 transition flex items-center justify-between shadow-sm active:scale-[0.98]">
+            <div class="min-w-0">
+              <div class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-emerald-300 transition-colors truncate">Laissez un Faire</div>
+              <div class="text-[10px] text-stone-400">Teensyville • 11 Roles</div>
+            </div>
+            <span class="text-stone-500 group-hover:text-emerald-300 group-hover:translate-x-0.5 transition-all text-xs ml-2">→</span>
+          </a>
+
+          <a href="script_oti.html" class="group p-3 rounded-xl bg-stone-950/90 hover:bg-stone-800/80 border border-stone-800 hover:border-emerald-700/70 transition flex items-center justify-between shadow-sm active:scale-[0.98]">
+            <div class="min-w-0">
+              <div class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-emerald-300 transition-colors truncate">On Thin Ice</div>
+              <div class="text-[10px] text-stone-400">Teensyville • 11 Roles</div>
+            </div>
+            <span class="text-stone-500 group-hover:text-emerald-300 group-hover:translate-x-0.5 transition-all text-xs ml-2">→</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-2 border-t border-stone-800">
+        <button id="closeScriptsModalBtn" type="button" class="px-5 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold text-xs sm:text-sm transition active:scale-95">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Download BOTC-App & System Requirements Modal -->
+  <div id="downloadAppModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-stone-900 border border-sky-800/80 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl relative text-left text-stone-200 max-h-[90vh] overflow-y-auto">
+      <button id="closeDownloadModalTopBtn" type="button" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-300 hover:text-white font-bold text-xs flex items-center justify-center transition">✕</button>
+
+      <div class="flex items-center gap-3 mb-4 pr-8">
+        <div class="w-11 h-11 rounded-xl bg-sky-950 border border-sky-700 flex items-center justify-center text-2xl flex-shrink-0 shadow">📦</div>
+        <div>
+          <span class="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-800">Complete Web Package</span>
+          <h3 class="cinzel text-base sm:text-lg font-black text-stone-100 mt-0.5">BOTC-App Deployment &amp; Requirements</h3>
+        </div>
+      </div>
+
+      <p class="text-xs text-stone-300 leading-relaxed mb-4">
+        Download the complete, self-contained <strong class="text-sky-300">BOTC-App.zip</strong> archive to host your own Town Square Display, Storyteller Grimoire, Player Companion, and Character Almanac on any local network or internet web server.
+      </p>
+
+      <!-- System Requirements Breakdown -->
+      <div class="space-y-3 mb-5 text-xs">
+        <!-- Offline / Local LAN Mode -->
+        <div class="p-3.5 rounded-xl bg-stone-950/90 border border-emerald-800/70 space-y-1.5">
+          <div class="font-bold text-emerald-300 flex items-center justify-between">
+            <span class="flex items-center gap-1.5"><span>🏠</span> <span>Offline / Local LAN Mode (Recommended for Game Night)</span></span>
+            <span class="text-[9px] uppercase px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800">No Internet Needed</span>
+          </div>
+          <ul class="text-stone-300 space-y-1 text-[11px] leading-relaxed list-disc pl-4">
+            <li><strong class="text-stone-100">Web Server + PHP 7.4 / 8.x:</strong> Host on any local HTTP server with PHP enabled (Apache, Nginx + PHP-FPM, local NAS web server, or PHP's built-in server via <code class="px-1.5 py-0.5 rounded bg-stone-900 text-amber-300 border border-stone-800 font-mono text-[10px]">php -S 0.0.0.0:8080</code>).</li>
+            <li><strong class="text-stone-100">Why PHP is Required Offline:</strong> <code class="text-emerald-300 font-mono">botc_sync.php</code> relays real-time state, secret role cards, and connected phone heartbeats directly across your local Wi-Fi/LAN with zero internet dependency.</li>
+            <li><strong class="text-stone-100">File Permissions:</strong> Standard PHP read/write access to either the app directory or the OS temp directory (<code class="font-mono text-stone-400">sys_get_temp_dir()</code>).</li>
+            <li><strong class="text-stone-100">Offline Libraries Included:</strong> Tailwind CSS, QRCode.js, and Paho MQTT are pre-bundled in the <code class="font-mono text-stone-400">vendor/</code> directory.</li>
+          </ul>
+        </div>
+
+        <!-- Online Web Server Mode -->
+        <div class="p-3.5 rounded-xl bg-stone-950/90 border border-sky-800/70 space-y-1.5">
+          <div class="font-bold text-sky-300 flex items-center justify-between">
+            <span class="flex items-center gap-1.5"><span>🌐</span> <span>Online Web Server Mode (Public / Cloud Hosting)</span></span>
+            <span class="text-[9px] uppercase px-1.5 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-800">Internet Host</span>
+          </div>
+          <ul class="text-stone-300 space-y-1 text-[11px] leading-relaxed list-disc pl-4">
+            <li><strong class="text-stone-100">PHP 7.4+ Web Hosting:</strong> Upload and extract into any web-accessible document root directory on a standard HTTP/HTTPS web server.</li>
+            <li><strong class="text-stone-100">Host Isolation &amp; Fallback Sync:</strong> Uses <code class="text-sky-300 font-mono">botc_sync.php</code> for fast server-local synchronization, with automatic hostname-scoped WebSocket MQTT fallback (<code class="font-mono text-stone-400">broker.emqx.io:8084</code>) if hosted on a static-only web server.</li>
+          </ul>
+        </div>
+
+        <!-- Single-Computer / Browser Mode -->
+        <div class="p-3 rounded-xl bg-stone-950/80 border border-stone-800 space-y-1">
+          <div class="font-bold text-amber-300 flex items-center gap-1.5">
+            <span>💻</span>
+            <span>Single-Device Multi-Tab Mode (Zero Server Setup)</span>
+          </div>
+          <p class="text-[11px] text-stone-300 leading-relaxed">
+            If running the Main Display and Storyteller Grimoire in separate browser tabs on the same computer without phones, any modern browser (Chrome, Edge, Firefox, Safari) syncs tabs automatically via <code class="font-mono text-stone-400">BroadcastChannel</code> and <code class="font-mono text-stone-400">localStorage</code>.
+          </p>
+        </div>
+      </div>
+
+      <!-- Download & Close Buttons -->
+      <div class="flex flex-col sm:flex-row items-center gap-2.5 pt-2 border-t border-stone-800">
+        <a href="BOTC-App.zip" download="BOTC-App.zip" class="w-full sm:flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-sky-700 via-sky-600 to-indigo-700 hover:from-sky-600 hover:to-indigo-600 text-white border border-sky-400/60 font-bold text-xs sm:text-sm text-center shadow-lg transition active:scale-[0.99] flex items-center justify-center gap-2">
+          <span>⬇️</span>
+          <span>Download BOTC-App.zip</span>
+        </a>
+        <button id="closeDownloadModalBtn" type="button" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold text-xs sm:text-sm transition active:scale-95">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Room Password Setup / Unlock Modal -->
+  <div id="roomPasswordModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-stone-900 border border-amber-700/70 shadow-2xl p-5 space-y-4 text-left">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🔒</span>
+          <div>
+            <h3 id="roomPwModalTitle" class="cinzel text-sm font-extrabold text-amber-200">Set Room Password</h3>
+            <p id="roomPwModalSub" class="text-[11px] text-stone-400">Protect room <code id="roomPwTargetCode" class="text-amber-300 font-mono"></code> from uninvited guests.</p>
+          </div>
+        </div>
+        <button id="closeRoomPwModalBtn" type="button" class="text-stone-400 hover:text-stone-200 text-sm font-bold px-2 py-1">✕</button>
+      </div>
+      <form id="roomPwForm" class="space-y-3">
+        <input id="roomPwInput" type="password" autocomplete="new-password" placeholder="Enter room password..."
+               class="w-full px-3 py-2 rounded-xl bg-stone-950 border border-stone-700 focus:border-amber-500 focus:outline-none text-sm text-stone-100">
+        <div id="roomPwErr" class="hidden text-xs text-rose-400 font-semibold"></div>
+        <div class="flex items-center justify-end gap-2">
+          <button id="cancelRoomPwBtn" type="button" class="px-3 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-bold">Cancel</button>
+          <button id="submitRoomPwBtn" type="submit" class="px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-600 text-stone-950 text-xs font-extrabold">Save Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const ROOM_CHARS = '23456789abcdefghjkmnpqrstuvwxyz';
+
+      // Clear any legacy localStorage recent rooms so only live active rooms appear
+      try { localStorage.removeItem('botc_recent_rooms_v1'); } catch (e) {}
+
+      const roomInput = document.getElementById('roomCodeInput');
+      const newRoomBtn = document.getElementById('newRoomBtn');
+      const copyRoomUrlBtn = document.getElementById('copyRoomUrlBtn');
+      const activeRoomsRow = document.getElementById('activeRoomsRow');
+      const activeRoomsEmpty = document.getElementById('activeRoomsEmpty');
+      const roomPasswordCheck = document.getElementById('roomPasswordCheck');
+      const roomPasswordLabel = document.getElementById('roomPasswordLabel');
+
+      const pwModal = document.getElementById('roomPasswordModal');
+      const pwModalTitle = document.getElementById('roomPwModalTitle');
+      const pwModalSub = document.getElementById('roomPwModalSub');
+      const pwTargetCode = document.getElementById('roomPwTargetCode');
+      const pwForm = document.getElementById('roomPwForm');
+      const pwInput = document.getElementById('roomPwInput');
+      const pwErr = document.getElementById('roomPwErr');
+      const pwSubmitBtn = document.getElementById('submitRoomPwBtn');
+      const pwCancelBtn = document.getElementById('cancelRoomPwBtn');
+      const pwCloseBtn = document.getElementById('closeRoomPwModalBtn');
+
+      const launchLinks = [
+        { el: document.getElementById('launchDisplayLink'), base: 'botc_display.html' },
+        { el: document.getElementById('launchPhoneLink'), base: 'botc_phone.html' },
+        { el: document.getElementById('launchGrimoireLink'), base: 'botc_grimoire.html' }
+      ];
+
+      let activeRoomsList = [];
+      let pwModalMode = 'set'; // 'set' | 'unlock'
+      let pwModalRoom = '';
+      let pwOnSuccess = null;
+
+      function sanitizeRoom(raw) {
+        return String(raw || '').trim().replace(/[^a-zA-Z0-9_-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+      }
+
+      function generateRoomCode() {
+        let code = '';
+        for (let i = 0; i < 5; i++) {
+          code += ROOM_CHARS[Math.floor(Math.random() * ROOM_CHARS.length)];
+        }
+        return code;
+      }
+
+      function getRoomAuth(room) {
+        try { return sessionStorage.getItem(`botc_room_auth_${room}`) || ''; } catch (e) { return ''; }
+      }
+
+      function setRoomAuth(room, token) {
+        try {
+          if (token) sessionStorage.setItem(`botc_room_auth_${room}`, token);
+          else sessionStorage.removeItem(`botc_room_auth_${room}`);
+        } catch (e) {}
+      }
+
+      function isRoomProtected(room) {
+        const hit = activeRoomsList.find(r => r.room === room);
+        return !!(hit && hit.hasPassword);
+      }
+
+      function updatePasswordCheckboxUI(room) {
+        const protectedFlag = isRoomProtected(room);
+        if (roomPasswordCheck) roomPasswordCheck.checked = protectedFlag;
+        if (roomPasswordLabel) {
+          roomPasswordLabel.textContent = protectedFlag ? '🔒 Protected' : '🔒 Password';
+          roomPasswordLabel.className = protectedFlag ? 'text-amber-300' : '';
+        }
+      }
+
+      function openPwModal(mode, room, onSuccess) {
+        pwModalMode = mode;
+        pwModalRoom = room;
+        pwOnSuccess = onSuccess || null;
+        if (pwTargetCode) pwTargetCode.textContent = room;
+        if (pwInput) pwInput.value = '';
+        if (pwErr) { pwErr.textContent = ''; pwErr.classList.add('hidden'); }
+        if (pwModalTitle) pwModalTitle.textContent = mode === 'set' ? 'Set Room Password' : 'Enter Room Password';
+        if (pwModalSub) {
+          pwModalSub.innerHTML = mode === 'set'
+            ? `Protect room <code class="text-amber-300 font-mono">${room}</code> from uninvited guests.`
+            : `Room <code class="text-amber-300 font-mono">${room}</code> is password-protected.`;
+        }
+        if (pwSubmitBtn) pwSubmitBtn.textContent = mode === 'set' ? 'Save Password' : 'Unlock Room';
+        if (pwModal) {
+          pwModal.classList.remove('hidden');
+          pwModal.classList.add('flex');
+        }
+        if (pwInput) setTimeout(() => pwInput.focus(), 30);
+      }
+
+      function closePwModal(cancelled) {
+        if (pwModal) {
+          pwModal.classList.add('hidden');
+          pwModal.classList.remove('flex');
+        }
+        if (cancelled && pwModalMode === 'set') {
+          updatePasswordCheckboxUI(pwModalRoom);
+        }
+        pwOnSuccess = null;
+      }
+
+      if (pwCancelBtn) pwCancelBtn.addEventListener('click', () => closePwModal(true));
+      if (pwCloseBtn) pwCloseBtn.addEventListener('click', () => closePwModal(true));
+      if (pwModal) {
+        pwModal.addEventListener('click', (e) => {
+          if (e.target === pwModal) closePwModal(true);
+        });
+      }
+
+      if (pwForm) {
+        pwForm.addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          const pw = pwInput ? pwInput.value : '';
+          if (!pw) {
+            if (pwErr) { pwErr.textContent = 'Please enter a password.'; pwErr.classList.remove('hidden'); }
+            return;
+          }
+          const targetRoom = pwModalRoom;
+          const cb = pwOnSuccess;
+          try {
+            const payload = pwModalMode === 'set'
+              ? { type: 'set_room_password', password: pw, auth: getRoomAuth(targetRoom) }
+              : { type: 'verify_room_password', password: pw };
+            const res = await fetch(`botc_sync.php?room=${encodeURIComponent(targetRoom)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            const json = await res.json();
+            if (json && json.ok && (pwModalMode === 'set' || json.authorized)) {
+              setRoomAuth(targetRoom, json.authToken || '');
+              closePwModal(false);
+              await fetchActiveRooms();
+              updatePasswordCheckboxUI(targetRoom);
+              if (typeof cb === 'function') cb();
+            } else {
+              if (pwErr) { pwErr.textContent = (json && json.error) || 'Incorrect password.'; pwErr.classList.remove('hidden'); }
+            }
+          } catch (e) {
+            if (pwErr) { pwErr.textContent = 'Unable to reach sync server.'; pwErr.classList.remove('hidden'); }
+          }
+        });
+      }
+
+      function renderActiveRooms(activeRoom) {
+        if (!activeRoomsRow) return;
+        activeRoomsRow.querySelectorAll('button.active-room-pill').forEach(b => b.remove());
+        if (!activeRoomsList.length) {
+          if (activeRoomsEmpty) {
+            activeRoomsEmpty.textContent = 'No active rooms right now — generate or enter a code above';
+            activeRoomsEmpty.classList.remove('hidden');
+          }
+          return;
+        }
+        if (activeRoomsEmpty) activeRoomsEmpty.classList.add('hidden');
+        activeRoomsList.forEach(item => {
+          const r = item.room;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isCurrent = r === activeRoom;
+          const lockIcon = item.hasPassword ? '🔒 ' : '🔓 ';
+          const meta = item.phones > 0 ? ` • ${item.phones}📱` : (item.players > 0 ? ` • ${item.players}p` : '');
+          btn.textContent = `${lockIcon}${r}${meta}`;
+          btn.title = item.hasPassword ? `Password-protected active room (${r})` : `Open active room (${r})`;
+          btn.className = isCurrent
+            ? 'active-room-pill px-2.5 py-1 rounded-lg bg-amber-950/90 border border-amber-600/80 text-amber-200 font-mono text-[10px] font-bold transition'
+            : 'active-room-pill px-2.5 py-1 rounded-lg bg-stone-950 hover:bg-stone-800 border border-stone-800 text-stone-300 hover:text-stone-100 font-mono text-[10px] transition';
+          btn.addEventListener('click', () => {
+            if (item.hasPassword && !getRoomAuth(r)) {
+              openPwModal('unlock', r, () => applyRoom(r));
+            } else {
+              applyRoom(r);
+            }
+          });
+          activeRoomsRow.appendChild(btn);
+        });
+      }
+
+      async function fetchActiveRooms() {
+        try {
+          const res = await fetch('botc_sync.php?list_active=1', { cache: 'no-store' });
+          const json = await res.json();
+          if (json && json.ok && Array.isArray(json.rooms)) {
+            activeRoomsList = json.rooms;
+            const current = sanitizeRoom(roomInput ? roomInput.value : '') || 'town-square-1';
+            renderActiveRooms(current);
+            updatePasswordCheckboxUI(current);
+          }
+        } catch (e) {
+          if (activeRoomsEmpty) activeRoomsEmpty.textContent = 'Unable to check active rooms';
+        }
+      }
+
+      function applyRoom(rawRoom) {
+        const room = sanitizeRoom(rawRoom) || 'town-square-1';
+        if (roomInput && roomInput.value !== room) {
+          roomInput.value = room;
+        }
+        const q = `?room=${encodeURIComponent(room)}`;
+        launchLinks.forEach(({ el, base }) => {
+          if (el) el.href = base + q;
+        });
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('room', room);
+          window.history.replaceState({}, '', url.toString());
+        } catch (e) {}
+        renderActiveRooms(room);
+        updatePasswordCheckboxUI(room);
+      }
+
+      // Initialize room: URL ?room= > fresh random room
+      const urlRoom = sanitizeRoom(new URLSearchParams(window.location.search).get('room'));
+      const initialRoom = urlRoom || generateRoomCode();
+      applyRoom(initialRoom);
+      fetchActiveRooms();
+
+      // Refresh active rooms list every 15s and auto-refresh page every 10 minutes
+      setInterval(fetchActiveRooms, 15000);
+      setInterval(() => window.location.reload(), 600000);
+
+      if (roomPasswordCheck) {
+        roomPasswordCheck.addEventListener('change', async () => {
+          const room = sanitizeRoom(roomInput ? roomInput.value : initialRoom) || 'town-square-1';
+          if (roomPasswordCheck.checked) {
+            openPwModal('set', room);
+          } else {
+            if (isRoomProtected(room)) {
+              if (!getRoomAuth(room)) {
+                openPwModal('unlock', room, async () => {
+                  await fetch(`botc_sync.php?room=${encodeURIComponent(room)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ type: 'set_room_password', password: '', auth: getRoomAuth(room) })
+                  });
+                  setRoomAuth(room, '');
+                  await fetchActiveRooms();
+                  updatePasswordCheckboxUI(room);
+                });
+              } else {
+                await fetch(`botc_sync.php?room=${encodeURIComponent(room)}`, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ type: 'set_room_password', password: '', auth: getRoomAuth(room) })
+                });
+                setRoomAuth(room, '');
+                await fetchActiveRooms();
+                updatePasswordCheckboxUI(room);
+              }
+            }
+          }
+        });
+      }
+
+      if (roomInput) {
+        roomInput.addEventListener('input', () => {
+          const clean = sanitizeRoom(roomInput.value);
+          if (clean) applyRoom(clean);
+        });
+        roomInput.addEventListener('blur', () => {
+          applyRoom(roomInput.value || generateRoomCode());
+        });
+      }
+
+      launchLinks.forEach(({ el, base }) => {
+        if (!el) return;
+        el.addEventListener('click', (ev) => {
+          const clean = sanitizeRoom(roomInput ? roomInput.value : initialRoom) || 'town-square-1';
+          if (isRoomProtected(clean) && !getRoomAuth(clean)) {
+            ev.preventDefault();
+            openPwModal('unlock', clean, () => {
+              window.location.href = `${base}?room=${encodeURIComponent(clean)}`;
+            });
+          }
+        });
+      });
+
+      if (newRoomBtn) {
+        newRoomBtn.addEventListener('click', () => {
+          applyRoom(generateRoomCode());
+        });
+      }
+
+      if (copyRoomUrlBtn) {
+        copyRoomUrlBtn.addEventListener('click', () => {
+          const clean = sanitizeRoom(roomInput ? roomInput.value : initialRoom) || 'town-square-1';
+          applyRoom(clean);
+          const url = new URL(window.location.href);
+          url.searchParams.set('room', clean);
+          navigator.clipboard?.writeText(url.toString()).then(() => {
+            const prev = copyRoomUrlBtn.textContent;
+            copyRoomUrlBtn.textContent = 'Copied!';
+            setTimeout(() => { copyRoomUrlBtn.textContent = prev; }, 1500);
+          }).catch(() => {});
+        });
+      }
+
+      const openScriptsBtn = document.getElementById('openScriptsModalBtn');
+      const scriptsModal = document.getElementById('scriptsModal');
+      const closeScriptsTopBtn = document.getElementById('closeScriptsModalTopBtn');
+      const closeScriptsBtn = document.getElementById('closeScriptsModalBtn');
+
+      function openScriptsModal() {
+        if (!scriptsModal) return;
+        scriptsModal.classList.remove('hidden');
+        scriptsModal.classList.add('flex');
+      }
+
+      function closeScriptsModal() {
+        if (!scriptsModal) return;
+        scriptsModal.classList.add('hidden');
+        scriptsModal.classList.remove('flex');
+      }
+
+      if (openScriptsBtn) openScriptsBtn.addEventListener('click', openScriptsModal);
+      if (closeScriptsTopBtn) closeScriptsTopBtn.addEventListener('click', closeScriptsModal);
+      if (closeScriptsBtn) closeScriptsBtn.addEventListener('click', closeScriptsModal);
+      if (scriptsModal) {
+        scriptsModal.addEventListener('click', (e) => {
+          if (e.target === scriptsModal) closeScriptsModal();
+        });
+      }
+
+      const openBtn = document.getElementById('openDownloadModalBtn');
+      const modal = document.getElementById('downloadAppModal');
+      const closeTopBtn = document.getElementById('closeDownloadModalTopBtn');
+      const closeBtn = document.getElementById('closeDownloadModalBtn');
+
+      function openModal() {
+        if (!modal) return;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeModal() {
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      if (openBtn) openBtn.addEventListener('click', openModal);
+      if (closeTopBtn) closeTopBtn.addEventListener('click', closeModal);
+      if (closeBtn) closeBtn.addEventListener('click', closeModal);
+      if (modal) {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) closeModal();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

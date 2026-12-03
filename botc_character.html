@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="pageTitle">Character Almanac | Blood on the Clocktower</title>
+  <script src="vendor/tailwindcss.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="botc_data.js?v=23"></script>
+  <script src="botc_almanac.js?v=4"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .cinzel {
+      font-family: 'Cinzel', serif;
+    }
+    .almanac-list ul {
+      list-style-type: disc;
+      padding-left: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .almanac-list li {
+      color: #d6d3d1;
+      line-height: 1.65;
+    }
+    .almanac-prose p {
+      margin-bottom: 0.75rem;
+      line-height: 1.65;
+      color: #d6d3d1;
+    }
+    .almanac-prose p:last-child {
+      margin-bottom: 0;
+    }
+    .almanac-prose strong {
+      color: #fde68a;
+      font-weight: 700;
+    }
+    .almanac-prose i, .almanac-prose em {
+      color: #a8a29e;
+    }
+  </style>
+</head>
+<body class="bg-stone-950 text-stone-200 min-h-screen flex flex-col p-4 sm:p-6 selection:bg-rose-900 selection:text-white">
+
+  <!-- TOP NAVIGATION HEADER -->
+  <header class="max-w-5xl w-full mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-stone-800/80 mb-6">
+    <div class="flex items-center gap-2.5 flex-wrap">
+      <a id="backBtn" href="index.html" class="px-3 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-stone-200 border border-stone-700/80 text-xs font-bold transition active:scale-95 flex items-center gap-1.5 shadow">
+        <span>←</span>
+        <span id="backBtnText">Back to Portal</span>
+      </a>
+      <a href="index.html" id="portalHomeLink" class="hidden px-3 py-2 rounded-xl bg-stone-950 hover:bg-stone-900 text-stone-400 hover:text-stone-200 border border-stone-800 text-xs font-semibold transition">
+        🏠 All Scripts
+      </a>
+    </div>
+
+    <!-- Quick Character Switcher & Display Link -->
+    <div class="flex items-center gap-2 flex-wrap">
+      <div class="flex items-center gap-1.5 bg-stone-900 border border-stone-800 rounded-xl px-2.5 py-1.5 shadow">
+        <span class="text-xs">🔍</span>
+        <label for="charSwitcher" class="text-[10px] font-bold uppercase text-stone-400">Character:</label>
+        <select id="charSwitcher" class="bg-stone-950 border border-stone-700 text-stone-100 text-xs rounded-lg px-2 py-1 focus:outline-none focus:border-rose-500 font-semibold cursor-pointer">
+        </select>
+      </div>
+
+      <a href="botc_display.html" class="px-3.5 py-2 rounded-xl bg-rose-900/90 hover:bg-rose-800 text-stone-100 border border-rose-700 text-xs font-bold transition active:scale-95 flex items-center gap-2 shadow">
+        <span>📺</span>
+        <span>Launch Main Display</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main id="mainContainer" class="max-w-5xl w-full mx-auto flex-grow space-y-6">
+  </main>
+
+  <footer class="max-w-5xl w-full mx-auto mt-10 pt-4 border-t border-stone-800/60 flex items-center justify-between text-xs text-stone-500">
+    <span>Blood on the Clocktower • Expanded Character Almanac</span>
+    <a href="index.html" class="text-rose-400 hover:text-rose-300 font-semibold">Return to Index →</a>
+  </footer>
+
+  <script>
+    (function() {
+      const params = new URLSearchParams(window.location.search);
+      const requestedChar = params.get('char') || 'Washerwoman';
+      const fromScript = params.get('from') || '';
+      const roomParam = params.get('room') || '';
+
+      const SCRIPT_META = {
+        tb:     { name: "Trouble Brewing",                 type: "Official Base Edition", file: "script_tb.html" },
+        bmr:    { name: "Bad Moon Rising",                 type: "Official Base Edition", file: "script_bmr.html" },
+        snv:    { name: "Sects & Violets",                 type: "Official Base Edition", file: "script_snv.html" },
+        devout: { name: "Devout Theists",                  type: "Custom Script",         file: "script_devout.html" },
+        punchy: { name: "Punchy",                          type: "Custom Script",         file: "script_punchy.html" },
+        ib:     { name: "Irrational Behaviour",            type: "Custom Script",         file: "script_ib.html" },
+        tmo:    { name: "The Midnight Oasis",              type: "Custom Script",         file: "script_tmo.html" },
+        ad:     { name: "Anonymous Dishonesty",            type: "Custom Script",         file: "script_ad.html" },
+        rotmv:  { name: "Revenge of the Martian Vampires", type: "Custom Script",         file: "script_rotmv.html" },
+        qm:     { name: "Quick Maths",                     type: "Custom Script",         file: "script_qm.html" },
+        ec:     { name: "Extension Cord",                  type: "Custom Script",         file: "script_ec.html" },
+        cf:     { name: "Catfishing",                      type: "Custom Script",         file: "script_cf.html" },
+        sp:     { name: "Strings Pulling",                 type: "Custom Script",         file: "script_sp.html" },
+        ngj:    { name: "No Greater Joy",                  type: "Teensyville (5–6p)",    file: "script_ngj.html" },
+        luf:    { name: "Laissez un Faire",                type: "Teensyville (5–6p)",    file: "script_luf.html" },
+        oti:    { name: "On Thin Ice",                     type: "Teensyville (5–6p)",    file: "script_oti.html" }
+      };
+
+      const EDITION_LABELS = {
+        tb: "Trouble Brewing",
+        bmr: "Bad Moon Rising",
+        sv: "Sects & Violets",
+        snv: "Sects & Violets",
+        exp: "Experimental / Carousel"
+      };
+
+      // Build unified character index from window.SCRIPT_CHARACTERS
+      const allLoadedChars = new Map();
+      const scriptsObj = window.SCRIPT_CHARACTERS || {};
+
+      Object.keys(scriptsObj).forEach(sKey => {
+        const sData = scriptsObj[sKey];
+        const groups = [
+          { key: 'townsfolk', label: 'Townsfolk' },
+          { key: 'outsiders', label: 'Outsider' },
+          { key: 'minions',   label: 'Minion' },
+          { key: 'demons',    label: 'Demon' }
+        ];
+        groups.forEach(g => {
+          (sData[g.key] || []).forEach(c => {
+            if (!allLoadedChars.has(c.name)) {
+              allLoadedChars.set(c.name, {
+                name: c.name,
+                icon: c.icon || '🩸',
+                shortDesc: c.desc || '',
+                team: g.label,
+                scripts: []
+              });
+            }
+            const entry = allLoadedChars.get(c.name);
+            if (!entry.scripts.some(x => x.key === sKey)) {
+              entry.scripts.push({
+                key: sKey,
+                name: SCRIPT_META[sKey]?.name || sData.name || sKey,
+                type: SCRIPT_META[sKey]?.type || 'Script',
+                file: SCRIPT_META[sKey]?.file || ('script_' + sKey + '.html')
+              });
+            }
+          });
+        });
+      });
+
+      // Include Travelers in unified character index
+      (window.TRAVELER_CHARACTERS || []).forEach(t => {
+        if (!allLoadedChars.has(t.name)) {
+          const scripts = [];
+          if (t.scriptKey && SCRIPT_META[t.scriptKey]) {
+            scripts.push({
+              key: t.scriptKey,
+              name: SCRIPT_META[t.scriptKey].name + ' (Recommended Traveler)',
+              type: SCRIPT_META[t.scriptKey].type,
+              file: SCRIPT_META[t.scriptKey].file
+            });
+          }
+          scripts.push({
+            key: 'characters',
+            name: 'All Characters Reference',
+            type: '18 Official Travelers',
+            file: 'botc_characters.html'
+          });
+          allLoadedChars.set(t.name, {
+            name: t.name,
+            icon: t.icon || '🧳',
+            shortDesc: t.desc || '',
+            team: 'Traveller',
+            scripts
+          });
+        }
+      });
+
+      // Include any remaining Almanac characters (even if not on a loaded script)
+      (window.BOTC_ALMANAC_CHARACTERS || []).forEach(a => {
+        if (!a || !a.name) return;
+        const exists = Array.from(allLoadedChars.keys()).some(k => k.toLowerCase() === a.name.toLowerCase());
+        if (!exists) {
+          const teamNorm = (a.group === 'Traveler' || a.group === 'Traveller') ? 'Traveller' : (a.group || 'Townsfolk');
+          allLoadedChars.set(a.name, {
+            name: a.name,
+            icon: teamNorm === 'Traveller' ? '🧳' : teamNorm === 'Demon' ? '👹' : teamNorm === 'Minion' ? '🗡️' : teamNorm === 'Outsider' ? '🧭' : '🛡️',
+            shortDesc: a.ability || a.description || '',
+            team: teamNorm,
+            scripts: [{
+              key: 'characters',
+              name: 'All Characters Reference',
+              type: 'Almanac',
+              file: 'botc_characters.html'
+            }]
+          });
+        }
+      });
+
+      // Configure Back Button if navigated from a specific script, display, or phone page
+      const backBtn = document.getElementById('backBtn');
+      const backBtnText = document.getElementById('backBtnText');
+      const portalHomeLink = document.getElementById('portalHomeLink');
+      if (fromScript === 'display') {
+        backBtn.href = 'botc_display.html' + (roomParam ? '?room=' + encodeURIComponent(roomParam) : '');
+        backBtnText.textContent = 'Back to Main Display';
+        portalHomeLink.classList.remove('hidden');
+      } else if (fromScript === 'grimoire') {
+        backBtn.href = 'botc_grimoire.html' + (roomParam ? '?room=' + encodeURIComponent(roomParam) : '');
+        backBtnText.textContent = 'Back to Storyteller Grimoire';
+        portalHomeLink.classList.remove('hidden');
+      } else if (fromScript === 'phone') {
+        backBtn.href = 'botc_phone.html' + (roomParam ? '?room=' + encodeURIComponent(roomParam) : '');
+        backBtnText.textContent = 'Back to Phone Companion';
+        portalHomeLink.classList.remove('hidden');
+      } else if (fromScript === 'travelers' || fromScript === 'characters') {
+        backBtn.href = 'botc_characters.html';
+        backBtnText.textContent = 'Back to All Characters';
+        portalHomeLink.classList.remove('hidden');
+      } else if (fromScript && SCRIPT_META[fromScript]) {
+        backBtn.href = SCRIPT_META[fromScript].file;
+        backBtnText.textContent = 'Back to ' + SCRIPT_META[fromScript].name;
+        portalHomeLink.classList.remove('hidden');
+      }
+
+      // Populate Quick Switcher Dropdown
+      const switcher = document.getElementById('charSwitcher');
+      const sortedNames = Array.from(allLoadedChars.keys()).sort((a, b) => a.localeCompare(b));
+      sortedNames.forEach(name => {
+        const c = allLoadedChars.get(name);
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = c.icon + ' ' + name + ' (' + c.team + ')';
+        if (name.toLowerCase() === requestedChar.toLowerCase()) {
+          opt.selected = true;
+        }
+        switcher.appendChild(opt);
+      });
+
+      switcher.addEventListener('change', (e) => {
+        const nextUrl = new URL(window.location.href);
+        nextUrl.searchParams.set('char', e.target.value);
+        window.location.href = nextUrl.toString();
+      });
+
+      // Find Almanac Entry
+      const almanacList = window.BOTC_ALMANAC_CHARACTERS || [];
+      const almanacEntry = almanacList.find(c => c.name.toLowerCase() === requestedChar.toLowerCase()) || null;
+      const loadedEntry = allLoadedChars.get(requestedChar) ||
+        Array.from(allLoadedChars.values()).find(c => c.name.toLowerCase() === requestedChar.toLowerCase()) || null;
+
+      // Find Role Meta Entry (Night reminders & tokens)
+      const metaMap = window.BOTC_ROLES_META || {};
+      const normalizedId = requestedChar.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const roleMeta = metaMap[normalizedId] || Object.values(metaMap).find(m => m && m.name && m.name.toLowerCase() === requestedChar.toLowerCase()) || null;
+
+      const charName = loadedEntry?.name || almanacEntry?.name || requestedChar;
+      const charIcon = loadedEntry?.icon || '🩸';
+      const charTeam = loadedEntry?.team || almanacEntry?.group || 'Character';
+      const charAbility = almanacEntry?.ability || loadedEntry?.shortDesc || roleMeta?.ability || '';
+      const charSummary = almanacEntry?.description || '';
+      const charFlavor = almanacEntry?.flavor || '';
+      const charIntro = almanacEntry?.intro || '';
+      const charHowToRun = almanacEntry?.howToRun || '';
+      const charExamples = almanacEntry?.examples || '';
+      const charEdition = EDITION_LABELS[almanacEntry?.script || roleMeta?.edition] || 'Official Character';
+      const charScripts = loadedEntry?.scripts || [];
+
+      document.getElementById('pageTitle').textContent = charName + ' - Character Almanac | Blood on the Clocktower';
+
+      // Team Color Theme
+      const teamThemes = {
+        Townsfolk: {
+          badge: "bg-blue-950 text-blue-300 border-blue-700/80",
+          heroBorder: "border-blue-900/70",
+          heroGlow: "from-blue-950/40 via-stone-900/95 to-stone-900/95",
+          abilityBox: "bg-blue-950/30 border-blue-800/60 text-blue-100",
+          iconBox: "bg-blue-950/80 border-blue-700/70 text-blue-300",
+          alignment: "Good (Townsfolk)"
+        },
+        Outsider: {
+          badge: "bg-cyan-950 text-cyan-300 border-cyan-700/80",
+          heroBorder: "border-cyan-900/70",
+          heroGlow: "from-cyan-950/40 via-stone-900/95 to-stone-900/95",
+          abilityBox: "bg-cyan-950/30 border-cyan-800/60 text-cyan-100",
+          iconBox: "bg-cyan-950/80 border-cyan-700/70 text-cyan-300",
+          alignment: "Good (Outsider)"
+        },
+        Minion: {
+          badge: "bg-amber-950 text-amber-300 border-amber-700/80",
+          heroBorder: "border-amber-900/70",
+          heroGlow: "from-amber-950/40 via-stone-900/95 to-stone-900/95",
+          abilityBox: "bg-amber-950/30 border-amber-800/60 text-amber-100",
+          iconBox: "bg-amber-950/80 border-amber-700/70 text-amber-300",
+          alignment: "Evil (Minion)"
+        },
+        Demon: {
+          badge: "bg-rose-950 text-rose-300 border-rose-700/80",
+          heroBorder: "border-rose-900/70",
+          heroGlow: "from-rose-950/40 via-stone-900/95 to-stone-900/95",
+          abilityBox: "bg-rose-950/30 border-rose-800/60 text-rose-100",
+          iconBox: "bg-rose-950/80 border-rose-700/70 text-rose-300",
+          alignment: "Evil (Demon)"
+        },
+        Traveller: {
+          badge: "bg-emerald-950 text-emerald-300 border-emerald-700/80",
+          heroBorder: "border-emerald-900/70",
+          heroGlow: "from-emerald-950/40 via-stone-900/95 to-purple-950/40",
+          abilityBox: "bg-emerald-950/30 border-emerald-800/60 text-emerald-100",
+          iconBox: "bg-emerald-950/80 border-emerald-700/70 text-emerald-300",
+          alignment: "Good or Evil (Traveler)"
+        }
+      };
+
+      const theme = teamThemes[charTeam] || teamThemes.Townsfolk;
+      const mainContainer = document.getElementById('mainContainer');
+
+      // Find Jinxes for this character
+      const allJinxes = (window.BOTC_ALMANAC_JINXES || []).filter(
+        j => j.character1?.toLowerCase() === charName.toLowerCase() || j.character2?.toLowerCase() === charName.toLowerCase()
+      );
+
+      // Build Reminder Tokens HTML
+      const reminders = roleMeta?.reminders || [];
+      const setupMod = roleMeta?.setup === true;
+
+      let html = `
+        <!-- 1. HERO CHARACTER BANNER -->
+        <section class="bg-gradient-to-br ${theme.heroGlow} border ${theme.heroBorder} rounded-2xl p-6 sm:p-8 shadow-2xl">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-5 pb-6 border-b border-stone-800/80">
+            <div class="w-20 h-20 rounded-2xl ${theme.iconBox} border flex items-center justify-center text-4xl shadow-lg flex-shrink-0 p-2">
+              ${window.renderBotcIcon(charName, charIcon, 'w-14 h-14')}
+            </div>
+            <div class="flex-grow">
+              <div class="flex flex-wrap items-center gap-2 mb-2">
+                <span class="text-[10px] px-2.5 py-0.5 rounded-full border font-bold uppercase tracking-wider ${theme.badge}">
+                  ${theme.alignment}
+                </span>
+                <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-stone-950 text-stone-300 border border-stone-800 font-semibold">
+                  Origin: ${charEdition}
+                </span>
+                ${setupMod ? `<span class="text-[10px] px-2.5 py-0.5 rounded-full bg-purple-950 text-purple-300 border border-purple-700/80 font-bold uppercase tracking-wider">⚙️ Modifies Setup</span>` : ''}
+              </div>
+              <h1 class="cinzel text-2xl sm:text-4xl font-black tracking-wider text-stone-100">
+                ${charName}
+              </h1>
+              ${charFlavor ? `<p class="text-xs sm:text-sm italic text-stone-400 mt-1.5">${charFlavor}</p>` : ''}
+            </div>
+          </div>
+
+          <!-- Official Ability Box -->
+          <div class="mt-5 p-4 rounded-xl border ${theme.abilityBox}">
+            <div class="text-[10px] font-bold uppercase tracking-widest opacity-75 mb-1">Official Character Ability</div>
+            <p class="text-sm sm:text-base font-bold text-stone-100 leading-relaxed">
+              "${charAbility}"
+            </p>
+            ${charSummary ? `<p class="text-xs sm:text-sm text-stone-300 mt-2 pt-2 border-t border-stone-800/60">${charSummary}</p>` : ''}
+          </div>
+        </section>
+
+        <!-- 2. LOADED SCRIPTS FEATURING THIS CHARACTER -->
+        <section class="bg-stone-900/90 border border-stone-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">📜</span>
+              <h2 class="cinzel text-sm sm:text-base font-bold text-stone-100 uppercase tracking-wider">
+                Appears In Your Loaded Scripts
+              </h2>
+            </div>
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-stone-950 text-stone-300 border border-stone-800 font-bold">
+              ${charScripts.length} of 10 Scripts
+            </span>
+          </div>
+          <p class="text-xs text-stone-400 mb-4">
+            Click any script below to view the full character sheet for that game script:
+          </p>
+          ${charScripts.length > 0 ? `
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+              ${charScripts.map(s => `
+                <a href="${s.file}" class="group p-3 rounded-xl bg-stone-950 hover:bg-stone-800/90 border ${fromScript === s.key ? 'border-rose-600 ring-1 ring-rose-500/50' : 'border-stone-800 hover:border-rose-700/70'} transition flex items-center justify-between shadow-sm">
+                  <div class="min-w-0">
+                    <div class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-rose-300 transition-colors truncate">
+                      ${s.name}
+                    </div>
+                    <div class="text-[10px] text-stone-400">${s.type}</div>
+                  </div>
+                  <span class="text-stone-500 group-hover:text-rose-300 group-hover:translate-x-0.5 transition-all text-xs ml-2">→</span>
+                </a>
+              `).join('')}
+            </div>
+          ` : `
+            <div class="p-4 rounded-xl bg-stone-950 border border-stone-800 text-xs text-stone-400">
+              This character is part of the official Blood on the Clocktower Almanac, though not currently assigned to the 10 loaded scripts.
+            </div>
+          `}
+        </section>
+
+        <!-- 3. DETAILED OVERVIEW & MECHANICS -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <section class="bg-stone-900/90 border border-stone-800 rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col">
+            <div class="flex items-center gap-2 pb-3 border-b border-stone-800 mb-4">
+              <span class="text-lg">📖</span>
+              <h2 class="cinzel text-sm sm:text-base font-bold text-amber-300 uppercase tracking-wider">
+                Character Overview &amp; Rules
+              </h2>
+            </div>
+            <div class="text-xs sm:text-sm almanac-list almanac-prose flex-grow">
+              ${charIntro || `<p>${charSummary || charAbility}</p>`}
+            </div>
+          </section>
+
+          <!-- 4. HOW TO RUN (STORYTELLER INSTRUCTIONS) -->
+          <section class="bg-stone-900/90 border border-stone-800 rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col">
+            <div class="flex items-center gap-2 pb-3 border-b border-stone-800 mb-4">
+              <span class="text-lg">🎭</span>
+              <h2 class="cinzel text-sm sm:text-base font-bold text-rose-300 uppercase tracking-wider">
+                How to Run (Storyteller Guide)
+              </h2>
+            </div>
+            <div class="text-xs sm:text-sm almanac-prose flex-grow">
+              ${charHowToRun || `<p>Follow standard Grimoire wake order and token prompts for ${charName}.</p>`}
+            </div>
+
+            ${(roleMeta?.firstNightReminder || roleMeta?.otherNightReminder || reminders.length > 0) ? `
+              <div class="mt-4 pt-4 border-t border-stone-800/80 space-y-3">
+                ${roleMeta?.firstNightReminder ? `
+                  <div class="p-3 rounded-xl bg-indigo-950/40 border border-indigo-800/60">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-indigo-300 mb-1">🌙 First Night Prompt</div>
+                    <p class="text-xs text-stone-200 leading-relaxed">${roleMeta.firstNightReminder}</p>
+                  </div>
+                ` : ''}
+                ${roleMeta?.otherNightReminder ? `
+                  <div class="p-3 rounded-xl bg-purple-950/40 border border-purple-800/60">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-purple-300 mb-1">🌕 Other Nights Prompt</div>
+                    <p class="text-xs text-stone-200 leading-relaxed">${roleMeta.otherNightReminder}</p>
+                  </div>
+                ` : ''}
+                ${reminders.length > 0 ? `
+                  <div>
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1.5">🏷️ Grimoire Reminder Tokens</div>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${reminders.map(r => `<span class="text-[10px] px-2.5 py-0.5 rounded-full bg-stone-950 text-amber-300 border border-amber-800/70 font-bold uppercase tracking-wider">${r}</span>`).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+          </section>
+        </div>
+
+        <!-- 5. GAMEPLAY EXAMPLES -->
+        ${charExamples ? `
+          <section class="bg-stone-900/90 border border-stone-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+            <div class="flex items-center gap-2 pb-3 border-b border-stone-800 mb-4">
+              <span class="text-lg">💡</span>
+              <h2 class="cinzel text-sm sm:text-base font-bold text-emerald-300 uppercase tracking-wider">
+                Gameplay Examples
+              </h2>
+            </div>
+            <div class="text-xs sm:text-sm almanac-prose space-y-2">
+              ${charExamples}
+            </div>
+          </section>
+        ` : ''}
+
+        <!-- 6. JINXES (IF ANY) -->
+        ${allJinxes.length > 0 ? `
+          <section class="bg-stone-900/90 border border-amber-900/60 rounded-2xl p-5 sm:p-6 shadow-xl">
+            <div class="flex items-center justify-between pb-3 border-b border-stone-800 mb-4">
+              <div class="flex items-center gap-2">
+                <span class="text-lg">⚡</span>
+                <h2 class="cinzel text-sm sm:text-base font-bold text-amber-300 uppercase tracking-wider">
+                  Djinn Jinxes &amp; Special Interactions
+                </h2>
+              </div>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800 font-bold">
+                ${allJinxes.length} Jinx${allJinxes.length === 1 ? '' : 'es'}
+              </span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${allJinxes.map(j => {
+                const partner = j.character1.toLowerCase() === charName.toLowerCase() ? j.character2 : j.character1;
+                const partnerLoaded = allLoadedChars.get(partner);
+                const partnerIcon = partnerLoaded?.icon || '⚡';
+                return `
+                  <a href="botc_character.html?char=${encodeURIComponent(partner)}${fromScript ? '&from=' + encodeURIComponent(fromScript) : ''}${roomParam ? '&room=' + encodeURIComponent(roomParam) : ''}"
+                     class="group p-3.5 rounded-xl bg-stone-950/90 hover:bg-stone-900 border border-stone-800 hover:border-amber-700/70 transition flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between">
+                      <span class="font-bold text-xs sm:text-sm text-amber-300 group-hover:text-amber-200 flex items-center gap-1.5">
+                        ${window.renderBotcIcon(partner, partnerIcon, 'w-5 h-5')}
+                        <span>${charName} + ${partner}</span>
+                      </span>
+                      <span class="text-[10px] text-stone-500 group-hover:text-amber-300">View ${partner} →</span>
+                    </div>
+                    <p class="text-xs text-stone-300 leading-relaxed">${j.rule}</p>
+                  </a>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        ` : ''}
+      `;
+
+      mainContainer.innerHTML = html;
+    })();
+  </script>
+</body>
+</html>

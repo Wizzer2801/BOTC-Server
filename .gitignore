@@ -1,0 +1,11 @@
+# Build & bundle outputs
+BOTC-App.zip
+win_exe/BOTC-Server.exe
+
+# Third-party copyrighted PDF (linked online in botc_manual.html)
+Rulebook.pdf
+
+# Runtime sync state & OS files
+.botc_*
+.DS_Store
+Thumbs.db

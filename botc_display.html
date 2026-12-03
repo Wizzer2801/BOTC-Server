@@ -1,0 +1,2288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BOTC-Display - Blood on the Clocktower</title>
+  <script src="vendor/tailwindcss.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- QR Code Generator Library -->
+  <script src="vendor/qrcode.min.js"></script>
+  <!-- MQTT for Cross-Device Real-Time Sync (Works across physical phones and laptops with zero setup) -->
+  <script src="vendor/mqttws31.min.js"></script>
+  <!-- GridStack Dashboard Layout (Offline Bundled) -->
+  <link rel="stylesheet" href="vendor/gridstack.min.css">
+  <script src="vendor/gridstack-all.js"></script>
+  <!-- Shared Static Rules, Scripts, and Night Order Data -->
+  <script src="botc_data.js?v=23"></script>
+  <script src="botc_almanac.js?v=4"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      user-select: none;
+    }
+    .cinzel {
+      font-family: 'Cinzel', serif;
+    }
+    /* Custom scrollbars */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 10, 10, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #442228;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #772b38;
+    }
+  </style>
+</head>
+<body class="bg-stone-950 text-stone-200 min-h-screen xl:h-screen xl:overflow-hidden flex flex-col p-2.5 sm:p-4 selection:bg-rose-900 selection:text-white">
+
+  <!-- TOP APP BAR -->
+  <header class="flex items-center justify-between pb-2 border-b border-stone-800/80 mb-2 flex-shrink-0">
+    <div class="flex items-center gap-2.5">
+      <a id="portalHomeLink" href="index.html" title="Return to Portal Index" class="w-8 h-8 rounded-lg bg-rose-950/80 hover:bg-rose-900 border border-rose-700/60 hover:border-rose-500 flex items-center justify-center text-rose-400 font-bold shadow-inner transition active:scale-95">
+        🩸
+      </a>
+      <div>
+        <h1 class="cinzel text-base sm:text-lg font-black tracking-wider text-stone-100 flex items-center gap-2">
+          BLOOD ON THE CLOCKTOWER
+        </h1>
+        <div class="flex items-center gap-1.5">
+          <span class="text-[9px] px-1.5 py-0.2 rounded bg-rose-950 text-rose-300 border border-rose-800 font-bold uppercase tracking-wider">BOTC-Display</span>
+          <p class="text-[10px] text-stone-400 font-medium">Main Projector View</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Utilities & Global Script Selector -->
+    <div class="flex items-center gap-2">
+      <!-- Direct Link / Connect Phones Button -->
+      <button id="shareRoomBtn" class="px-2.5 py-1 rounded-lg bg-indigo-950 hover:bg-indigo-900 text-indigo-300 border border-indigo-700/80 text-xs font-semibold transition active:scale-95 flex items-center gap-1.5 shadow">
+        <span>📱</span>
+        <span class="hidden sm:inline">Connect Phones (BOTC-Phone)</span>
+        <span id="connectedPhonesBadge" class="ml-1 px-1.5 py-0.2 bg-emerald-950 text-emerald-400 border border-emerald-700 rounded-full text-[9px] font-bold">Live</span>
+      </button>
+
+      <!-- Unified Global Script Selector -->
+      <div id="scriptSelectorWrap" class="flex items-center gap-1.5 bg-stone-900 border border-rose-900/60 rounded-lg px-2 py-1 shadow">
+        <span class="text-xs">📜</span>
+        <label for="globalScriptSelect" class="text-[10px] font-bold uppercase text-stone-300 hidden sm:inline">Script:</label>
+        <select id="globalScriptSelect" class="bg-stone-950 border border-stone-700 text-stone-100 text-xs rounded px-1.5 py-0.5 focus:outline-none focus:border-rose-500 font-semibold shadow cursor-pointer">
+          <option value="tb">Trouble Brewing</option>
+          <option value="bmr">Bad Moon Rising</option>
+          <option value="snv">Sects &amp; Violets</option>
+          <option value="devout">Devout Theists (Custom)</option>
+          <option value="punchy">Punchy (Custom)</option>
+          <option value="ib">Irrational Behaviour (Custom)</option>
+          <option value="tmo">The Midnight Oasis (Custom)</option>
+          <option value="ad">Anonymous Dishonesty (Custom)</option>
+          <option value="rotmv">Revenge of Martian Vampires (Custom)</option>
+          <option value="qm">Quick Maths (Custom)</option>
+          <option value="ec">Extension Cord (Custom)</option>
+          <option value="cf">Catfishing (Custom)</option>
+          <option value="sp">Strings Pulling (Custom)</option>
+          <option value="ngj">No Greater Joy (Teensyville)</option>
+          <option value="luf">Laissez un Faire (Teensyville)</option>
+          <option value="oti">On Thin Ice (Teensyville)</option>
+        </select>
+      </div>
+
+      <button id="resetLayoutBtn" title="Save current tile layout as default for all devices" class="px-2.5 py-1 rounded-lg bg-stone-900 hover:bg-stone-800 text-stone-300 border border-stone-700/80 text-xs font-semibold transition active:scale-95 flex items-center gap-1 shadow">
+        <span>📐</span>
+        <span class="hidden sm:inline">Save Layout</span>
+      </button>
+      <button id="lockLayoutBtn" title="Layout locked — tap to unlock dragging &amp; resizing" class="px-2.5 py-1 rounded-lg bg-amber-950/60 hover:bg-stone-800 text-amber-300 border border-amber-600/80 text-xs font-semibold transition active:scale-95 flex items-center gap-1 shadow">
+        <span data-lock-icon>🔒</span>
+        <span data-lock-text class="hidden sm:inline">Locked</span>
+      </button>
+      <button id="resetGameBtn" class="px-2.5 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900/80 text-rose-300 border border-rose-800/60 text-xs font-semibold transition active:scale-95 flex items-center gap-1.5 shadow">
+        <span>🔄</span>
+        <span class="hidden sm:inline">Reset</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN DRAGGABLE & RESIZABLE DASHBOARD WORKSPACE -->
+  <main class="flex-grow min-h-0 overflow-y-auto pr-0.5">
+    <div id="botcDashboardGrid" class="grid-stack">
+
+      <!-- 1. Town Census Card -->
+      <div class="grid-stack-item" gs-id="tile-census" gs-x="0" gs-y="0" gs-w="5" gs-h="7" gs-min-w="3" gs-min-h="6">
+        <div class="grid-stack-item-content bg-stone-900/90 border border-stone-800 rounded-xl p-3 shadow-xl">
+          <div class="botc-drag-handle flex items-center justify-between pb-2 border-b border-stone-800/80 mb-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="cinzel text-xs sm:text-sm font-bold text-stone-200 tracking-wide">Town Census</h2>
+              <span id="censusTypeBadge" class="text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider bg-amber-950 text-amber-300 border border-amber-800/60">
+                8 Players (Standard)
+              </span>
+            </div>
+            <p class="text-[10px] text-stone-400 mt-0.5">Official role distribution for current Grimoire size</p>
+          </div>
+
+          <!-- Travelers, Clear & Player Count Stepper -->
+          <div class="flex items-center gap-1.5 flex-wrap justify-end">
+            <button id="toggleTravelersBtn" title="Enable or disable Travelers in the Night Order and Grimoire" class="px-2.5 py-1.5 rounded-lg bg-stone-950 hover:bg-stone-800 text-stone-400 hover:text-stone-200 border border-stone-800 text-[10px] font-bold transition active:scale-95 flex items-center gap-1 shadow">
+              <span>Travelers</span>
+            </button>
+            <button id="openFabledModalBtn" title="Add or remove Fabled / Loric rule-modifier tokens" class="px-2.5 py-1.5 rounded-lg bg-stone-950 hover:bg-stone-800 text-yellow-300 border border-stone-800 text-[10px] font-bold transition active:scale-95 flex items-center gap-1 shadow">
+              <span>✨ Fabled</span>
+            </button>
+            <button id="clearRolesBtn" title="Restart game to Setup Phase while keeping player count and seat names intact" class="px-2.5 py-1.5 rounded-lg bg-stone-950 hover:bg-stone-800 text-stone-300 hover:text-stone-100 border border-stone-800 text-[10px] font-bold transition active:scale-95 flex items-center gap-1 shadow">
+              <span>🧹</span>
+              <span>Clear</span>
+            </button>
+            <div class="flex items-center bg-stone-950 border border-stone-800 rounded-lg p-0.5">
+              <button id="decPlayerBtn" class="w-7 h-7 flex items-center justify-center rounded bg-stone-900 hover:bg-stone-800 text-stone-300 font-bold text-sm transition active:scale-90">
+                -
+              </button>
+              <div class="px-2.5 text-center">
+                <span id="playerCountDisplay" class="cinzel text-base font-black text-rose-400">8</span>
+                <span class="block text-[8px] font-bold uppercase tracking-wider text-stone-400">Players</span>
+              </div>
+              <button id="incPlayerBtn" class="w-7 h-7 flex items-center justify-center rounded bg-stone-900 hover:bg-stone-800 text-stone-300 font-bold text-sm transition active:scale-90">
+                +
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Role Breakdown Cards -->
+        <div class="grid grid-cols-4 gap-1.5 text-center">
+          <!-- Townsfolk -->
+          <div class="bg-stone-950/70 border border-blue-900/60 rounded-lg p-1.5">
+            <div class="flex items-center justify-center gap-1 text-[10px] font-bold uppercase tracking-wider text-blue-400">
+              <span>🛡️</span>
+              <span>Townsfolk</span>
+            </div>
+            <div id="censusTownsfolk" class="cinzel text-xl sm:text-2xl font-black text-blue-300 mt-0.5">5</div>
+            <div class="text-[8px] text-stone-400">Good Abilities</div>
+          </div>
+
+          <!-- Outsider -->
+          <div class="bg-stone-950/70 border border-cyan-900/60 rounded-lg p-1.5">
+            <div class="flex items-center justify-center gap-1 text-[10px] font-bold uppercase tracking-wider text-cyan-400">
+              <span>🎭</span>
+              <span>Outsiders</span>
+            </div>
+            <div id="censusOutsider" class="cinzel text-xl sm:text-2xl font-black text-cyan-300 mt-0.5">1</div>
+            <div class="text-[8px] text-stone-400">Good Detriments</div>
+          </div>
+
+          <!-- Minions -->
+          <div class="bg-stone-950/70 border border-amber-900/60 rounded-lg p-1.5">
+            <div class="flex items-center justify-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-400">
+              <span>🗡️</span>
+              <span>Minions</span>
+            </div>
+            <div id="censusMinion" class="cinzel text-xl sm:text-2xl font-black text-amber-300 mt-0.5">1</div>
+            <div class="text-[8px] text-stone-400">Evil Co-conspirators</div>
+          </div>
+
+          <!-- Demon -->
+          <div class="bg-stone-950/70 border border-rose-900/60 rounded-lg p-1.5">
+            <div class="flex items-center justify-center gap-1 text-[10px] font-bold uppercase tracking-wider text-rose-400">
+              <span>👹</span>
+              <span>Demons</span>
+            </div>
+            <div id="censusDemon" class="cinzel text-xl sm:text-2xl font-black text-rose-300 mt-0.5">1</div>
+            <div class="text-[8px] text-stone-400">Evil Mastermind</div>
+          </div>
+        </div>
+
+        <div id="travelerBanner" class="hidden mt-2 p-1 bg-amber-950/50 border border-amber-800/60 rounded text-[10px] text-amber-300 text-center font-medium">
+          ⚠️ Extra players beyond 15 should join as <strong class="text-amber-200">Travelers</strong>!
+        </div>
+      </div>
+      </div>
+
+      <!-- 2A. Day/Night & Timer Tile -->
+      <div class="grid-stack-item" gs-id="tile-phase" gs-x="0" gs-y="7" gs-w="3" gs-h="6" gs-min-w="2" gs-min-h="5">
+        <div class="grid-stack-item-content bg-stone-900/90 border border-stone-800 rounded-xl p-2.5 shadow-xl justify-between">
+          <div class="botc-drag-handle flex items-center justify-between gap-2 pb-1.5 border-b border-stone-800/80 mb-1.5">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span id="phaseIcon" class="text-base">🌙</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <h3 id="phaseTitle" class="cinzel text-xs sm:text-sm font-bold text-indigo-300 truncate">FIRST NIGHT</h3>
+                  <span id="dayBadge" class="text-[9px] font-bold px-1.5 py-0.2 rounded uppercase bg-indigo-950 text-indigo-300 border border-indigo-800/70">First Night</span>
+                </div>
+                <p id="phaseDesc" class="text-[9px] text-stone-400 truncate">Setup, Claim Seats &amp; First Night Wakes</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 flex-shrink-0">
+              <button id="timerToggleBtn" class="px-2 py-1 rounded bg-amber-600 hover:bg-amber-500 text-stone-950 font-black text-[10px] flex items-center gap-1 transition">
+                <span id="timerPlayIcon">▶</span>
+                <span id="timerPlayText">GO</span>
+              </button>
+              <button id="timerNextBtn" type="button" class="px-1.5 py-1 rounded bg-stone-950 hover:bg-stone-800 text-stone-300 border border-stone-700 text-[10px] font-bold transition" title="Next Stage">⏭️</button>
+              <button id="nextDayBtn" type="button" class="px-2 py-1 rounded bg-stone-950 hover:bg-stone-800 text-amber-300 border border-amber-800/60 text-[10px] font-bold transition active:scale-95 flex items-center gap-1" title="Advance to Next Day">
+                <span>🌅</span>
+                <span class="hidden sm:inline">Next Day</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="dayTimerBox" class="space-y-1.5">
+            <div class="flex items-center justify-between bg-stone-950/90 border border-stone-800/80 rounded-lg px-2.5 py-1">
+              <div id="timerDisplay" class="cinzel text-lg font-black text-amber-400 leading-none">05:00</div>
+              <div id="activeStageLabel" class="text-[8px] font-bold uppercase tracking-wider text-stone-400">Day</div>
+            </div>
+            <div class="grid grid-cols-4 gap-1 text-[9px]">
+              <button id="stageBtn0" class="py-0.5 rounded bg-amber-900/80 text-amber-200 border border-amber-600 font-bold truncate">1. Day</button>
+              <button id="stageBtn1" class="py-0.5 rounded bg-stone-900 text-stone-400 hover:text-stone-200 border border-stone-800 transition truncate">2. Dusk</button>
+              <button id="stageBtn2" class="py-0.5 rounded bg-stone-900 text-stone-400 hover:text-stone-200 border border-stone-800 transition truncate">3. Noms</button>
+              <button id="stageBtn3" class="py-0.5 rounded bg-stone-900 text-stone-400 hover:text-indigo-200 border border-stone-800 transition truncate">4. Night</button>
+            </div>
+            <div class="flex items-center justify-between pt-0.5">
+              <button id="testBellBtn" type="button" title="Test Cathedral Bell Sound" class="text-[9px] px-1.5 py-0.5 rounded bg-amber-950/80 hover:bg-amber-900 text-amber-300 border border-amber-800/60 transition active:scale-95 font-semibold">
+                🔔 Test Bell
+              </button>
+              <button id="toggleDurationsBtn" type="button" class="text-[9px] text-stone-400 hover:text-stone-200 font-semibold">
+                ⚙️ Durations
+              </button>
+            </div>
+            <div id="durationsPanel" class="hidden grid grid-cols-3 gap-1.5 pt-1.5 border-t border-stone-800/70 text-[9px]">
+              <div>
+                <label class="block text-stone-400 text-[8px]">Day (m)</label>
+                <input type="number" id="durInput0" value="5" min="1" max="60" class="w-full bg-stone-950 border border-stone-700 rounded px-1.5 py-0.5 text-stone-100 text-[10px]">
+              </div>
+              <div>
+                <label class="block text-stone-400 text-[8px]">Dusk (m)</label>
+                <input type="number" id="durInput1" value="4" min="1" max="60" class="w-full bg-stone-950 border border-stone-700 rounded px-1.5 py-0.5 text-stone-100 text-[10px]">
+              </div>
+              <div>
+                <label class="block text-stone-400 text-[8px]">Noms (m)</label>
+                <input type="number" id="durInput2" value="3" min="1" max="60" class="w-full bg-stone-950 border border-stone-700 rounded px-1.5 py-0.5 text-stone-100 text-[10px]">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2B. Execution Requirement Tile -->
+      <div class="grid-stack-item" gs-id="tile-execution" gs-x="3" gs-y="7" gs-w="2" gs-h="6" gs-min-w="2" gs-min-h="5">
+        <div class="grid-stack-item-content bg-stone-900/90 border border-stone-800 rounded-xl p-2.5 shadow-xl justify-between">
+          <div class="botc-drag-handle flex items-center justify-between pb-1 border-b border-stone-800/80">
+            <span class="cinzel text-xs font-bold text-rose-300">⚖️ EXECUTION</span>
+            <span id="dayNumberDisplay" class="text-[9px] text-stone-400 font-bold">Setup</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1 text-center my-1.5">
+            <div class="bg-stone-950/80 border border-stone-800 rounded p-1">
+              <div class="text-[8px] uppercase text-stone-400 font-bold">Alive</div>
+              <div id="livingCountDisplay" class="cinzel text-sm font-black text-emerald-400">8</div>
+            </div>
+            <div class="bg-rose-950/40 border border-rose-800/70 rounded p-1">
+              <div class="text-[8px] uppercase text-rose-300 font-bold">To Exec</div>
+              <div id="votesNeededDisplay" class="cinzel text-sm font-black text-rose-300">4</div>
+            </div>
+            <div class="bg-stone-950/80 border border-stone-800 rounded p-1">
+              <div class="text-[8px] uppercase text-sky-300 font-bold">👻 Votes</div>
+              <div id="ghostCountDisplay" class="cinzel text-sm font-black text-sky-400">0</div>
+            </div>
+          </div>
+          <p class="text-[9px] text-stone-400 text-center">
+            Requires <strong id="votesNeededText" class="text-rose-300">4</strong> votes (50% of living)
+          </p>
+        </div>
+      </div>
+
+      <!-- 3. Night Order Reference Sheet -->
+      <div class="grid-stack-item" gs-id="tile-nightorder" gs-x="0" gs-y="13" gs-w="5" gs-h="25" gs-min-w="3" gs-min-h="6">
+        <div class="grid-stack-item-content bg-stone-900/90 border border-indigo-950/80 rounded-xl p-2.5 shadow-xl relative overflow-hidden">
+          <!-- Header -->
+          <div class="botc-drag-handle flex items-center justify-between pb-1 border-b border-stone-800/80 mb-1.5 flex-shrink-0 gap-1.5">
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs">🕯️</span>
+            <h3 class="cinzel text-xs font-bold text-indigo-200 tracking-wide">Night Order</h3>
+          </div>
+
+          <div class="flex items-center gap-1">
+            <!-- Night 1 vs Other Nights Toggle -->
+            <div class="flex items-center bg-stone-950 border border-stone-800 p-0.5 rounded text-[9px]">
+              <button id="nightTabFirst" class="px-1.5 py-0.5 rounded font-bold bg-indigo-900/80 text-indigo-100 border border-indigo-700/60 shadow transition">
+                First Night
+              </button>
+              <button id="nightTabOther" class="px-1.5 py-0.5 rounded font-medium text-stone-400 hover:text-stone-200 transition">
+                Other Nights
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search Filter -->
+        <div class="mb-1 flex-shrink-0">
+          <input type="text" id="nightSearchInput" placeholder="Filter characters (e.g. Poisoner, Imp, Empath)..." class="w-full bg-stone-950/80 border border-stone-800 text-[10px] rounded px-2 py-0.5 text-stone-200 placeholder-stone-600 focus:outline-none focus:border-indigo-600">
+        </div>
+
+        <!-- Scrollable Role Order List -->
+        <div id="nightOrderList" class="flex-grow overflow-y-auto space-y-1 pr-1">
+          <!-- Dynamically populated via JS -->
+        </div>
+      </div>
+      </div>
+
+      <!-- 4. Town Circle Stage -->
+      <div class="grid-stack-item" gs-id="tile-circle" gs-x="5" gs-y="0" gs-w="7" gs-h="32" gs-min-w="4" gs-min-h="10">
+        <div class="grid-stack-item-content bg-stone-900/90 border border-stone-800 rounded-xl p-3 shadow-2xl relative">
+          
+          <!-- Stage Header with Mode Switcher -->
+          <div class="botc-drag-handle flex items-center justify-between pb-1.5 border-b border-stone-800/80 mb-1 flex-shrink-0">
+          <div>
+            <h2 class="cinzel text-xs sm:text-sm font-bold text-stone-200 tracking-wide flex items-center gap-2">
+              <span id="stageTitleHeading">Town Circle</span>
+              <span id="circleStatsBadge" class="text-[9px] font-sans font-semibold text-stone-400">(8 Alive, 0 Dead)</span>
+            </h2>
+            <p id="stageSubtitleHeading" class="text-[10px] text-stone-400">Seated clockwise around the Town Square starting from the Storyteller's left</p>
+          </div>
+
+          <div class="flex items-center gap-1.5 flex-wrap justify-end">
+            <div class="flex items-center gap-1 bg-stone-950 border border-stone-800 p-0.5 rounded-lg text-xs font-semibold">
+              <button id="viewCircleBtn" class="px-2 py-0.5 rounded bg-rose-950 text-rose-200 border border-rose-800/60 shadow flex items-center gap-1 transition">
+                <span>⭕</span>
+                <span>Town Circle</span>
+              </button>
+              <button id="viewCharsBtn" class="px-2 py-0.5 rounded text-stone-400 hover:text-stone-200 flex items-center gap-1 transition" title="View complete character sheet for scripts">
+                <span>📖</span>
+                <span>Characters</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Fabled Bar (Synced from Grimoire) -->
+        <div id="displayFabledBar" class="hidden flex flex-wrap items-center gap-1.5 mb-2"></div>
+
+        <!-- Stage Container (Holds either Circle Ring, Grid, or Character Grid) -->
+        <div id="stageViewport" class="relative flex-grow w-full h-full min-h-[320px] overflow-hidden rounded-xl bg-stone-950/60 border border-stone-900/80 flex items-center justify-center">
+
+          <!-- Storyteller Facing Position (Top center opening) -->
+          <div id="storytellerPositionMarker" class="absolute top-2 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full bg-stone-900/90 border border-stone-700/80 text-[10px] font-bold uppercase tracking-wider text-stone-300 shadow-lg pointer-events-none">
+            <span class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span>
+            <span>Storyteller Facing Town</span>
+          </div>
+
+          <!-- Central Town Square Monument Emblem -->
+          <div id="centerEmblem" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none opacity-20">
+            <svg class="w-24 h-24 sm:w-32 sm:h-32 text-rose-700" viewBox="0 0 100 100" fill="currentColor">
+              <path d="M50 5 L85 30 L85 85 L15 85 L15 30 Z" stroke="currentColor" stroke-width="2" fill="none"/>
+              <circle cx="50" cy="50" r="10"/>
+              <rect x="42" y="65" width="16" height="20" rx="3"/>
+            </svg>
+            <span class="cinzel text-[10px] tracking-widest uppercase font-bold text-rose-400 mt-1">The Town Square</span>
+          </div>
+
+          <!-- Boomdandy Countdown Banner -->
+          <div id="boomdandyBanner" class="hidden absolute top-11 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
+            <div class="px-4 py-2 rounded-xl bg-rose-950/95 border-2 border-rose-500 shadow-2xl">
+              <span id="boomdandyBannerText" class="text-sm sm:text-base font-black tracking-wide text-rose-100 whitespace-nowrap">💣 BOOMDANDY: 10...</span>
+            </div>
+          </div>
+
+          <!-- On The Block Center Card (Noms Phase) -->
+          <div id="displayOnTheBlockCard" class="hidden absolute inset-0 z-20 flex items-center justify-center pointer-events-none p-3">
+            <div class="pointer-events-auto w-56 sm:w-64 rounded-2xl bg-stone-950/95 border-2 border-rose-600/90 shadow-2xl p-3 text-center space-y-1.5">
+              <div id="displayOnBlockLeaderBanner" class="hidden text-[9px] font-black uppercase tracking-wide rounded-lg px-2 py-1 border">
+              </div>
+              <div id="displayNomModeBadge" class="text-[9px] font-black uppercase tracking-widest text-rose-300 bg-rose-950/80 border border-rose-700/70 rounded-full px-2.5 py-0.5 inline-block">
+                🗳️ Voting Now
+              </div>
+              <div id="displayOnBlockTarget" class="cinzel text-sm sm:text-base font-black text-white truncate">#1 • Seat 1</div>
+              <div id="displayOnBlockBy" class="text-[10px] text-stone-400 truncate">Nominated by #1</div>
+              <div id="displayOnBlockTally" class="text-xs font-extrabold text-amber-300">0 / 4 votes</div>
+              <button id="displayClearBlockBtn" type="button" class="px-3 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 border border-stone-700 text-stone-200 text-[10px] font-bold transition active:scale-95">
+                ✖️ Clear Block
+              </button>
+            </div>
+          </div>
+
+          <!-- Roster Container -->
+          <div id="playerRosterContainer" class="w-full h-full relative">
+            <!-- Dynamically populated -->
+          </div>
+
+        </div>
+
+      </div>
+      </div>
+
+      <!-- 5. Storyteller's Notes Section -->
+      <div class="grid-stack-item" gs-id="tile-notes" gs-x="5" gs-y="32" gs-w="7" gs-h="6" gs-min-w="2" gs-min-h="3">
+        <div class="grid-stack-item-content bg-stone-900/90 border border-stone-800 rounded-xl p-2.5 shadow-xl relative overflow-hidden">
+          <div class="botc-drag-handle flex items-center justify-between pb-1 border-b border-stone-800/80 mb-1 flex-shrink-0">
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs">📜</span>
+            <h3 class="cinzel text-xs font-bold text-stone-200 tracking-wide">Storyteller's Notes</h3>
+          </div>
+          <div class="flex items-center gap-1">
+            <button id="clearNotesBtn" class="text-[9px] px-1.5 py-0.5 rounded bg-stone-950 hover:bg-stone-800 text-stone-400 hover:text-stone-200 border border-stone-800 transition" title="Clear notes">
+              Clear
+            </button>
+          </div>
+        </div>
+        <textarea id="storytellerNotes" placeholder="Write reminders, nominations on the block, demon bluffs, or execution history here..." class="w-full flex-grow bg-stone-950/70 border border-stone-800/80 rounded-lg p-2 text-stone-100 placeholder-stone-600 text-sm focus:outline-none focus:border-rose-700/80 resize-none font-sans leading-relaxed tracking-wide"></textarea>
+      </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 bg-stone-900 text-stone-100 border border-stone-700 px-3 py-2 rounded-xl shadow-2xl flex items-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none text-xs font-semibold">
+    <span id="toastIcon">✨</span>
+    <span id="toastMsg">Notification message</span>
+  </div>
+
+  <!-- Share & Connect Phones Modal -->
+  <div id="shareModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="bg-stone-900 border border-rose-900/80 rounded-2xl max-w-md w-full p-4 sm:p-5 shadow-2xl relative text-stone-200">
+      <button id="closeShareModalBtn" class="absolute top-3 right-3 text-stone-400 hover:text-stone-100 text-lg font-bold">✕</button>
+      <div class="flex items-center gap-2.5 mb-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-950 border border-rose-700 flex items-center justify-center text-xl">📱</div>
+        <div>
+          <h3 class="cinzel text-base font-bold text-rose-300">Connect Player Phones</h3>
+          <p class="text-xs text-stone-400">Scan QR or open <strong>BOTC-Phone</strong></p>
+        </div>
+      </div>
+
+      <!-- Live QR Code Display Card -->
+      <div class="bg-stone-950 border border-stone-800 rounded-xl p-4 mb-3 flex flex-col items-center justify-center">
+        <div id="qrCodeContainer" class="p-2.5 bg-white rounded-xl shadow-lg flex items-center justify-center">
+          <!-- QR code rendered dynamically -->
+        </div>
+        <div id="p2pStatusBanner" class="mt-2 text-[10px] text-emerald-400 font-medium flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="p2pStatusText">Room Live &amp; Ready for Phones</span>
+        </div>
+        <p class="text-[11px] text-stone-400 mt-1 font-medium flex items-center gap-1">
+          <span>📷</span>
+          <span>Point your phone camera to open BOTC-Phone companion</span>
+        </p>
+      </div>
+
+      <div class="bg-stone-950 border border-stone-800 rounded-xl p-3 mb-3">
+        <label class="block text-[10px] uppercase font-bold text-stone-400 mb-1">Mobile Companion URL (BOTC-Phone)</label>
+        <div class="flex items-center gap-2">
+          <input type="text" id="roomCodeInput" readonly class="flex-grow bg-stone-900 border border-stone-700 rounded-lg px-2.5 py-1.5 font-mono text-xs font-bold text-amber-300 select-all">
+          <button id="copyRoomBtn" class="px-3 py-1.5 bg-rose-950 hover:bg-rose-900 border border-rose-700 rounded-lg text-xs font-bold text-rose-200 transition">Copy</button>
+        </div>
+      </div>
+
+      <!-- Connected Phones & Claimed Seats Roster -->
+      <div class="bg-stone-950 border border-stone-800 rounded-xl p-3 mb-3">
+        <div class="flex items-center justify-between pb-1.5 border-b border-stone-800/80 mb-2">
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs">👥</span>
+            <span class="cinzel text-xs font-bold text-stone-200 uppercase tracking-wide">Connected Devices &amp; Seats</span>
+          </div>
+          <span id="modalConnectedCountBadge" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-950 border border-emerald-700 text-emerald-400">
+            0 Connected
+          </span>
+        </div>
+        <div id="connectedPhonesList" class="space-y-1.5 max-h-[140px] overflow-y-auto pr-1">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <div class="bg-stone-950/70 border border-stone-800 rounded-xl p-3 mb-4 text-xs text-stone-300 space-y-1.5">
+        <p>• Players who join can claim their seat and adjust their name, life status, or ghost vote.</p>
+        <p>• All phone actions update this <strong class="text-rose-300">BOTC-Display</strong> screen instantly.</p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a id="openPhonePageDirectly" href="botc_phone.html" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2 bg-indigo-950 hover:bg-indigo-900 border border-indigo-700 text-indigo-200 rounded-xl text-xs font-bold transition">
+          Open in New Tab ↗
+        </a>
+        <button id="dismissShareModalBtn" class="px-4 py-2 bg-stone-800 hover:bg-stone-700 text-stone-200 rounded-xl text-xs font-bold transition">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fabled / Loric Picker Modal -->
+  <div id="fabledModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-stone-900 border border-yellow-700/80 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col p-5 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-stone-800 mb-3">
+        <div>
+          <h3 class="cinzel text-base font-black text-yellow-300 flex items-center gap-2"><span>✨</span> <span>Fabled Characters</span></h3>
+          <p class="text-xs text-stone-400">Toggle Fabled tokens in play (updates Public Notes &amp; syncs to Phones)</p>
+        </div>
+        <button id="closeFabledModalBtn" type="button" class="w-8 h-8 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-300 font-bold text-sm">✕</button>
+      </div>
+      <div id="fabledPickerList" class="flex-grow overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2 pr-1"></div>
+    </div>
+  </div>
+
+  <script>
+    // --- Application State ---
+    function getInitialRoomId() {
+      try {
+        const raw = new URLSearchParams(window.location.search).get('room') || '';
+        const clean = raw.trim().replace(/[^a-zA-Z0-9_-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+        return clean || 'town-square-1';
+      } catch (e) {
+        return 'town-square-1';
+      }
+    }
+    const INITIAL_ROOM_ID = getInitialRoomId();
+    const STORAGE_KEY = 'botc_display_state_v1_' + INITIAL_ROOM_ID;
+    const SHARED_KEY = 'botc_tracker_state_v3_' + INITIAL_ROOM_ID;
+
+    let state = {
+      playerCount: 8,
+      isDay: true,
+      dayNumber: 0,
+      layoutMode: 'circle',
+      script: 'tb',
+      roomId: INITIAL_ROOM_ID,
+      seatsLocked: false,
+      travelersEnabled: false,
+      fabled: [],
+      grimoireRevealed: false,
+      revealedGrimoire: null,
+      bellPingAt: 0,
+      boomdandy: { active: false, secondsLeft: 10 },
+      nomination: { nomineeId: null, nominatorId: null, votes: {} },
+      seatRoles: {},
+      timer: {
+        stageIndex: 0,
+        secondsLeft: 300,
+        isRunning: false,
+        durations: [5, 4, 3]
+      },
+      players: [],
+      notes: ''
+    };
+
+    let nightState = {
+      tab: 'first',
+      checked: {},
+      filter: ''
+    };
+
+    const TIMER_STAGES = [
+      { name: "Day", short: "Day", color: "text-amber-400" },
+      { name: "Dusk", short: "Dusk", color: "text-emerald-400" },
+      { name: "Nominations", short: "Nominations & Defense", color: "text-rose-400" },
+      { name: "Night", short: "Night", color: "text-indigo-400" }
+    ];
+
+    let timerInterval = null;
+    let isRemoteUpdate = false;
+
+    // Active Connected Phone Heartbeat Registry
+    const activePhoneHeartbeats = new Map();
+
+    function getConnectedPhoneForSeat(seatId) {
+      const now = Date.now();
+      for (const [clientId, info] of activePhoneHeartbeats.entries()) {
+        const lastSeen = typeof info === 'object' ? info.timestamp : info;
+        if (now - lastSeen <= 10000 && parseInt(info.seatId, 10) === parseInt(seatId, 10)) {
+          return { clientId, ...info };
+        }
+      }
+      return null;
+    }
+
+    function updateConnectedPhonesBadge() {
+      const badge = document.getElementById('connectedPhonesBadge');
+      const now = Date.now();
+      // Remove phones inactive for > 10 seconds
+      let changed = false;
+      for (const [clientId, info] of activePhoneHeartbeats.entries()) {
+        const lastSeen = typeof info === 'object' ? info.timestamp : info;
+        if (now - lastSeen > 10000) {
+          activePhoneHeartbeats.delete(clientId);
+          changed = true;
+        }
+      }
+      const count = activePhoneHeartbeats.size;
+      if (badge) {
+        badge.textContent = `${count} Phone${count === 1 ? '' : 's'}`;
+        if (count > 0) {
+          badge.className = 'ml-1 px-1.5 py-0.2 bg-emerald-950 text-emerald-400 border border-emerald-600 rounded-full text-[9px] font-bold animate-pulse';
+        } else {
+          badge.className = 'ml-1 px-1.5 py-0.2 bg-stone-900 text-stone-400 border border-stone-800 rounded-full text-[9px] font-bold';
+        }
+      }
+
+      renderConnectedPhonesList();
+      if (changed) {
+        renderRoster();
+      }
+    }
+    setInterval(updateConnectedPhonesBadge, 2500);
+
+    function renderConnectedPhonesList() {
+      const listContainer = document.getElementById('connectedPhonesList');
+      const modalBadge = document.getElementById('modalConnectedCountBadge');
+      if (!listContainer) return;
+
+      const count = activePhoneHeartbeats.size;
+      if (modalBadge) {
+        modalBadge.textContent = `${count} Connected`;
+        modalBadge.className = count > 0 
+          ? 'text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-950 border border-emerald-700 text-emerald-400' 
+          : 'text-[9px] font-bold px-2 py-0.5 rounded-full bg-stone-900 border border-stone-800 text-stone-400';
+      }
+
+      if (count === 0) {
+        listContainer.innerHTML = `
+          <div class="text-[10px] text-stone-500 text-center py-2.5 italic">
+            No phones currently connected. Scan the QR code above to join!
+          </div>
+        `;
+        return;
+      }
+
+      listContainer.innerHTML = '';
+      activePhoneHeartbeats.forEach((info, clientId) => {
+        const seatId = info.seatId || '?';
+        const matchingPlayer = state.players.find(p => p.id === seatId);
+        const displayName = matchingPlayer ? matchingPlayer.name : (info.playerName || `Seat ${seatId}`);
+        const isAlive = matchingPlayer ? matchingPlayer.alive : (info.alive !== false);
+        const deathReason = matchingPlayer ? matchingPlayer.deathReason : info.deathReason;
+
+        let statusBadge = '<span class="text-emerald-400 font-bold">❤️ Alive</span>';
+        if (!isAlive) {
+          statusBadge = deathReason === 'demon' 
+            ? '<span class="text-purple-300 font-bold">💀 Night Kill</span>' 
+            : '<span class="text-rose-400 font-bold">🪓 Executed</span>';
+        }
+
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between p-2 rounded-lg bg-stone-900 border border-stone-800 text-xs';
+        row.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse flex-shrink-0"></span>
+            <span class="px-1.5 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800 text-[10px] font-black uppercase">
+              Seat ${seatId}
+            </span>
+            <span class="font-bold text-stone-100 truncate max-w-[140px]">${displayName}</span>
+          </div>
+          <div class="text-[10px]">
+            ${statusBadge}
+          </div>
+        `;
+        listContainer.appendChild(row);
+      });
+    }
+
+    // Cross-device Local Webserver (botc_sync.php) + MQTT Sync Relay
+    let mqttClient = null;
+    const displayClientId = 'botc_display_' + Math.random().toString(16).substr(2, 8);
+    let lastServerSyncVersion = 0;
+    let lastLocalActionAt = 0;
+
+    async function pollLocalServerSync() {
+      if (window.location.protocol === 'file:') return;
+      try {
+        const url = window.botcRoomAuth ? window.botcRoomAuth.syncUrl(state.roomId || 'town-square-1', true) : `botc_sync.php?room=${encodeURIComponent(state.roomId || 'town-square-1')}&active=1`;
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.ok) return;
+        if (data.locked) {
+          if (window.botcRoomAuth) window.botcRoomAuth.promptUnlock(state.roomId || 'town-square-1', () => pollLocalServerSync());
+          return;
+        }
+
+        const p2pText = document.getElementById('p2pStatusText');
+        if (p2pText) p2pText.textContent = "Online & Connected to Local Webserver";
+
+        if (data.heartbeats && typeof data.heartbeats === 'object') {
+          let addedPhone = false;
+          Object.entries(data.heartbeats).forEach(([cid, hb]) => {
+            if (!getConnectedPhoneForSeat(hb.seatId)) addedPhone = true;
+            activePhoneHeartbeats.set(cid, {
+              timestamp: Date.now(),
+              seatId: hb.seatId,
+              playerName: hb.playerName,
+              alive: hb.alive,
+              deathReason: hb.deathReason,
+              hasGhostVote: hb.hasGhostVote
+            });
+          });
+          updateConnectedPhonesBadge();
+          if (addedPhone) renderRoster();
+        }
+
+        if (typeof data.version === 'number' && data.version > lastServerSyncVersion) {
+          lastServerSyncVersion = data.version;
+          if (data.senderId && data.senderId !== displayClientId && data.state && (Date.now() - lastLocalActionAt > 1800)) {
+            handleIncomingLiveState(data.state);
+          }
+        }
+      } catch (e) {}
+    }
+
+    setInterval(pollLocalServerSync, 1500);
+
+    async function initMqttSync() {
+      await pollLocalServerSync();
+      if (typeof Paho === 'undefined') return;
+      try {
+        mqttClient = new Paho.MQTT.Client('broker.emqx.io', 8084, displayClientId);
+        mqttClient.onConnectionLost = (resp) => {
+          console.warn("MQTT lost:", resp.errorMessage);
+          setTimeout(initMqttSync, 3000);
+        };
+        mqttClient.onMessageArrived = (message) => {
+          try {
+            const data = JSON.parse(message.payloadString);
+            if (!data) return;
+            if (data.type === 'phone_heartbeat' && data.senderId) {
+              const prevPhone = getConnectedPhoneForSeat(data.seatId);
+              activePhoneHeartbeats.set(data.senderId, {
+                timestamp: Date.now(),
+                seatId: data.seatId,
+                playerName: data.playerName,
+                alive: data.alive,
+                deathReason: data.deathReason,
+                hasGhostVote: data.hasGhostVote
+              });
+              updateConnectedPhonesBadge();
+              if (!prevPhone) {
+                renderRoster();
+              }
+              return;
+            }
+            if (data.type === 'grimoire_sync' && data.payload) {
+              handleIncomingLiveState(data.payload);
+              return;
+            }
+            if (data.type === 'phone_action' && data.payload) {
+              if (data.senderId) {
+                activePhoneHeartbeats.set(data.senderId, {
+                  timestamp: Date.now(),
+                  seatId: data.senderSeatId || data.payload?.mySeatId,
+                  playerName: data.senderName,
+                  alive: data.senderAlive,
+                  deathReason: data.senderDeathReason
+                });
+              }
+              updateConnectedPhonesBadge();
+              handleIncomingLiveState(data.payload);
+            }
+          } catch (e) {
+            console.warn("MQTT msg error:", e);
+          }
+        };
+        mqttClient.connect({
+          useSSL: true,
+          timeout: 5,
+          onSuccess: () => {
+            const hostNamespace = (window.location.hostname || 'local').replace(/[^a-zA-Z0-9.-]/g, '_');
+            const topic = `botc/${hostNamespace}/rooms/${state.roomId}/#`;
+            mqttClient.subscribe(topic);
+            console.info("Connected to cross-device sync relay on:", topic);
+            const p2pText = document.getElementById('p2pStatusText');
+            if (p2pText) p2pText.textContent = "Online & Connected to Live Network";
+            // Ask any active Grimoire for the latest state instead of overwriting it
+            if (lastServerSyncVersion === 0) {
+              try {
+                const reqMsg = new Paho.MQTT.Message(JSON.stringify({
+                  type: 'request_sync',
+                  senderId: displayClientId,
+                  roomId: state.roomId
+                }));
+                reqMsg.destinationName = `botc/${hostNamespace}/rooms/${state.roomId}/display`;
+                mqttClient.send(reqMsg);
+              } catch (e) {}
+            }
+          },
+          onFailure: (err) => {
+            console.warn("MQTT connect failed:", err);
+          }
+        });
+      } catch (err) {
+        console.warn("MQTT init failed:", err);
+      }
+    }
+
+    function broadcastGameStateToDevices(extraFlags = {}) {
+      const syncPayload = {
+        sentAt: Date.now(),
+        playerCount: state.playerCount,
+        isDay: state.isDay,
+        dayNumber: state.dayNumber,
+        script: state.script,
+        travelersEnabled: !!state.travelersEnabled,
+        fabled: Array.isArray(state.fabled) ? state.fabled : [],
+        bellPingAt: state.bellPingAt || 0,
+        boomdandy: state.boomdandy || { active: false, secondsLeft: 10 },
+        nomination: state.nomination || { nomineeId: null, nominatorId: null, votes: {} },
+        seatRoles: state.seatRoles || {},
+        timer: state.timer,
+        players: state.players,
+        notes: state.notes
+      };
+      if (extraFlags && extraFlags.forceUnlockSeats) {
+        syncPayload.seatsLocked = false;
+        syncPayload.forceUnlockSeats = true;
+      }
+
+      if (window.location.protocol !== 'file:') {
+        const postUrl = window.botcRoomAuth ? window.botcRoomAuth.syncUrl(state.roomId || 'town-square-1', true) : `botc_sync.php?room=${encodeURIComponent(state.roomId || 'town-square-1')}`;
+        fetch(postUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            type: 'display_sync',
+            senderId: displayClientId,
+            roomId: state.roomId,
+            payload: syncPayload
+          })
+        })
+          .then(r => r.ok ? r.json() : null)
+          .then(d => {
+            if (d && typeof d.version === 'number') {
+              lastServerSyncVersion = Math.max(lastServerSyncVersion, d.version);
+            }
+          })
+          .catch(() => {});
+      }
+
+      if (mqttClient && mqttClient.isConnected()) {
+        try {
+          const message = new Paho.MQTT.Message(JSON.stringify({
+            type: 'display_sync',
+            senderId: displayClientId,
+            roomId: state.roomId,
+            payload: syncPayload
+          }));
+          const hostNamespace = (window.location.hostname || 'local').replace(/[^a-zA-Z0-9.-]/g, '_');
+          message.destinationName = `botc/${hostNamespace}/rooms/${state.roomId}/display`;
+          mqttClient.send(message);
+        } catch (e) {
+          console.warn("MQTT broadcast error:", e);
+        }
+      }
+    }
+
+    // Cross-tab / cross-window instant communication channel
+    let syncChannel = null;
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        syncChannel = new BroadcastChannel('botc_live_sync_channel');
+        syncChannel.onmessage = (event) => {
+          if (event.data && event.data.roomId === state.roomId) {
+            handleIncomingLiveState(event.data.payload);
+          }
+        };
+      }
+    } catch (e) {
+      console.warn("BroadcastChannel not available:", e);
+    }
+
+    // Cross-window storage fallback listener
+    window.addEventListener('storage', (e) => {
+      if (e.key === SHARED_KEY && e.newValue && !isRemoteUpdate) {
+        try {
+          const parsed = JSON.parse(e.newValue);
+          const incoming = parsed.state || parsed;
+          if (incoming) {
+            handleIncomingLiveState(incoming);
+          }
+        } catch (err) {
+          console.warn("Storage sync parse failed:", err);
+        }
+      }
+    });
+
+    function handleIncomingLiveState(incoming) {
+      if (!incoming) return;
+      if (incoming.sentAt && lastLocalActionAt && Number(incoming.sentAt) <= lastLocalActionAt) return;
+      isRemoteUpdate = true;
+
+      state.playerCount = incoming.playerCount ?? state.playerCount;
+      state.isDay = incoming.isDay ?? state.isDay;
+      state.dayNumber = incoming.dayNumber ?? state.dayNumber;
+      if (incoming.script && incoming.script !== state.script) {
+        state.script = incoming.script;
+        const globalScriptSelect = document.getElementById('globalScriptSelect');
+        if (globalScriptSelect) globalScriptSelect.value = state.script;
+      }
+      if (incoming.players) state.players = incoming.players;
+      if (incoming.seatsLocked !== undefined) state.seatsLocked = !!incoming.seatsLocked;
+      if (incoming.travelersEnabled !== undefined) state.travelersEnabled = !!incoming.travelersEnabled;
+      if (Array.isArray(incoming.fabled)) state.fabled = incoming.fabled;
+      if (incoming.grimoireRevealed !== undefined) state.grimoireRevealed = !!incoming.grimoireRevealed;
+      if (incoming.revealedGrimoire !== undefined) state.revealedGrimoire = incoming.revealedGrimoire;
+      if (incoming.seatRoles !== undefined) state.seatRoles = incoming.seatRoles;
+      if (incoming.nomination !== undefined) {
+        state.nomination = window.normalizeNomination(incoming.nomination);
+      }
+      if (incoming.boomdandy !== undefined) {
+        state.boomdandy = incoming.boomdandy || { active: false, secondsLeft: 10 };
+        renderBoomdandyBanner();
+      }
+      if (incoming.timer) {
+        const prevStage = state.timer ? state.timer.stageIndex : 0;
+        const prevSecs = state.timer ? state.timer.secondsLeft : 300;
+        state.timer = { ...state.timer, ...incoming.timer };
+        if (Array.isArray(state.timer.durations)) {
+          [0, 1, 2].forEach(idx => {
+            const inp = document.getElementById(`durInput${idx}`);
+            if (inp && document.activeElement !== inp) {
+              inp.value = state.timer.durations[idx] || [5, 4, 3][idx];
+            }
+          });
+        }
+        if (!state.timer.isRunning && timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        if (state.timer.stageIndex !== prevStage) {
+          renderDisplayOnTheBlock();
+        }
+        if (state.timer.isRunning && prevSecs !== 60 && state.timer.secondsLeft === 60) {
+          playOneMinuteWarningBell();
+          const currentStage = TIMER_STAGES[state.timer.stageIndex]?.name || 'Stage';
+          showToast(`1 minute left in ${currentStage}!`, '🔔');
+        } else if (state.timer.isRunning && prevSecs > 0 && state.timer.secondsLeft === 0) {
+          playSectionEndedBell();
+          const finishedStage = TIMER_STAGES[state.timer.stageIndex]?.name || 'Stage';
+          showToast(`${finishedStage} ended!`, '🔔');
+        }
+      }
+      if (incoming.notes !== undefined) {
+        state.notes = incoming.notes;
+        const notesArea = document.getElementById('storytellerNotes');
+        if (notesArea && document.activeElement !== notesArea) {
+          notesArea.value = state.notes;
+        }
+      }
+
+      syncPlayerCountArray();
+      if (typeof window.syncNightTabWithDay === 'function') {
+        window.syncNightTabWithDay();
+      }
+      updateCalculations();
+      updateTimerUI();
+      renderRoster();
+      renderNightOrder();
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ state, nightState }));
+      } catch (e) {}
+
+      isRemoteUpdate = false;
+    }
+
+    // --- State Persistence & Cloud Synchronization ---
+    function saveState(skipCloud = false, extraFlags = {}) {
+      if (!isRemoteUpdate) lastLocalActionAt = Date.now();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ state, nightState }));
+        if (!isRemoteUpdate) localStorage.setItem(SHARED_KEY, JSON.stringify({ state }));
+      } catch (e) {
+        console.warn("Storage save failed:", e);
+      }
+
+      // Broadcast immediately across all open tabs/windows
+      if (!isRemoteUpdate && syncChannel) {
+        try {
+          const channelPayload = {
+            playerCount: state.playerCount,
+            isDay: state.isDay,
+            dayNumber: state.dayNumber,
+            script: state.script,
+            travelersEnabled: !!state.travelersEnabled,
+            fabled: Array.isArray(state.fabled) ? state.fabled : [],
+            bellPingAt: state.bellPingAt || 0,
+            boomdandy: state.boomdandy || { active: false, secondsLeft: 10 },
+            nomination: state.nomination || { nomineeId: null, nominatorId: null, votes: {} },
+            seatRoles: state.seatRoles || {},
+            timer: state.timer,
+            players: state.players,
+            notes: state.notes
+          };
+          if (extraFlags && extraFlags.forceUnlockSeats) {
+            channelPayload.seatsLocked = false;
+            channelPayload.forceUnlockSeats = true;
+          }
+          syncChannel.postMessage({
+            roomId: state.roomId,
+            payload: channelPayload
+          });
+        } catch (err) {
+          console.warn("Broadcast postMessage error:", err);
+        }
+      }
+
+      if (!isRemoteUpdate) {
+        broadcastGameStateToDevices(extraFlags);
+      }
+    }
+
+    function loadState() {
+      state.roomId = INITIAL_ROOM_ID;
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed.state) state = { ...state, ...parsed.state };
+          if (parsed.nightState) nightState = { ...nightState, ...parsed.nightState };
+        }
+      } catch (e) {
+        console.warn("Storage load failed:", e);
+      }
+      state.roomId = INITIAL_ROOM_ID;
+      const homeLink = document.getElementById('portalHomeLink');
+      if (homeLink) homeLink.href = `index.html?room=${encodeURIComponent(state.roomId)}`;
+      syncPlayerCountArray();
+    }
+
+    function syncPlayerCountArray() {
+      while (state.players.length < state.playerCount) {
+        const id = state.players.length + 1;
+        state.players.push({
+          id: id,
+          name: `Seat ${id}`,
+          alive: true,
+          deathReason: null,
+          hasGhostVote: true
+        });
+      }
+      if (state.players.length > state.playerCount) {
+        state.players = state.players.slice(0, state.playerCount);
+      }
+    }
+
+    // --- Cathedral Bell Audio Synthesizer (Shared in botc_data.js) ---
+    function initAudioContext() {
+      window.unlockBotcAudio?.();
+    }
+
+    function playOneMinuteWarningBell() {
+      window.playBotcBell?.('warning');
+    }
+
+    function playSectionEndedBell(stageIndex = state.timer?.stageIndex) {
+      window.playBotcBell?.('alarm', stageIndex);
+    }
+
+    // --- UI Update & Calculations ---
+    function updateCalculations() {
+      const livingCount = state.players.filter(p => p.alive).length;
+      const deadCount = state.playerCount - livingCount;
+      const ghostCount = state.players.filter(p => !p.alive && p.hasGhostVote).length;
+      const votesNeeded = Math.ceil(livingCount / 2);
+
+      document.getElementById('playerCountDisplay').textContent = state.playerCount;
+      document.getElementById('livingCountDisplay').textContent = livingCount;
+      document.getElementById('ghostCountDisplay').textContent = ghostCount;
+      document.getElementById('votesNeededDisplay').textContent = votesNeeded;
+      document.getElementById('votesNeededText').textContent = votesNeeded;
+
+      document.getElementById('circleStatsBadge').textContent = `(${livingCount} Alive, ${deadCount} Dead)`;
+
+      const dist = (typeof window.getDistribution === 'function') 
+        ? window.getDistribution(state.playerCount) 
+        : { townsfolk: 5, outsider: 1, minion: 1, demon: 1 };
+
+      document.getElementById('censusTownsfolk').textContent = dist.townsfolk;
+      document.getElementById('censusOutsider').textContent = dist.outsider;
+      document.getElementById('censusMinion').textContent = dist.minion;
+      document.getElementById('censusDemon').textContent = dist.demon;
+
+      const censusBadge = document.getElementById('censusTypeBadge');
+      const travelerBanner = document.getElementById('travelerBanner');
+
+      if (state.playerCount <= 6) {
+        censusBadge.textContent = `${state.playerCount} Players (Teensyville)`;
+        travelerBanner.classList.add('hidden');
+      } else if (state.playerCount <= 15) {
+        censusBadge.textContent = `${state.playerCount} Players (Standard)`;
+        travelerBanner.classList.add('hidden');
+      } else {
+        censusBadge.textContent = `${state.playerCount} Players (Large Town)`;
+        travelerBanner.classList.remove('hidden');
+      }
+
+      const phaseTitle = document.getElementById('phaseTitle');
+      const phaseIcon = document.getElementById('phaseIcon');
+      const phaseDesc = document.getElementById('phaseDesc');
+      const dayBadge = document.getElementById('dayBadge');
+      const dayTimerBox = document.getElementById('dayTimerBox');
+
+      if (state.dayNumber === 0) {
+        phaseTitle.textContent = "FIRST NIGHT";
+        phaseTitle.className = "cinzel text-sm sm:text-base font-bold text-indigo-300 truncate";
+        phaseIcon.textContent = "🌙";
+        phaseDesc.textContent = "Setup, Claim Seats & First Night Wakes";
+        dayBadge.textContent = "First Night";
+        dayBadge.className = "text-[9px] font-bold px-1.5 py-0.2 rounded uppercase bg-indigo-950 text-indigo-300 border border-indigo-800/70";
+      } else if (state.isDay) {
+        phaseTitle.textContent = "DAY PHASE";
+        phaseTitle.className = "cinzel text-sm sm:text-base font-bold text-amber-300 truncate";
+        phaseIcon.textContent = "☀️";
+        phaseDesc.textContent = "Town Discussion & Nominations";
+        dayBadge.textContent = `Day ${state.dayNumber}`;
+        dayBadge.className = "text-[9px] font-bold px-1.5 py-0.2 rounded uppercase bg-rose-950 text-rose-300 border border-rose-800/70";
+      } else {
+        phaseTitle.textContent = "NIGHT PHASE";
+        phaseTitle.className = "cinzel text-sm sm:text-base font-bold text-indigo-400 truncate";
+        phaseIcon.textContent = "🌙";
+        phaseDesc.textContent = "Close eyes & Night wakes";
+        dayBadge.textContent = `Night ${state.dayNumber}`;
+        dayBadge.className = "text-[9px] font-bold px-1.5 py-0.2 rounded uppercase bg-indigo-950 text-indigo-300 border border-indigo-800/70";
+      }
+
+      document.getElementById('dayNumberDisplay').textContent = state.dayNumber === 0 ? 'First Night' : `${state.isDay ? 'Day' : 'Night'} ${state.dayNumber}`;
+      updateTravelersButtonUI();
+      renderDisplayFabledBar();
+      renderDisplayOnTheBlock();
+    }
+
+    function renderDisplayFabledBar() {
+      const bar = document.getElementById('displayFabledBar');
+      if (!bar) return;
+      const list = Array.isArray(state.fabled) ? state.fabled : [];
+      bar.innerHTML = '';
+      if (!list.length) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      list.forEach(fname => {
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.title = 'Click to remove ' + fname;
+        pill.className = 'px-2 py-0.5 rounded-full bg-yellow-950/90 border border-yellow-600/80 text-yellow-200 text-[10px] font-bold flex items-center gap-1 hover:bg-rose-950 hover:border-rose-600 transition';
+        pill.innerHTML = `${window.renderBotcIcon(fname, '✨', 'w-3.5 h-3.5')}<span>${fname}</span><span class="text-[8px] opacity-75">✕</span>`;
+        pill.addEventListener('click', () => {
+          window.toggleFabledStateAndNotes(state, fname, document.getElementById('storytellerNotes'));
+          renderDisplayFabledBar();
+          saveState();
+        });
+        bar.appendChild(pill);
+      });
+    }
+
+    function renderBoomdandyBanner() {
+      const banner = document.getElementById('boomdandyBanner');
+      const txt = document.getElementById('boomdandyBannerText');
+      if (!banner || !txt) return;
+      const bd = state.boomdandy;
+      if (!bd || !bd.active) {
+        banner.classList.add('hidden');
+        return;
+      }
+      banner.classList.remove('hidden');
+      if (bd.secondsLeft > 0) {
+        txt.textContent = `💣 BOOMDANDY: ${bd.secondsLeft}...`;
+      } else {
+        txt.textContent = '💣 POINT NOW! Most pointed-at player dies!';
+      }
+    }
+
+    function renderDisplayOnTheBlock() {
+      const card = document.getElementById('displayOnTheBlockCard');
+      const emblem = document.getElementById('centerEmblem');
+      if (!card) return;
+      const nom = state.nomination || {};
+      const riotActive = !!(window.isRiotDay3Active?.(state));
+      const { leader, curVotes, majority, isExile, exilePassed } = window.computeEffectiveBlock(nom, state.players);
+      const hasRiotOutcome = !!(nom.riotOutcome === 'good' || nom.riotOutcome === 'evil');
+      const riotHasState = (riotActive && (nom.forcedNominatorId || nom.riotChainCount > 0)) || hasRiotOutcome;
+      const active = !!(state.isDay && state.timer && state.timer.stageIndex === 2 && (nom.nomineeId || leader.votes > 0 || riotHasState));
+      card.classList.toggle('hidden', !active);
+      if (emblem) emblem.classList.toggle('hidden', active || state.layoutMode === 'chars');
+      const modeBadge = document.getElementById('displayNomModeBadge');
+      if (modeBadge) {
+        modeBadge.textContent = isExile ? '🧳 EXILE VOTE' : '🗳️ Voting Now';
+        modeBadge.className = isExile
+          ? 'text-[9px] font-black uppercase tracking-widest text-emerald-200 bg-emerald-950/90 border border-emerald-600/80 rounded-full px-2.5 py-0.5 inline-block'
+          : 'text-[9px] font-black uppercase tracking-widest text-rose-300 bg-rose-950/80 border border-rose-700/70 rounded-full px-2.5 py-0.5 inline-block';
+      }
+      if (!active) return;
+
+      const leaderBanner = document.getElementById('displayOnBlockLeaderBanner');
+      const targetEl = document.getElementById('displayOnBlockTarget');
+      const byEl = document.getElementById('displayOnBlockBy');
+      const tallyEl = document.getElementById('displayOnBlockTally');
+
+      if (hasRiotOutcome) {
+        const lastKilled = state.players.find(p => parseInt(p.id, 10) === parseInt(nom.lastKilledId, 10));
+        if (leaderBanner) {
+          leaderBanner.className = nom.riotOutcome === 'good'
+            ? 'text-[9px] font-black uppercase tracking-wide rounded-lg px-2 py-1 border bg-emerald-950/90 border-emerald-500 text-emerald-200 truncate'
+            : 'text-[9px] font-black uppercase tracking-wide rounded-lg px-2 py-1 border bg-rose-950/90 border-rose-500 text-rose-200 truncate';
+          leaderBanner.textContent = nom.riotOutcome === 'good' ? '🏆 GOOD WINS!' : '🔥 EVIL WINS!';
+        }
+        if (targetEl) targetEl.textContent = nom.riotOutcome === 'good' ? 'All Riot Eliminated' : 'Riot Survives to Final 2';
+        if (byEl) byEl.textContent = lastKilled ? `Final Death: #${lastKilled.id} • ${lastKilled.name}` : 'Riot Chain Complete';
+        if (tallyEl) {
+          tallyEl.textContent = 'Game Over';
+          tallyEl.className = nom.riotOutcome === 'good' ? 'text-xs font-extrabold text-emerald-300' : 'text-xs font-extrabold text-rose-300';
+        }
+        return;
+      }
+
+      if (riotHasState) {
+        const lastKilled = state.players.find(p => parseInt(p.id, 10) === parseInt(nom.lastKilledId, 10));
+        const forced = state.players.find(p => parseInt(p.id, 10) === parseInt(nom.forcedNominatorId, 10));
+        if (leaderBanner) {
+          leaderBanner.className = 'text-[9px] font-black uppercase tracking-wide rounded-lg px-2 py-1 border bg-orange-950/90 border-orange-500 text-orange-200 truncate';
+          leaderBanner.textContent = `🔥 RIOT DAY ${state.dayNumber} • CHAIN #${nom.riotChainCount || 1}`;
+        }
+        if (targetEl) targetEl.textContent = lastKilled ? `💀 #${lastKilled.id} • ${lastKilled.name} Died` : '🔥 Riot Active';
+        if (byEl) byEl.textContent = forced ? `👉 #${forced.id} • ${forced.name} must nominate!` : 'Chain concluded';
+        if (tallyEl) {
+          tallyEl.textContent = 'Instant Death • No Voting';
+          tallyEl.className = 'text-xs font-extrabold text-orange-300';
+        }
+        return;
+      }
+
+      if (leaderBanner) {
+        if (leader.tied) {
+          leaderBanner.className = 'text-[9px] font-black uppercase tracking-wide rounded-lg px-2 py-1 border bg-amber-950/90 border-amber-600 text-amber-200 truncate';
+          leaderBanner.textContent = `⚖️ TIED AT ${leader.votes} VOTES • Execution Cancelled`;
+        } else if (leader.seatId) {
+          const lp = state.players.find(p => parseInt(p.id, 10) === parseInt(leader.seatId, 10));
+          leaderBanner.className = 'text-[9px] font-black uppercase tracking-wide rounded-lg px-2 py-1 border bg-rose-950/90 border-rose-500 text-rose-200 truncate';
+          leaderBanner.textContent = `⚖️ ON THE BLOCK: #${leader.seatId} ${lp ? lp.name : ''} (${leader.votes}v)`;
+        } else {
+          leaderBanner.className = 'hidden';
+        }
+      }
+
+      const nominee = state.players.find(p => parseInt(p.id, 10) === parseInt(nom.nomineeId, 10));
+      const nominator = state.players.find(p => parseInt(p.id, 10) === parseInt(nom.nominatorId, 10));
+
+      if (targetEl) targetEl.textContent = nominee ? `#${nominee.id} • ${nominee.name}` : `Seat #${nom.nomineeId}`;
+      if (byEl) byEl.textContent = nominator ? (isExile ? `Exile called by #${nominator.id} • ${nominator.name}` : `Nominated by #${nominator.id} • ${nominator.name}`) : (isExile ? 'Exile Vote' : 'Nominated');
+      if (tallyEl) {
+        if (nom.secretVote) {
+          tallyEl.textContent = '🙈 Secret Vote — Tally Hidden';
+          tallyEl.className = 'text-xs font-extrabold text-purple-300';
+        } else if (isExile) {
+          tallyEl.textContent = `${curVotes} / ${majority} exile votes`;
+          tallyEl.className = exilePassed ? 'text-xs font-extrabold text-emerald-300' : 'text-xs font-extrabold text-amber-300';
+        } else {
+          const toBeat = leader.votes > 0 ? (leader.seatId === parseInt(nom.nomineeId, 10) ? majority : leader.votes + 1) : majority;
+          const passed = curVotes >= majority && (!leader.votes || curVotes > leader.votes || leader.seatId === parseInt(nom.nomineeId, 10));
+          tallyEl.textContent = `${curVotes} / ${majority} votes${leader.votes > 0 && leader.seatId !== parseInt(nom.nomineeId, 10) ? ` (Need ${toBeat})` : ''}`;
+          tallyEl.className = passed ? 'text-xs font-extrabold text-emerald-300' : 'text-xs font-extrabold text-amber-300';
+        }
+      }
+    }
+
+    function updateTravelersButtonUI() {
+      const btn = document.getElementById('toggleTravelersBtn');
+      if (!btn) return;
+      if (state.travelersEnabled) {
+        btn.className = "px-2.5 py-1.5 rounded-lg bg-emerald-950 hover:bg-emerald-900 text-emerald-300 border border-emerald-600/90 text-[10px] font-bold transition active:scale-95 flex items-center gap-1 shadow-sm";
+      } else {
+        btn.className = "px-2.5 py-1.5 rounded-lg bg-stone-950 hover:bg-stone-800 text-stone-400 hover:text-stone-200 border border-stone-800 text-[10px] font-bold transition active:scale-95 flex items-center gap-1 shadow";
+      }
+    }
+
+    // --- Timer Engine ---
+    function formatTime(seconds) {
+      const m = Math.floor(seconds / 60);
+      const s = seconds % 60;
+      return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    }
+
+    function updateTimerUI() {
+      const display = document.getElementById('timerDisplay');
+      const label = document.getElementById('activeStageLabel');
+      const playIcon = document.getElementById('timerPlayIcon');
+      const playText = document.getElementById('timerPlayText');
+
+      const stageIdx = Math.min(3, Math.max(0, state.timer.stageIndex || 0));
+      display.textContent = stageIdx === 3 ? '--:--' : formatTime(state.timer.secondsLeft);
+      label.textContent = (TIMER_STAGES[stageIdx] || TIMER_STAGES[0]).short;
+
+      if (state.timer.isRunning) {
+        playIcon.textContent = "⏸";
+        playText.textContent = "PAUSE";
+      } else {
+        playIcon.textContent = "▶";
+        playText.textContent = "GO";
+      }
+
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById(`stageBtn${i}`);
+        if (!btn) continue;
+        if (i === stageIdx) {
+          btn.className = i === 3
+            ? "py-0.5 rounded bg-indigo-900/80 text-indigo-200 border border-indigo-500 font-bold truncate"
+            : "py-0.5 rounded bg-amber-900/80 text-amber-200 border border-amber-600 font-bold truncate";
+        } else {
+          btn.className = "py-0.5 rounded bg-stone-900 text-stone-400 hover:text-stone-200 border border-stone-800 transition truncate";
+        }
+      }
+    }
+
+    function setStage(index) {
+      if (index !== 2 && state.nomination && state.nomination.nomineeId) {
+        state.nomination = { nomineeId: null, nominatorId: null, votes: {} };
+      }
+      state.timer.stageIndex = index;
+      if (index === 3) {
+        if (timerInterval) clearInterval(timerInterval);
+        state.timer.isRunning = false;
+        state.timer.secondsLeft = 0;
+        if (state.dayNumber > 0) state.isDay = false;
+      } else {
+        if (state.dayNumber > 0) state.isDay = true;
+        state.timer.secondsLeft = (state.timer.durations[index] || 5) * 60;
+      }
+      updateCalculations();
+      updateTimerUI();
+      renderDisplayOnTheBlock();
+      renderRoster();
+      saveState();
+    }
+
+    function toggleTimer() {
+      initAudioContext();
+      if (state.timer.stageIndex >= 3) {
+        showToast('Night stage has no timer — click Next Day when ready!', '🌙');
+        return;
+      }
+      if (state.timer.isRunning) {
+        pauseTimer();
+      } else {
+        startTimer();
+      }
+    }
+
+    function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      state.timer.isRunning = true;
+      updateTimerUI();
+      saveState();
+
+      timerInterval = setInterval(() => {
+        if (state.timer.secondsLeft > 0) {
+          state.timer.secondsLeft--;
+          updateTimerUI();
+          saveState();
+
+          if (state.timer.secondsLeft === 60) {
+            playOneMinuteWarningBell();
+            const currentStage = TIMER_STAGES[state.timer.stageIndex].name;
+            showToast(`1 minute left in ${currentStage}!`, '🔔');
+          } else if (state.timer.secondsLeft === 0) {
+            playSectionEndedBell();
+            const finishedStage = TIMER_STAGES[state.timer.stageIndex].name;
+            showToast(`${finishedStage} ended!`, '🔔');
+          }
+        } else {
+          if (state.timer.stageIndex < 2) {
+            setStage(state.timer.stageIndex + 1);
+          } else {
+            pauseTimer();
+            showToast("Nominations concluded. Ready for execution vote tally!", '⚖️');
+          }
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      state.timer.isRunning = false;
+      updateTimerUI();
+      saveState();
+    }
+
+    // --- Render Town Circle & Grid Roster ---
+    function renderRoster() {
+      const container = document.getElementById('playerRosterContainer');
+      const marker = document.getElementById('storytellerPositionMarker');
+      const emblem = document.getElementById('centerEmblem');
+      const stageHeading = document.getElementById('stageTitleHeading');
+      const stageSub = document.getElementById('stageSubtitleHeading');
+      const statsBadge = document.getElementById('circleStatsBadge');
+
+      container.innerHTML = '';
+
+      if (state.layoutMode !== 'chars') {
+        state.layoutMode = 'circle';
+        stageHeading.textContent = "Town Circle";
+        stageSub.textContent = "Seated clockwise around the Town Square starting from the Storyteller's left";
+        statsBadge.classList.remove('hidden');
+        marker.classList.remove('hidden');
+        emblem.classList.remove('hidden');
+        renderCircleSeats(container);
+      } else {
+        const scriptName = window.SCRIPT_CHARACTERS[state.script]?.name || 'Current Script';
+        stageHeading.textContent = `${scriptName} Characters`;
+        stageSub.textContent = "Full character sheet and ability descriptions for the active script";
+        statsBadge.classList.add('hidden');
+        marker.classList.add('hidden');
+        emblem.classList.add('hidden');
+        renderCharacterSheet(container);
+      }
+    }
+
+    function renderCircleSeats(container) {
+      const rect = container.getBoundingClientRect();
+      const W = rect.width || container.parentElement.clientWidth || 500;
+      const H = rect.height || container.parentElement.clientHeight || 450;
+      const count = state.players.length;
+
+      let cardW = 142;
+      let cardH = 80;
+      if (count > 14) {
+        cardW = 118; cardH = 72;
+      } else if (count > 10) {
+        cardW = 130; cardH = 76;
+      }
+
+      const cx = W / 2;
+      const cy = (H / 2) + 14;
+      const rx = Math.max(90, (W / 2) - (cardW / 2) - 16);
+      const ry = Math.max(90, (H / 2) - (cardH / 2) - 22);
+
+      const startDeg = -155;
+      const endDeg = 155;
+      const step = count > 1 ? (endDeg - startDeg) / (count - 1) : 0;
+
+      state.players.forEach((player, i) => {
+        const deg = startDeg + (i * step);
+        const rad = deg * (Math.PI / 180);
+
+        const x = cx + (rx * Math.sin(rad)) - (cardW / 2);
+        const y = cy + (ry * Math.cos(rad)) - (cardH / 2);
+
+        const card = createSeatCard(player, cardW, cardH);
+        card.style.position = 'absolute';
+        card.style.left = `${Math.round(x)}px`;
+        card.style.top = `${Math.round(y)}px`;
+        card.style.width = `${cardW}px`;
+        container.appendChild(card);
+      });
+    }
+
+    function renderCharacterSheet(container) {
+      const scriptKey = state.script || 'tb';
+      const script = (window.SCRIPT_CHARACTERS && window.SCRIPT_CHARACTERS[scriptKey]) 
+        ? window.SCRIPT_CHARACTERS[scriptKey] 
+        : (window.SCRIPT_CHARACTERS?.tb || { name: "Trouble Brewing", townsfolk: [], outsiders: [], minions: [], demons: [] });
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'w-full h-full overflow-y-auto p-2.5 sm:p-3 space-y-3';
+
+      const totalRoles = (script.townsfolk?.length || 0) + (script.outsiders?.length || 0) + (script.minions?.length || 0) + (script.demons?.length || 0);
+      const topNote = document.createElement('div');
+      topNote.className = 'flex items-center justify-between px-2 py-1 rounded-lg bg-stone-950/70 border border-stone-800/80 text-[11px] text-stone-400';
+      topNote.innerHTML = `<span>Click any character card to open their expanded Almanac entry, Storyteller guide, and script list.</span><span class="font-bold text-stone-300 ml-2 flex-shrink-0">${totalRoles} Characters</span>`;
+      wrapper.appendChild(topNote);
+
+      const sections = [
+        { title: "Townsfolk", subtitle: "Good players with abilities that help the town", items: script.townsfolk, border: "border-blue-900/60", headerBg: "bg-blue-950/80 text-blue-300 border-blue-800/70", cardBg: "bg-stone-900/90 border-blue-950/80 hover:border-blue-600/80 hover:bg-stone-900", accent: "text-blue-400 group-hover:text-blue-300" },
+        { title: "Outsiders", subtitle: "Good players whose abilities may hinder the town", items: script.outsiders, border: "border-cyan-900/60", headerBg: "bg-cyan-950/80 text-cyan-300 border-cyan-800/70", cardBg: "bg-stone-900/90 border-cyan-950/80 hover:border-cyan-600/80 hover:bg-stone-900", accent: "text-cyan-400 group-hover:text-cyan-300" },
+        { title: "Minions",   subtitle: "Evil players who sow chaos and protect the Demon", items: script.minions,   border: "border-amber-900/60", headerBg: "bg-amber-950/80 text-amber-300 border-amber-800/70", cardBg: "bg-stone-900/90 border-amber-950/80 hover:border-amber-600/80 hover:bg-stone-900", accent: "text-amber-400 group-hover:text-amber-300" },
+        { title: "Demons",    subtitle: "Evil players who kill at night and must be executed for good to win", items: script.demons, border: "border-rose-900/60", headerBg: "bg-rose-950/80 text-rose-300 border-rose-800/70", cardBg: "bg-stone-900/90 border-rose-950/80 hover:border-rose-600/80 hover:bg-stone-900", accent: "text-rose-400 group-hover:text-rose-300" }
+      ];
+
+      sections.forEach(sec => {
+        if (!sec.items || sec.items.length === 0) return;
+
+        const secBox = document.createElement('div');
+        secBox.className = `border rounded-xl p-2.5 ${sec.border} bg-stone-950/50`;
+
+        const titleHeader = document.createElement('div');
+        titleHeader.className = `flex items-center justify-between px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider mb-2 border ${sec.headerBg}`;
+        titleHeader.innerHTML = `<div><span class="cinzel">${sec.title}</span> <span class="text-[10px] font-normal opacity-75 normal-case hidden sm:inline ml-1.5">— ${sec.subtitle}</span></div><span class="text-[10px] font-mono">(${sec.items.length})</span>`;
+        secBox.appendChild(titleHeader);
+
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2';
+
+        sec.items.forEach(c => {
+          const card = document.createElement('a');
+          card.href = `botc_character.html?char=${encodeURIComponent(c.name)}&from=display&room=${encodeURIComponent(state.roomId || 'town-square-1')}`;
+          card.className = `group p-2.5 rounded-lg border ${sec.cardBg} flex flex-col justify-between gap-1 shadow-sm transition active:scale-[0.99] cursor-pointer`;
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between border-b border-stone-800/80 pb-1 mb-1">
+                <div class="flex items-center gap-1.5">
+                  ${window.renderBotcIcon(c.name, c.icon, 'w-5 h-5')}
+                  <span class="font-bold text-xs text-stone-100 group-hover:text-white transition-colors">${c.name}</span>
+                </div>
+                <span class="text-[9px] font-semibold ${sec.accent} opacity-80 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all">Almanac →</span>
+              </div>
+              <p class="text-[10px] text-stone-300 leading-relaxed">${c.desc}</p>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+
+        secBox.appendChild(grid);
+        wrapper.appendChild(secBox);
+      });
+
+      container.appendChild(wrapper);
+    }
+
+    function createSeatCard(player, fixedW = null, fixedH = null) {
+      const card = document.createElement('div');
+
+      const isDead = !player.alive;
+      const hasGhost = isDead && player.hasGhostVote;
+      const isNightKill = isDead && player.deathReason === 'demon';
+      const nomsActive = !!(state.isDay && state.timer && state.timer.stageIndex === 2);
+      const blockLeaderId = nomsActive ? window.computeEffectiveBlock(state.nomination, state.players).leader.seatId : null;
+      const isOnBlockLeader = !!(blockLeaderId && parseInt(blockLeaderId, 10) === parseInt(player.id, 10));
+
+      let bgClasses = 'bg-stone-900/95 border-stone-800 text-stone-200';
+      if (isOnBlockLeader) {
+        bgClasses = 'bg-red-950/95 border-red-500 text-red-100';
+      } else if (player.alive) {
+        bgClasses = 'bg-stone-900/90 border-stone-800 hover:border-stone-700 text-stone-200';
+      } else if (isNightKill) {
+        bgClasses = 'bg-purple-950/40 border-purple-900/60 text-purple-200';
+      } else {
+        bgClasses = 'bg-stone-950/85 border-stone-700/80 text-stone-400';
+      }
+
+      const ringClass = isOnBlockLeader
+        ? 'ring-2 ring-red-500 shadow-lg shadow-red-950/90'
+        : hasGhost
+          ? 'ring-2 ring-sky-500/80 shadow-lg shadow-sky-950/50'
+          : '';
+
+      card.className = `rounded-xl p-2 flex flex-col justify-between border shadow transition duration-150 ${bgClasses} ${ringClass}`;
+
+      if (fixedW && fixedH) {
+        card.style.height = `${fixedH}px`;
+      }
+
+      // Check if a live phone is currently connected to this seat
+      const connectedPhone = getConnectedPhoneForSeat(player.id);
+
+      // Seat Badge + Editable Name (Seat badge turns green if phone connected)
+      const headerRow = document.createElement('div');
+      headerRow.className = 'flex items-center gap-1.5 min-w-0';
+
+      const badge = document.createElement('span');
+      let badgeStyle = '';
+      if (connectedPhone) {
+        badgeStyle = 'bg-emerald-950 text-emerald-300 border border-emerald-500 shadow-sm shadow-emerald-950 ring-1 ring-emerald-500/70 font-black';
+        badge.title = `Phone connected to Seat ${player.id}`;
+      } else if (player.alive) {
+        badgeStyle = 'bg-stone-800 text-stone-200 border border-stone-700/60 font-black';
+      } else {
+        badgeStyle = 'bg-stone-950 text-stone-400 border border-stone-800 font-black';
+      }
+
+      badge.className = `text-[9px] sm:text-[10px] px-1.5 py-0.5 rounded uppercase flex-shrink-0 transition-colors ${badgeStyle}`;
+      badge.textContent = `${player.id}`;
+
+      // Helper function to dynamically scale font size based on name length
+      function getNameFontSizeClass(name) {
+        const len = (name || '').length;
+        if (len > 15) return 'text-[9px] leading-tight tracking-tight';
+        if (len > 11) return 'text-[10px] leading-tight tracking-tight';
+        if (len > 8) return 'text-[11px] leading-tight tracking-normal';
+        return 'text-xs sm:text-sm tracking-wide';
+      }
+
+      const nameInput = document.createElement('input');
+      nameInput.type = 'text';
+      nameInput.value = player.name;
+      nameInput.className = `bg-transparent font-extrabold text-stone-100 focus:outline-none focus:text-rose-300 w-full truncate flex-grow min-w-0 transition-all ${getNameFontSizeClass(player.name)}`;
+      nameInput.title = "Click to edit player/character name";
+      
+      // Dynamically adjust font size as the Storyteller types
+      nameInput.addEventListener('input', (e) => {
+        nameInput.className = `bg-transparent font-extrabold text-stone-100 focus:outline-none focus:text-rose-300 w-full truncate flex-grow min-w-0 transition-all ${getNameFontSizeClass(e.target.value)}`;
+      });
+
+      nameInput.addEventListener('change', (e) => {
+        player.name = e.target.value.trim() || `Seat ${player.id}`;
+        nameInput.className = `bg-transparent font-extrabold text-stone-100 focus:outline-none focus:text-rose-300 w-full truncate flex-grow min-w-0 transition-all ${getNameFontSizeClass(player.name)}`;
+        saveState();
+      });
+
+      headerRow.appendChild(badge);
+      headerRow.appendChild(nameInput);
+
+      card.appendChild(headerRow);
+
+      // End-of-Game Revealed Role Block (Replaces Alive / Ghost Vote buttons when Reveal Grimoire is active)
+      const revSeat = state.grimoireRevealed && state.revealedGrimoire?.seats?.[player.id];
+      if (revSeat && revSeat.role) {
+        const lifeBadge = document.createElement('span');
+        lifeBadge.className = 'text-[10px] flex-shrink-0';
+        lifeBadge.textContent = player.alive ? '❤️' : (isNightKill ? '💀' : '🪓');
+        headerRow.appendChild(lifeBadge);
+
+        const isRevEvil = revSeat.alignment === 'evil';
+        card.className = `rounded-xl p-2 flex flex-col justify-between border shadow transition duration-150 ${
+          isRevEvil ? 'bg-rose-950/70 border-rose-500/90 text-rose-100' : 'bg-blue-950/60 border-blue-500/80 text-blue-100'
+        }`;
+
+        const revBlock = document.createElement('div');
+        revBlock.className = `mt-1 flex-grow rounded-lg px-2 py-1 border flex items-center gap-2 min-w-0 ${
+          isRevEvil ? 'bg-rose-950/90 border-rose-600/80 text-rose-100' : 'bg-blue-950/90 border-blue-600/80 text-blue-100'
+        }`;
+        revBlock.innerHTML = `
+          ${window.renderBotcIcon(revSeat.role, revSeat.icon || '🎭', 'w-7 h-7')}
+          <div class="min-w-0 flex-grow leading-tight">
+            <div class="text-xs sm:text-sm font-black truncate">${revSeat.role}</div>
+            <div class="text-[9px] font-bold uppercase tracking-wider truncate ${
+              revSeat.believedRole ? 'text-amber-300' : isRevEvil ? 'text-rose-300' : 'text-blue-300'
+            }">
+              ${revSeat.believedRole ? `Thinks: ${revSeat.believedRole}` : (isRevEvil ? 'Evil' : 'Good')}
+            </div>
+          </div>
+        `;
+        card.appendChild(revBlock);
+        return card;
+      }
+
+      // Status Controls Row
+      const actionRow = document.createElement('div');
+      actionRow.className = 'flex flex-col gap-1 mt-1';
+
+      // 3-State Life / Death Toggle Button
+      const lifeBtn = document.createElement('button');
+      if (player.alive) {
+        lifeBtn.className = 'py-0.5 px-1.5 rounded-lg bg-emerald-950/90 border border-emerald-600/80 text-emerald-300 hover:bg-emerald-900 transition flex items-center justify-center gap-1 text-[9px] sm:text-[10px] font-extrabold truncate active:scale-95 shadow-sm';
+        lifeBtn.innerHTML = '<span>❤️</span><span>Alive</span>';
+        lifeBtn.title = "Click to mark as Executed";
+      } else if (player.deathReason === 'demon') {
+        lifeBtn.className = 'py-0.5 px-1.5 rounded-lg bg-purple-950 border border-purple-600 text-purple-300 hover:bg-purple-900 transition flex items-center justify-center gap-1 text-[9px] sm:text-[10px] font-extrabold truncate active:scale-95 shadow-sm';
+        lifeBtn.innerHTML = '<span>💀</span><span>Night Kill</span>';
+        lifeBtn.title = "Click to revive to Alive";
+      } else if (player.deathReason === 'exile') {
+        lifeBtn.className = 'py-0.5 px-1.5 rounded-lg bg-amber-950 border border-amber-600 text-amber-300 hover:bg-amber-900 transition flex items-center justify-center gap-1 text-[9px] sm:text-[10px] font-extrabold truncate active:scale-95 shadow-sm';
+        lifeBtn.innerHTML = '<span>🧳</span><span>Exiled</span>';
+        lifeBtn.title = "Click to revive to Alive";
+      } else {
+        lifeBtn.className = 'py-0.5 px-1.5 rounded-lg bg-rose-950 border border-rose-700 text-rose-300 hover:bg-rose-900 transition flex items-center justify-center gap-1 text-[9px] sm:text-[10px] font-extrabold truncate active:scale-95 shadow-sm';
+        lifeBtn.innerHTML = '<span>🪓</span><span>Executed</span>';
+        lifeBtn.title = "Click to mark as Night Kill";
+      }
+
+      lifeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (player.alive) {
+          player.alive = false;
+          player.deathReason = 'executed';
+          player.hasGhostVote = true;
+          showToast(`${player.name} was Executed`, '🪓');
+        } else if (player.deathReason === 'executed' || player.deathReason === 'execution') {
+          player.alive = false;
+          player.deathReason = 'demon';
+          showToast(`${player.name} died during the Night`, '💀');
+        } else {
+          player.alive = true;
+          player.deathReason = null;
+          player.hasGhostVote = true;
+          showToast(`${player.name} restored to Alive`, '❤️');
+        }
+        saveState();
+        updateCalculations();
+        renderRoster();
+      });
+
+      // Ghost Vote Toggle Button
+      const ghostBtn = document.createElement('button');
+      if (player.alive) {
+        ghostBtn.className = 'py-0.5 px-1.5 rounded-lg bg-stone-950/60 border border-stone-800 text-stone-500 text-[9px] sm:text-[10px] flex items-center justify-center gap-1 cursor-default opacity-40';
+        ghostBtn.innerHTML = '<span>—</span>';
+        ghostBtn.title = "Alive players vote with their living hands";
+      } else if (player.hasGhostVote) {
+        ghostBtn.className = 'py-0.5 px-1.5 rounded-lg bg-sky-950 border border-sky-500 text-sky-200 hover:bg-sky-900 text-[9px] sm:text-[10px] font-extrabold flex items-center justify-center gap-1 transition active:scale-95 shadow-sm';
+        ghostBtn.innerHTML = '<span>👻</span><span>Vote Ready</span>';
+        ghostBtn.title = "Dead player has not spent their ghost vote. Click to mark as used.";
+        ghostBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          player.hasGhostVote = false;
+          saveState();
+          updateCalculations();
+          renderRoster();
+          showToast(`${player.name} used their ghost vote!`, '🚫');
+        });
+      } else {
+        ghostBtn.className = 'py-0.5 px-1.5 rounded-lg bg-stone-950 border border-stone-800 text-stone-400 hover:bg-stone-900 text-[9px] sm:text-[10px] font-semibold flex items-center justify-center gap-1 transition active:scale-95';
+        ghostBtn.innerHTML = '<span>🚫</span><span>Vote Spent</span>';
+        ghostBtn.title = "Ghost vote already used. Click to restore.";
+        ghostBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          player.hasGhostVote = true;
+          saveState();
+          updateCalculations();
+          renderRoster();
+          showToast(`${player.name} ghost vote restored`, '👻');
+        });
+      }
+
+      actionRow.appendChild(lifeBtn);
+      actionRow.appendChild(ghostBtn);
+      card.appendChild(actionRow);
+
+      return card;
+    }
+
+    // --- Night Order Reference Sheet ---
+    function renderNightOrder() {
+      const container = document.getElementById('nightOrderList');
+      if (!container) return;
+
+      const scriptData = (window.NIGHT_ORDERS && window.NIGHT_ORDERS[state.script]) 
+        ? window.NIGHT_ORDERS[state.script] 
+        : (window.NIGHT_ORDERS?.tb || { first: [], other: [] });
+      const rawList = scriptData[nightState.tab] || [];
+      const baseList = state.travelersEnabled
+        ? rawList
+        : rawList.filter(s => s.type !== 'traveler');
+
+      // Include all night-acting Travelers from TRAVELER_NIGHT_STEPS when Travelers are enabled (universal across scripts)
+      const existingRoles = new Set(baseList.map(s => s.role.toLowerCase()));
+      const extraTravelerSteps = state.travelersEnabled
+        ? ((window.TRAVELER_NIGHT_STEPS && window.TRAVELER_NIGHT_STEPS[nightState.tab]) || [])
+            .filter(step => !existingRoles.has(step.role.toLowerCase()))
+        : [];
+
+      const orderList = [...extraTravelerSteps, ...baseList];
+      const filterText = (nightState.filter || '').toLowerCase();
+
+      container.innerHTML = '';
+
+      const filtered = orderList.filter(item => 
+        item.role.toLowerCase().includes(filterText) ||
+        item.prompt.toLowerCase().includes(filterText) ||
+        (item.type && item.type.toLowerCase().includes(filterText))
+      );
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-[9px] text-stone-500 text-center py-4 italic">No matching characters in this night order</div>`;
+        return;
+      }
+
+      filtered.forEach((step) => {
+        const row = document.createElement('div');
+        row.className = `flex items-start gap-1.5 p-1 rounded-lg border transition ${
+          step.type === 'traveler'
+            ? 'bg-emerald-950/20 border-emerald-800/50 hover:border-emerald-600/70'
+            : 'bg-stone-950/80 border-stone-800/80 hover:border-indigo-800/60'
+        }`;
+
+        let badgeColor = 'bg-stone-800 text-stone-300 border-stone-700';
+        if (step.type === 'townsfolk') badgeColor = 'bg-blue-950/80 text-blue-300 border-blue-700/60';
+        else if (step.type === 'outsider') badgeColor = 'bg-cyan-950/80 text-cyan-300 border-cyan-700/60';
+        else if (step.type === 'minion') badgeColor = 'bg-amber-950/80 text-amber-300 border-amber-700/60';
+        else if (step.type === 'demon') badgeColor = 'bg-rose-950/80 text-rose-300 border-rose-700/60';
+        else if (step.type === 'traveler') badgeColor = 'bg-emerald-950/80 text-emerald-300 border-emerald-700/60';
+        else if (step.type === 'system') badgeColor = 'bg-purple-950/80 text-purple-200 border-purple-700/60';
+
+        const contentDiv = document.createElement('div');
+        contentDiv.className = 'flex-grow min-w-0';
+
+        const titleRow = document.createElement('div');
+        titleRow.className = 'flex items-center gap-1 flex-wrap';
+
+        titleRow.innerHTML = `
+          ${window.renderBotcIcon(step.role, step.icon, 'w-4 h-4')}
+          <span class="text-[10px] font-bold text-stone-100">${step.role}</span>
+          <span class="text-[7px] font-semibold uppercase px-1 rounded border ${badgeColor}">${step.type}</span>
+        `;
+
+        const promptText = document.createElement('p');
+        promptText.className = 'text-[9px] leading-tight mt-0.5 text-stone-300';
+        promptText.textContent = step.prompt;
+
+        contentDiv.appendChild(titleRow);
+        contentDiv.appendChild(promptText);
+
+        row.appendChild(contentDiv);
+        container.appendChild(row);
+      });
+    }
+
+    function initNightOrderControls() {
+      const tabFirst = document.getElementById('nightTabFirst');
+      const tabOther = document.getElementById('nightTabOther');
+      const searchInput = document.getElementById('nightSearchInput');
+
+      function updateNightTabStyles() {
+        if (!tabFirst || !tabOther) return;
+        if (nightState.tab === 'first') {
+          tabFirst.className = 'px-1.5 py-0.5 rounded font-bold bg-indigo-900/80 text-indigo-100 border border-indigo-700/60 shadow transition';
+          tabOther.className = 'px-1.5 py-0.5 rounded font-medium text-stone-400 hover:text-stone-200 transition';
+        } else {
+          tabOther.className = 'px-1.5 py-0.5 rounded font-bold bg-indigo-900/80 text-indigo-100 border border-indigo-700/60 shadow transition';
+          tabFirst.className = 'px-1.5 py-0.5 rounded font-medium text-stone-400 hover:text-stone-200 transition';
+        }
+      }
+
+      window.setNightTab = function(tabName) {
+        nightState.tab = tabName;
+        updateNightTabStyles();
+        saveState();
+        renderNightOrder();
+      };
+
+      window.syncNightTabWithDay = function() {
+        nightState.tab = (state.dayNumber <= 0) ? 'first' : 'other';
+        updateNightTabStyles();
+      };
+
+      window.syncNightTabWithDay();
+
+      if (tabFirst && tabOther) {
+        tabFirst.addEventListener('click', () => {
+          window.setNightTab('first');
+        });
+
+        tabOther.addEventListener('click', () => {
+          window.setNightTab('other');
+        });
+      }
+
+      if (searchInput) {
+        searchInput.value = nightState.filter || '';
+        searchInput.addEventListener('input', (e) => {
+          nightState.filter = e.target.value;
+          renderNightOrder();
+        });
+      }
+
+      renderNightOrder();
+    }
+
+    // --- Toast Notifications ---
+    let toastTimeout = null;
+    function showToast(msg, icon = '🩸') {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+      const toastIcon = document.getElementById('toastIcon');
+
+      toastMsg.textContent = msg;
+      toastIcon.textContent = icon;
+
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2400);
+    }
+
+    // --- Window Onload Initialization ---
+    window.onload = function () {
+      loadState();
+
+      // Hook Global Script Selector in Title Bar
+      const globalScriptSelect = document.getElementById('globalScriptSelect');
+      if (globalScriptSelect) {
+        globalScriptSelect.value = state.script || 'tb';
+        globalScriptSelect.addEventListener('change', (e) => {
+          state.script = e.target.value;
+          saveState();
+          renderNightOrder();
+          renderRoster();
+          const chosenName = SCRIPT_CHARACTERS[state.script]?.name || 'Script';
+          showToast(`Active Script: ${chosenName}`, '📜');
+        });
+      }
+
+      // Share Modal Setup
+      const shareRoomBtn = document.getElementById('shareRoomBtn');
+      const shareModal = document.getElementById('shareModal');
+      const closeShareModalBtn = document.getElementById('closeShareModalBtn');
+      const dismissShareModalBtn = document.getElementById('dismissShareModalBtn');
+      const copyRoomBtn = document.getElementById('copyRoomBtn');
+      const roomCodeInput = document.getElementById('roomCodeInput');
+      const qrCodeContainer = document.getElementById('qrCodeContainer');
+      let qrCodeInstance = null;
+
+      function renderModalQRCode(url) {
+        if (!qrCodeContainer) return;
+        qrCodeContainer.innerHTML = '';
+        if (typeof QRCode !== 'undefined') {
+          try {
+            qrCodeInstance = new QRCode(qrCodeContainer, {
+              text: url,
+              width: 150,
+              height: 150,
+              colorDark: "#09090b",
+              colorLight: "#ffffff",
+              correctLevel: QRCode.CorrectLevel.M
+            });
+          } catch (e) {
+            console.warn("QRCode generation error:", e);
+          }
+        } else {
+          qrCodeContainer.innerHTML = `<span class="text-xs text-stone-800 p-3">QR generator unavailable</span>`;
+        }
+      }
+
+      shareRoomBtn.addEventListener('click', () => {
+        let phoneUrl = window.location.href.replace('botc_display.html', 'botc_phone.html');
+        if (!phoneUrl.includes('botc_phone.html')) {
+          phoneUrl = window.location.origin + window.location.pathname.replace(/[^/]*$/, 'botc_phone.html');
+        }
+        const targetUrl = new URL(phoneUrl);
+        targetUrl.searchParams.set('room', state.roomId);
+        const fullUrl = targetUrl.toString();
+
+        roomCodeInput.value = fullUrl;
+        const openLink = document.getElementById('openPhonePageDirectly');
+        if (openLink) openLink.href = fullUrl;
+
+        renderModalQRCode(fullUrl);
+        renderConnectedPhonesList();
+        shareModal.classList.remove('hidden');
+      });
+
+      closeShareModalBtn.addEventListener('click', () => shareModal.classList.add('hidden'));
+      dismissShareModalBtn.addEventListener('click', () => shareModal.classList.add('hidden'));
+
+      copyRoomBtn.addEventListener('click', () => {
+        roomCodeInput.select();
+        document.execCommand('copy');
+        showToast('BOTC-Phone link copied!', '📋');
+      });
+
+      // Hook Player Count Buttons
+      document.getElementById('incPlayerBtn').addEventListener('click', () => {
+        if (state.playerCount < 20) {
+          state.playerCount++;
+          syncPlayerCountArray();
+          saveState();
+          updateCalculations();
+          renderRoster();
+          showToast(`Player count increased to ${state.playerCount}`, '👥');
+        }
+      });
+
+      document.getElementById('decPlayerBtn').addEventListener('click', () => {
+        if (state.playerCount > 5) {
+          state.playerCount--;
+          syncPlayerCountArray();
+          saveState();
+          updateCalculations();
+          renderRoster();
+          showToast(`Player count decreased to ${state.playerCount}`, '👥');
+        }
+      });
+
+      // Top Header Utility Buttons
+      document.getElementById('nextDayBtn').addEventListener('click', () => {
+        const { executedPlayer, tied } = window.resolveBlockExecution(state);
+        state.dayNumber++;
+        state.isDay = true;
+        nightState.checked = {};
+        setStage(0);
+
+        if (typeof window.syncNightTabWithDay === 'function') {
+          window.syncNightTabWithDay();
+        }
+
+        saveState();
+        updateCalculations();
+        renderRoster();
+        renderNightOrder();
+        const msg = executedPlayer
+          ? `Day ${state.dayNumber}: #${executedPlayer.id} ${executedPlayer.name} was executed!`
+          : tied
+            ? `Day ${state.dayNumber}: Tie vote — no execution.`
+            : `Dawn arrives! Welcome to Day ${state.dayNumber}.`;
+        showToast(msg, executedPlayer ? '🪓' : '🌅');
+      });
+
+      // Census Travelers Toggle Button
+      const toggleTravelersBtn = document.getElementById('toggleTravelersBtn');
+      if (toggleTravelersBtn) {
+        toggleTravelersBtn.addEventListener('click', () => {
+          state.travelersEnabled = !state.travelersEnabled;
+          updateCalculations();
+          renderNightOrder();
+          saveState();
+          showToast(
+            state.travelersEnabled
+              ? 'Travelers enabled in Night Order & Grimoire'
+              : 'Travelers disabled in Night Order & Grimoire',
+            '🧳'
+          );
+        });
+      }
+
+      // Census Clear Button: restarts the game while keeping player count & seat names intact
+      const clearRolesBtn = document.getElementById('clearRolesBtn');
+      if (clearRolesBtn) {
+        clearRolesBtn.addEventListener('click', () => {
+          pauseTimer();
+          state.dayNumber = 0;
+          state.isDay = true;
+          state.seatsLocked = false;
+          state.seatRoles = {};
+          state.players.forEach(p => {
+            p.alive = true;
+            p.deathReason = null;
+            p.hasGhostVote = true;
+          });
+          nightState.checked = {};
+          setStage(0);
+
+          try {
+            const secretKey = 'botc_grimoire_secret_v1_' + state.roomId;
+            const existingSecret = JSON.parse(localStorage.getItem(secretKey) || '{}');
+            localStorage.setItem(secretKey, JSON.stringify({
+              ...existingSecret,
+              seats: {},
+              bluffs: ["", "", ""]
+            }));
+          } catch (e) {}
+
+          if (typeof window.setNightTab === 'function') {
+            window.setNightTab('first');
+          }
+
+          saveState(false, { forceUnlockSeats: true });
+          updateCalculations();
+          renderRoster();
+          renderNightOrder();
+          showToast('Game restarted (player count & seat names kept intact).', '🧹');
+        });
+      }
+
+      // Title Bar Reset Button: completely resets the entire game including seat names, player count, and script
+      document.getElementById('resetGameBtn').addEventListener('click', () => {
+        pauseTimer();
+        state.playerCount = 8;
+        state.script = 'tb';
+        state.dayNumber = 0;
+        state.isDay = true;
+        state.seatsLocked = false;
+        state.travelersEnabled = false;
+        state.seatRoles = {};
+        state.notes = '';
+        state.timer.durations = [5, 4, 3];
+        state.players = [];
+        syncPlayerCountArray();
+
+        const globalScriptSelect = document.getElementById('globalScriptSelect');
+        if (globalScriptSelect) globalScriptSelect.value = 'tb';
+
+        const notesArea = document.getElementById('storytellerNotes');
+        if (notesArea) notesArea.value = '';
+
+        [0, 1, 2].forEach(idx => {
+          const inp = document.getElementById(`durInput${idx}`);
+          if (inp) inp.value = state.timer.durations[idx];
+        });
+
+        nightState.checked = {};
+        setStage(0);
+
+        try {
+          localStorage.setItem('botc_grimoire_secret_v1_' + state.roomId, JSON.stringify({
+            seats: {},
+            bluffs: ["", "", ""],
+            privateNotes: ""
+          }));
+        } catch (e) {}
+
+        if (typeof window.setNightTab === 'function') {
+          window.setNightTab('first');
+        }
+
+        saveState(false, { forceUnlockSeats: true });
+        updateCalculations();
+        renderRoster();
+        renderNightOrder();
+        showToast('Full Reset: Seat names wiped & script reset to Trouble Brewing.', '🔄');
+      });
+
+      // View Layout Mode Toggle (Circle vs Chars)
+      const viewCircleBtn = document.getElementById('viewCircleBtn');
+      const viewCharsBtn = document.getElementById('viewCharsBtn');
+
+      function updateLayoutBtns() {
+        const activeClass = 'px-2 py-0.5 rounded bg-rose-950 text-rose-200 border border-rose-800/60 shadow flex items-center gap-1 transition font-bold';
+        const inactiveClass = 'px-2 py-0.5 rounded text-stone-400 hover:text-stone-200 flex items-center gap-1 transition font-normal';
+
+        viewCircleBtn.className = state.layoutMode !== 'chars' ? activeClass : inactiveClass;
+        viewCharsBtn.className = state.layoutMode === 'chars' ? activeClass : inactiveClass;
+      }
+
+      viewCircleBtn.addEventListener('click', () => {
+        state.layoutMode = 'circle';
+        updateLayoutBtns();
+        saveState();
+        renderRoster();
+      });
+
+      viewCharsBtn.addEventListener('click', () => {
+        state.layoutMode = 'chars';
+        updateLayoutBtns();
+        saveState();
+        renderRoster();
+        const scriptName = (window.SCRIPT_CHARACTERS && window.SCRIPT_CHARACTERS[state.script]?.name) || 'Script';
+        showToast(`Viewing ${scriptName} Characters`, '📖');
+      });
+
+      // Timer Controls
+      document.getElementById('timerToggleBtn').addEventListener('click', toggleTimer);
+
+      document.getElementById('timerNextBtn').addEventListener('click', () => {
+        if (state.timer.stageIndex < 3) {
+          setStage(state.timer.stageIndex + 1);
+        }
+      });
+
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`stageBtn${i}`)?.addEventListener('click', () => {
+          setStage(i);
+        });
+      }
+
+      const displayClearBlockBtn = document.getElementById('displayClearBlockBtn');
+      if (displayClearBlockBtn) {
+        displayClearBlockBtn.addEventListener('click', () => {
+          state.nomination = { nomineeId: null, nominatorId: null, votes: {}, prevBlock: null };
+          renderDisplayOnTheBlock();
+          renderRoster();
+          saveState();
+        });
+      }
+
+      // Fabled Picker Modal on Display
+      const fabledModal = document.getElementById('fabledModal');
+      const openFabledBtn = document.getElementById('openFabledModalBtn');
+      const closeFabledBtn = document.getElementById('closeFabledModalBtn');
+      function renderDisplayFabledPicker() {
+        const list = document.getElementById('fabledPickerList');
+        if (!list || typeof window.getFabledList !== 'function') return;
+        list.innerHTML = '';
+        const activeSet = new Set(state.fabled || []);
+        window.getFabledList().forEach(f => {
+          const isOn = activeSet.has(f.name);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `p-3 rounded-xl border text-left transition flex flex-col gap-1 ${
+            isOn
+              ? 'bg-yellow-950/70 border-yellow-500 text-yellow-100 ring-1 ring-yellow-500/70'
+              : 'bg-stone-950/90 border-stone-800 hover:border-stone-700 text-stone-200'
+          }`;
+          btn.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-xs flex items-center gap-1.5">${window.renderBotcIcon(f.name, '✨', 'w-5 h-5')}<span>${f.name}</span></span>
+              <span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded ${isOn ? 'bg-yellow-600 text-stone-950' : 'bg-stone-800 text-stone-400'}">${isOn ? 'In Play' : 'Add'}</span>
+            </div>
+            <p class="text-[10px] text-stone-300 leading-snug">${f.ability || f.description || ''}</p>
+          `;
+          btn.addEventListener('click', () => {
+            window.toggleFabledStateAndNotes(state, f.name, document.getElementById('storytellerNotes'));
+            renderDisplayFabledBar();
+            renderDisplayFabledPicker();
+            saveState();
+          });
+          list.appendChild(btn);
+        });
+      }
+      if (openFabledBtn && fabledModal) {
+        openFabledBtn.addEventListener('click', () => {
+          renderDisplayFabledPicker();
+          fabledModal.classList.remove('hidden');
+          fabledModal.classList.add('flex');
+        });
+      }
+      if (closeFabledBtn && fabledModal) {
+        closeFabledBtn.addEventListener('click', () => {
+          fabledModal.classList.add('hidden');
+          fabledModal.classList.remove('flex');
+        });
+      }
+      if (fabledModal) {
+        fabledModal.addEventListener('click', (e) => {
+          if (e.target === fabledModal) {
+            fabledModal.classList.add('hidden');
+            fabledModal.classList.remove('flex');
+          }
+        });
+      }
+
+      // Durations Editor Toggle & Inputs
+      const toggleDurBtn = document.getElementById('toggleDurationsBtn');
+      const durPanel = document.getElementById('durationsPanel');
+      toggleDurBtn.addEventListener('click', () => {
+        durPanel.classList.toggle('hidden');
+      });
+
+      [0, 1, 2].forEach(idx => {
+        const inp = document.getElementById(`durInput${idx}`);
+        inp.value = state.timer.durations[idx];
+        inp.addEventListener('change', () => {
+          const val = Math.max(1, Math.min(60, parseInt(inp.value, 10) || 5));
+          state.timer.durations[idx] = val;
+          if (state.timer.stageIndex === idx && !state.timer.isRunning) {
+            state.timer.secondsLeft = val * 60;
+            updateTimerUI();
+          }
+          saveState();
+        });
+      });
+
+      // Bell Test Button
+      document.getElementById('testBellBtn').addEventListener('click', () => {
+        initAudioContext();
+        window.playBotcBell?.('test');
+        state.bellPingAt = Date.now();
+        saveState();
+        showToast("Tolling cathedral bell & notifying phones...", "🔔");
+      });
+
+      // Notes Auto-save & Templates
+      const notesArea = document.getElementById('storytellerNotes');
+      notesArea.value = state.notes || '';
+      notesArea.addEventListener('input', () => {
+        state.notes = notesArea.value;
+        saveState();
+      });
+
+      document.getElementById('clearNotesBtn').addEventListener('click', () => {
+        state.notes = '';
+        notesArea.value = '';
+        saveState();
+        showToast('Storyteller notes cleared', '📜');
+      });
+
+      window.addEventListener('resize', () => {
+        if (state.layoutMode === 'circle') {
+          renderRoster();
+        }
+      });
+
+      updateLayoutBtns();
+      updateCalculations();
+      updateTimerUI();
+      renderRoster();
+      initNightOrderControls();
+      initMqttSync();
+      window.initBotcDashboard?.({
+        storageKey: 'botc_display_layout_v4',
+        pageKey: 'display',
+        circleSelector: '#stageViewport',
+        onCircleResize: () => { if (state.layoutMode === 'circle') renderRoster(); },
+        onSaveLayout: (remote) => showToast(remote ? 'Default layout saved for all devices!' : 'Layout saved on this device', '📐'),
+        onLockChange: (locked) => showToast(locked ? 'Layout locked' : 'Layout unlocked — drag headers or edges to adjust', locked ? '🔒' : '🔓')
+      });
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+name: Build Windows Standalone EXE
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build BOTC-Server.exe
+        shell: powershell
+        run: |
+          powershell -ExecutionPolicy Bypass -File .\win_exe\build_exe.ps1
+
+      - name: Upload BOTC-Server.exe Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BOTC-Server-Windows
+          path: win_exe/BOTC-Server.exe
+          if-no-files-found: error

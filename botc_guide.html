@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Features &amp; Changes | Blood on the Clocktower</title>
+  <script src="vendor/tailwindcss.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .cinzel {
+      font-family: 'Cinzel', serif;
+    }
+  </style>
+</head>
+<body class="bg-stone-950 text-stone-200 min-h-screen flex flex-col p-4 sm:p-6 selection:bg-rose-900 selection:text-white">
+
+  <!-- TOP HEADER -->
+  <header class="max-w-5xl w-full mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-stone-800/80 mb-6">
+    <div class="flex items-center gap-3">
+      <a href="index.html" class="px-3 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-stone-300 border border-stone-700/80 text-xs font-bold transition active:scale-95 flex items-center gap-1.5 shadow">
+        <span>←</span>
+        <span>Back to Portal</span>
+      </a>
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="text-[10px] px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800/80 font-bold uppercase tracking-wider">Features &amp; Changelog</span>
+          <span class="text-[10px] px-2 py-0.5 rounded bg-stone-900 text-stone-400 border border-stone-800 font-semibold">3 Interactive Tiers</span>
+        </div>
+        <h1 class="cinzel text-xl sm:text-2xl font-black tracking-wider text-stone-100 mt-0.5">
+          Features, Modes &amp; Recent Changes
+        </h1>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 flex-wrap">
+      <a href="botc_manual.html" class="px-3.5 py-2 rounded-xl bg-amber-950/90 hover:bg-amber-900 text-amber-100 border border-amber-700 text-xs font-bold transition active:scale-95 flex items-center gap-2 shadow">
+        <span>🖼️</span>
+        <span>Illustrated Manual</span>
+      </a>
+      <a href="botc_display.html" class="px-3.5 py-2 rounded-xl bg-rose-900/90 hover:bg-rose-800 text-stone-100 border border-rose-700 text-xs font-bold transition active:scale-95 flex items-center gap-2 shadow">
+        <span>📺</span>
+        <span>Launch Main Display</span>
+      </a>
+      <a href="botc_grimoire.html" class="px-3.5 py-2 rounded-xl bg-purple-950 hover:bg-purple-900 text-purple-100 border border-purple-700 text-xs font-bold transition active:scale-95 flex items-center gap-2 shadow">
+        <span>📖</span>
+        <span>Open Grimoire</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-5xl w-full mx-auto flex-grow space-y-6">
+
+    <!-- OVERVIEW BANNER -->
+    <section class="rounded-2xl bg-gradient-to-r from-stone-900 via-stone-900/95 to-rose-950/30 border border-stone-800 p-5 shadow-xl">
+      <h2 class="cinzel text-base sm:text-lg font-bold text-stone-100 mb-2 flex items-center gap-2">
+        <span>🩸</span>
+        <span>Choose How Interactive Your Game Is</span>
+      </h2>
+      <p class="text-xs sm:text-sm text-stone-300 leading-relaxed mb-4">
+        This dashboard is designed so you can run <strong class="text-stone-100">Blood on the Clocktower</strong> at whichever level of digital interactivity fits your group best. You can use a single shared screen in <strong class="text-rose-300">Display-Only Mode</strong>, let players connect their own phones in <strong class="text-indigo-300">Player Phone Companion Mode</strong>, or run the entire game digitally with secret roles and tokens in <strong class="text-purple-300">Full Storyteller Grimoire Mode</strong>.
+      </p>
+
+      <!-- 3-Tier Quick Comparison Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+        <div class="p-3.5 rounded-xl bg-stone-950/90 border border-rose-900/70">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-black uppercase tracking-wider text-rose-400">Tier 1 • Display Only</span>
+            <span class="text-lg">📺</span>
+          </div>
+          <div class="cinzel text-sm font-bold text-stone-100 mb-1">Public Town Square</div>
+          <p class="text-xs text-stone-400 leading-relaxed">
+            Use only the Main Display on a TV or laptop to show the Town Circle, player life/ghost vote status, execution math, Day/Dusk/Noms timer, and Night Order.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-stone-950/90 border border-indigo-900/70">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-black uppercase tracking-wider text-indigo-400">Tier 2 • Player Phones</span>
+            <span class="text-lg">📱</span>
+          </div>
+          <div class="cinzel text-sm font-bold text-stone-100 mb-1">Personal Player Access</div>
+          <p class="text-xs text-stone-400 leading-relaxed">
+            Players scan the QR code on the Display to claim their seat, type their own name, toggle their own life/ghost vote status, nominate &amp; vote during Noms, read scripts, and take private notes.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-stone-950/90 border border-purple-900/70">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-black uppercase tracking-wider text-purple-400">Tier 3 • Storyteller Mode</span>
+            <span class="text-lg">📖</span>
+          </div>
+          <div class="cinzel text-sm font-bold text-stone-100 mb-1">Full Secret Grimoire</div>
+          <p class="text-xs text-stone-400 leading-relaxed">
+            Storyteller deals or assigns secret roles, manages reminder tokens &amp; Demon bluffs, locks seats, and pushes secret character cards directly to player phones.
+          </p>
+        </div>
+      </div>
+
+      <!-- Multi-Room, Scripts & All Characters Highlights -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-3 border-t border-stone-800/80">
+        <div class="p-3.5 rounded-xl bg-stone-950/80 border border-amber-900/60 space-y-1">
+          <div class="font-bold text-amber-300 flex items-center gap-1.5"><span>🚪</span> <span>Multi-Room Isolation &amp; Live Active Rooms</span></div>
+          <p class="text-stone-300 leading-relaxed">
+            On the <a href="index.html" class="text-amber-300 underline hover:text-amber-200">Portal Index</a>, each group gets an isolated 5-character alphanumeric <strong class="text-amber-200">Game Room</strong> code (e.g. <code class="text-amber-300">k7m2p</code>) with a <strong class="text-stone-100">🎲 New</strong> generator, shareable <strong class="text-stone-100">Copy</strong> link, optional <strong class="text-amber-200">🔒 Password</strong> protection, and server-wide <strong class="text-emerald-300">Active Rooms</strong> pills (<code class="text-stone-200">🔒</code> protected / <code class="text-stone-200">🔓</code> open) that auto-refresh and purge rooms inactive for over 10 minutes.
+          </p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-stone-950/80 border border-purple-900/60 space-y-1">
+          <div class="font-bold text-purple-300 flex items-center gap-1.5"><span>🎭</span> <span>16 Scripts &amp; All Characters Almanac</span></div>
+          <p class="text-stone-300 leading-relaxed">
+            Browse all <strong class="text-rose-300">16 Scripts</strong> (3 Base Editions, 10 Full Custom Scripts including <em>Extension Cord</em>, <em>Catfishing</em>, and <em>Strings Pulling</em>, plus 3 Teensyville scripts) from the <strong class="text-stone-100">📜 Loaded Game Scripts</strong> popup, or search every role with official character icons in <a href="botc_characters.html" class="text-purple-300 underline hover:text-purple-200">All Characters</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE 1: DISPLAY-ONLY MODE -->
+    <section class="rounded-2xl bg-stone-900/80 border border-rose-900/60 p-5 shadow-xl space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-stone-800">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-rose-950 border border-rose-700 flex items-center justify-center text-lg">📺</span>
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-widest text-rose-400">Mode 1 • Standalone Public Screen</span>
+            <h2 class="cinzel text-base sm:text-lg font-bold text-stone-100">Display-Only Mode (Main Display)</h2>
+          </div>
+        </div>
+        <a href="botc_display.html" class="px-3 py-1.5 rounded-lg bg-rose-950 hover:bg-rose-900 text-rose-200 border border-rose-700/80 text-xs font-bold transition self-start sm:self-auto">
+          Open Main Display →
+        </a>
+      </div>
+
+      <p class="text-xs sm:text-sm text-stone-300 leading-relaxed">
+        Ideal when running a physical Grimoire box where you want a clean public scoreboard and timer visible to everyone in the room—without requiring players to use their phones or the Storyteller to manage digital tokens.
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="p-3.5 rounded-xl bg-stone-950/80 border border-stone-800 space-y-1.5">
+          <div class="font-bold text-rose-300 flex items-center gap-1.5"><span>⭕</span> <span>Interactive Town Circle</span></div>
+          <p class="text-stone-300 leading-relaxed">
+            Displays all seats arranged clockwise around the Town Square. Click any player's name on the screen to rename their seat, click <strong class="text-emerald-300">❤️ Alive</strong> to cycle through <strong class="text-rose-300">🪓 Executed</strong> or <strong class="text-purple-300">💀 Night Kill</strong>, and click <strong class="text-sky-300">👻 Vote</strong> to track whether a dead player has spent their single Ghost Vote.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-stone-950/80 border border-stone-800 space-y-1.5">
+          <div class="font-bold text-rose-300 flex items-center gap-1.5"><span>⏳</span> <span>Day / Dusk / Noms Timer &amp; Belltower Chimes</span></div>
+          <p class="text-stone-300 leading-relaxed">
+            Built-in 3-stage countdown timer (<strong class="text-amber-300">1. Day</strong>, <strong class="text-emerald-300">2. Dusk</strong>, <strong class="text-rose-300">3. Noms</strong>) plus a <strong class="text-indigo-300">4. Night</strong> indicator stage, with Play/Pause, Next Stage, and <strong class="text-amber-300">🌅 Next Day</strong> controls in the tile header, customizable minute durations (<strong class="text-stone-200">⚙️ Durations</strong>), and synthesized cathedral belltower chimes: <strong class="text-stone-100">1 toll</strong> at the 1-minute warning, <strong class="text-stone-100">2 tolls</strong> when Day Discussion ends, <strong class="text-stone-100">3 tolls</strong> when Dusk ends, and <strong class="text-stone-100">4 tolls</strong> when Nominations end. New games and resets start in <strong class="text-indigo-300">First Night</strong>; clicking <strong class="text-amber-300">🌅 Next Day</strong> advances to <strong class="text-stone-100">Day 1</strong> and switches the Night Order to <strong class="text-indigo-300">Other Nights</strong>, and clicking <strong class="text-indigo-300">4. Night</strong> after Nominations marks Night wakes before advancing to the next day. Click <strong class="text-amber-300">🔔 Test Bell</strong> to toll the bell and ping connected phones.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-stone-950/80 border border-stone-800 space-y-1.5">
+          <div class="font-bold text-rose-300 flex items-center gap-1.5"><span>🧮</span> <span>Town Census &amp; Execution Calculator</span></div>
+          <p class="text-stone-300 leading-relaxed">
+            Adjust player count from <strong class="text-stone-100">5 to 20 players</strong> to automatically display the official Townsfolk, Outsider, Minion, and Demon counts, plus live calculation of how many votes are required to execute (50% of living players).
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-stone-950/80 border border-stone-800 space-y-1.5">
+          <div class="font-bold text-rose-300 flex items-center gap-1.5"><span>📜</span> <span>Scripts, Night Order &amp; Almanac</span></div>
+          <p class="text-stone-300 leading-relaxed">
+            Switch between all 16 loaded scripts in the top bar. View the <strong class="text-indigo-300">First Night</strong> and <strong class="text-indigo-300">Other Nights</strong> wake order on the left, or toggle <strong class="text-stone-100">📖 Characters</strong> on the right to browse all script roles and click into their full Almanac pages.
+          </p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-stone-950/80 border border-stone-800 space-y-1.5 sm:col-span-2">
+          <div class="font-bold text-rose-300 flex items-center gap-1.5"><span>📐</span> <span>Customizable Dashboard Layout (Drag, Resize, Save &amp; Lock)</span></div>
+          <p class="text-stone-300 leading-relaxed">
+            Every tile on the Main Display (and Storyteller Grimoire) can be dragged by its header bar to rearrange or resized from any edge or corner—the Town Circle automatically scales to fit. Click <strong class="text-stone-100">📐 Save Layout</strong> in the top bar to save your arrangement as the shared default across devices, and click <strong class="text-amber-300">🔓 Lock / 🔒 Locked</strong> to freeze tiles in place.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE 2: PLAYER PHONE COMPANION MODE -->
+    <section class="rounded-2xl bg-stone-900/80 border border-indigo-900/60 p-5 shadow-xl space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-stone-800">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-indigo-950 border border-indigo-700 flex items-center justify-center text-lg">📱</span>
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-widest text-indigo-400">Mode 2 • Interactive Player Companion</span>
+            <h2 class="cinzel text-base sm:text-lg font-bold text-stone-100">Player Phone Link Mode (BOTC-Phone)</h2>
+          </div>
+        </div>
+        <a href="botc_phone.html" class="px-3 py-1.5 rounded-lg bg-indigo-950 hover:bg-indigo-900 text-indigo-200 border border-indigo-700/80 text-xs font-bold transition self-start sm:self-auto">
+          Open Player Phone →
+        </a>
+      </div>
+
+      <p class="text-xs sm:text-sm text-stone-300 leading-relaxed">
+        Players can open <strong class="text-indigo-300">📱 Player Phone</strong> directly from the Portal Index, or scan the QR code from <strong class="text-indigo-300">📱 Connect Phones (BOTC-Phone)</strong> on the Main Display (or <strong class="text-indigo-300">📱 Display &amp; Phones</strong> on the Grimoire) to join the live room in real time—even when playing without the Main Display screen.
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="p-3.5 rounded-xl bg-stone-950/80 border border-stone-800 space-y-1.5">
+          <div class="font-bold text-indigo-300 flex items-center gap-1.5"><span>🪑</span> <span>Claim Seat &amp; Set Display Name</span></div>
+          <p class="text-stone-300 leading-relaxed">
+            Each player selects their seat number using the <strong class="text-rose-300">Claim Seat</strong> dropdown (or by tapping their seat in the mobile Town Circle) and types their name. Their name and a green <strong class="text-emerald-400">📱 connected dot</strong> appear immediately on the Main Display and Grimoire.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-stone-950/80 border border-stone-800 space-y-1.5">
+          <div class="font-bold text-indigo-300 flex items-center gap-1.5"><span>❤️</span> <span>Self-Service Life &amp; Ghost Vote Status</span></div>
+          <p class="text-stone-300 leading-relaxed">
+            Players can tap their own <strong class="text-emerald-300">Life Status</strong> button (<strong class="text-stone-200">Alive → Executed → Night Kill</strong>) and toggle their own <strong class="text-sky-300">👻 Ghost Vote Token</strong> when they die or vote, keeping the main display updated automatically.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-stone-950/80 border border-stone-800 space-y-1.5">
+          <div class="font-bold text-indigo-300 flex items-center gap-1.5"><span>📖</span> <span>Pocket Script, Almanac &amp; Night Order</span></div>
+          <p class="text-stone-300 leading-relaxed">
+            Players can switch between the live <strong class="text-stone-100">🪑 Seating Chart</strong>, <strong class="text-stone-100">🕯️ Night Order</strong>, and <strong class="text-stone-100">📖 Characters</strong> tabs on their phone—and tap any character to read full Almanac rules without leaving their seat.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-stone-950/80 border border-stone-800 space-y-1.5">
+          <div class="font-bold text-indigo-300 flex items-center gap-1.5"><span>🎭</span> <span>Notes, 3 for 3 Generator &amp; Character Card</span></div>
+          <p class="text-stone-300 leading-relaxed">
+            Includes a combined <strong class="text-amber-300">Phase + Town Census</strong> status card at the top, a private player notepad saved to the device, a live-synced <strong class="text-amber-300">Public Storyteller Notes</strong> panel underneath, a <strong class="text-blue-300">🎲 3 for 3</strong> button (which builds a 3-Townsfolk claim using the player's role, Mad role, or Demon bluff, with <strong class="text-blue-200">🎲 Reroll</strong> and manual <strong class="text-amber-200">✏️ Select</strong>), and a <strong class="text-purple-300">🎭 Character</strong> button showing their assigned character, any <strong class="text-purple-200">Mad About</strong> role, and a frozen <strong class="text-rose-300">Spy Grimoire Snapshot</strong> if assigned the <strong class="text-rose-300">Spy</strong>.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-stone-950/80 border border-stone-800 space-y-1.5 sm:col-span-2">
+          <div class="font-bold text-indigo-300 flex items-center gap-1.5"><span>🔔</span> <span>Bell Alerts, Wake Lock, Phone Layout &amp; Auto-Reconnect</span></div>
+          <p class="text-stone-300 leading-relaxed">
+            Tap <strong class="text-emerald-300">🔔</strong> in the header to enable phone belltower chimes (matching the 1-minute warning, 2/3/4-toll stage endings, and <strong class="text-amber-300">Test Bell</strong> pings, plus vibration on supported devices). Tap <strong class="text-amber-300">🔆 Wake</strong> to request Screen Wake Lock (available over HTTPS) to keep the screen from dimming. Tap <strong class="text-stone-100">📐</strong> to save a custom phone tile layout locally to your device (without affecting other players), and tap <strong class="text-amber-300">🔓 / 🔒</strong> to lock tiles so you can scroll freely. If a phone sleeps or briefly drops Wi-Fi, it automatically reconnects and resyncs when woken—no refresh needed. <em>(On iOS Safari, tap once to unlock audio and ensure the hardware Silent switch is off.)</em>
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-stone-950/80 border border-rose-900/60 space-y-1.5 sm:col-span-2">
+          <div class="font-bold text-rose-300 flex items-center gap-1.5"><span>⚖️</span> <span>Nominations, "On The Block" Voting &amp; Ghost Votes (Noms Phase)</span></div>
+          <p class="text-stone-300 leading-relaxed">
+            When the Day timer is in the <strong class="text-rose-300">3. Noms</strong> stage, players can pick a seat and tap <strong class="text-rose-200">⚖️ Nominate</strong>, then tap <strong class="text-emerald-300">✋ Vote Yes</strong> in the center of the Town Circle. Dead players with a remaining <strong class="text-sky-300">👻 Ghost Vote</strong> can vote yes to spend it automatically (or tap Undo before the next nomination). Whoever holds the winning majority stays pinned as <strong class="text-rose-300">⚖️ ON BLOCK</strong> in the center banner with a <strong class="text-red-400">blood-red tile</strong> across Phone, Display, and Grimoire; ties cancel execution, and pressing <strong class="text-amber-300">🌅 Next Day</strong> automatically executes the winning On-The-Block player and clears the red shading.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE 3: STORYTELLER GRIMOIRE MODE -->
+    <section class="rounded-2xl bg-stone-900/80 border border-purple-900/60 p-5 shadow-xl space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-stone-800">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-purple-950 border border-purple-700 flex items-center justify-center text-lg">📖</span>
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-widest text-purple-400">Mode 3 • Complete Digital Storyteller Control</span>
+            <h2 class="cinzel text-base sm:text-lg font-bold text-stone-100">Storyteller Grimoire Mode</h2>
+          </div>
+        </div>
+        <a href="botc_grimoire.html" class="px-3 py-1.5 rounded-lg bg-purple-950 hover:bg-purple-900 text-purple-200 border border-purple-700/80 text-xs font-bold transition self-start sm:self-auto">
+          Open Storyteller Grimoire →
+        </a>
+      </div>
+
+      <p class="text-xs sm:text-sm text-stone-300 leading-relaxed">
+        The <strong class="text-purple-300">Storyteller Grimoire</strong> bidirectionally syncs all public game state (seat names, life status, phase, timer &amp; stage durations, Public Storyteller Notes, Fabled, and active script) with the Main Display and Player Phones, while keeping secret roles, alignments, reminder tokens, Demon bluffs, and expanded Secret Storyteller Notes strictly confidential on the Storyteller's device. You can also adjust <strong class="text-stone-100">⚙️ Durations</strong> and trigger <strong class="text-amber-300">🔔 Test Bell</strong> directly from the Grimoire.
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="p-3.5 rounded-xl bg-stone-950/80 border border-stone-800 space-y-1.5">
+          <div class="font-bold text-purple-300 flex items-center gap-1.5"><span>🎲</span> <span>Deal Bag &amp; Role Assignment</span></div>
+          <p class="text-stone-300 leading-relaxed">
+            Click <strong class="text-purple-200">🎲 Deal Bag</strong> to randomly deal characters from the active script matching the official Townsfolk / Outsider / Minion / Demon distribution, or click any seat's role bar to manually assign a character and toggle their <strong class="text-blue-300">Good</strong> / <strong class="text-rose-300">Evil</strong> alignment.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-stone-950/80 border border-stone-800 space-y-1.5">
+          <div class="font-bold text-purple-300 flex items-center gap-1.5"><span>🔒</span> <span>Start Game (Seat &amp; Grimoire Lock)</span></div>
+          <p class="text-stone-300 leading-relaxed">
+            Once players have claimed their seats and roles are dealt, press <strong class="text-emerald-300">▶️ Start Game</strong> next to Deal Bag. This switches to <strong class="text-amber-300">🔒 Seats Locked</strong>, locks the Claim Seat dropdown on all player phones, and locks the <strong class="text-purple-200">Storyteller Grimoire</strong> to the Storyteller's device/browser token so other devices cannot view secret roles. Click it again anytime (or press Clear/Reset) to unlock.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-stone-950/80 border border-stone-800 space-y-1.5">
+          <div class="font-bold text-purple-300 flex items-center gap-1.5"><span>🍺</span> <span>Drunk, Marionette &amp; "Mad" Secondary Bar</span></div>
+          <p class="text-stone-300 leading-relaxed">
+            When a player is assigned the <strong class="text-amber-300">Drunk</strong>, <strong class="text-amber-300">Marionette</strong>, <strong class="text-amber-300">Pixie</strong>, or a role-copying character (or given a <strong class="text-purple-300">🎭 Mad</strong> token), choose their secondary character to display a dedicated second bar (<code class="text-amber-300">THINKS</code>, <code class="text-purple-300">MAD AS</code>, or <code class="text-sky-300">ABILITY</code>) right under their role. Deceived players (<strong class="text-stone-100">Drunk / Marionette</strong>) who check their phone's Character button are shown the role they <em>believe</em> they are!
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-stone-950/80 border border-stone-800 space-y-1.5">
+          <div class="font-bold text-purple-300 flex items-center gap-1.5"><span>🧳</span> <span>Enabling &amp; Assigning Travelers</span></div>
+          <p class="text-stone-300 leading-relaxed">
+            Travelers are disabled by default. Click the <strong class="text-emerald-300">Travelers</strong> button in the Census section to enable them—this adds Dusk Traveler wake prompts to the Night Order across all pages and unlocks the 18 official Travelers in the Grimoire character assignment modal.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-stone-950/80 border border-stone-800 space-y-1.5">
+          <div class="font-bold text-purple-300 flex items-center gap-1.5"><span>🏷️</span> <span>Reminder Tokens &amp; Full-Screen Show Card</span></div>
+          <p class="text-stone-300 leading-relaxed">
+            Click <strong class="text-amber-300">+🏷️</strong> on any seat to attach character-specific almanac tokens or common status tokens (<code class="text-stone-200">Poisoned</code>, <code class="text-stone-200">Drunk</code>, <code class="text-stone-200">Protected</code>, <code class="text-stone-200">Red Herring</code>). Use <strong class="text-purple-300">🃏 Show Night Card</strong> in the header to display fullscreen silent night cards to waking players.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-stone-950/80 border border-stone-800 space-y-1.5">
+          <div class="font-bold text-purple-300 flex items-center gap-1.5"><span>🧹</span> <span>Census Clear vs. Title Bar Reset</span></div>
+          <p class="text-stone-300 leading-relaxed">
+            Press <strong class="text-stone-100">🧹 Clear</strong> in the Census section to start a new game with the same group (resets to the <strong class="text-emerald-300">Setup Phase</strong>, revives everyone, clears roles/tokens, and unlocks seats while <strong class="text-emerald-300">keeping player count and seat names intact</strong>). Press <strong class="text-rose-300">🔄 Reset</strong> in the top title bar to completely wipe seat names and reset back to 8 players on Trouble Brewing in Setup.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-stone-950/80 border border-stone-800 space-y-1.5">
+          <div class="font-bold text-purple-300 flex items-center gap-1.5"><span>🕵️</span> <span>Spy Frozen Night Grimoire Snapshot</span></div>
+          <p class="text-stone-300 leading-relaxed">
+            When the <strong class="text-rose-300">Spy</strong> is in play, checking off the Spy in the Night Order (or clicking <strong class="text-rose-200">📸 Snapshot</strong> on their Night Order row) captures a frozen snapshot of the Grimoire at that exact moment. The Spy can view that snapshot from their <strong class="text-purple-300">🎭 Character</strong> modal on <strong class="text-indigo-300">BOTC-Phone</strong> during the day without seeing any kills or token changes made later in the night.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-stone-950/80 border border-stone-800 space-y-1.5">
+          <div class="font-bold text-purple-300 flex items-center gap-1.5"><span>🌙</span> <span>Day-Synced Night Order &amp; Next Day</span></div>
+          <p class="text-stone-300 leading-relaxed">
+            The Night Order drawer automatically selects <strong class="text-indigo-300">First Night</strong> during <strong class="text-emerald-300">Setup</strong> and <strong class="text-purple-300">Other Nights</strong> on <strong class="text-amber-300">Day 1+</strong>. Pressing <strong class="text-amber-300">Next Day</strong> advances from Setup to Day 1 (or the next day), switches the Night Order tab to Other Nights, and automatically clears all Night Order checkboxes for the next night.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-stone-950/80 border border-stone-800 space-y-1.5">
+          <div class="font-bold text-yellow-300 flex items-center gap-1.5"><span>✨</span> <span>Fabled, Active Jinxes &amp; Setup Hints</span></div>
+          <p class="text-stone-300 leading-relaxed">
+            Use <strong class="text-yellow-300">✨ Fabled</strong> to add rule-modifier tokens (like <em>Toymaker</em> or <em>Sentinel</em>) synced publicly to Display and Phones. Click <strong class="text-amber-300">⚡ Jinxes</strong> to inspect active character interaction rules on the current script, and watch the Census banner for automatic <strong class="text-amber-200">⚠️ Setup Modifiers</strong> (e.g., <em>Baron +2 Outsiders</em>, <em>Fang Gu +1</em>).
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-stone-950/80 border border-stone-800 space-y-1.5">
+          <div class="font-bold text-rose-300 flex items-center gap-1.5"><span>🔄</span> <span>Swap Roles, Reveal Grimoire &amp; Night Signals</span></div>
+          <p class="text-stone-300 leading-relaxed">
+            Click <strong class="text-amber-300">🔄 Swap</strong> then two seats to swap their roles and tokens (great for <em>Barber</em> or <em>Snake Charmer</em>). At game end, press <strong class="text-rose-300">👁️ Reveal</strong> to show all secret roles and Drunk/Marionette truths on Display and Phones. <strong class="text-purple-300">🃏 Show Night Card</strong> also includes 1-tap <strong class="text-emerald-300">👍 YES / 👎 NO</strong>, <strong class="text-blue-300">GOOD / EVIL</strong>, numbers <strong class="text-amber-300">0–5</strong>, and a Seat Name flash selector.
+          </p>
+        </div>
+
+      </div>
+
+      <div class="mt-4 pt-4 border-t border-stone-800/80 space-y-3">
+        <h3 class="cinzel text-sm sm:text-base font-bold text-purple-200 flex items-center gap-2">
+          <span>📜</span>
+          <span>Script Specific Rules and Implementations</span>
+        </h3>
+        <div class="grid sm:grid-cols-2 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-stone-950/80 border border-orange-900/60 space-y-1.5 sm:col-span-2">
+            <div class="font-bold text-orange-300 flex items-center gap-1.5"><span>🔥</span> <span>Riot Day 3+ Execution Chain &amp; Win Detection (Quick Maths)</span></div>
+            <p class="text-stone-300 leading-relaxed">
+              When running <strong class="text-orange-200">Quick Maths</strong> on <strong class="text-stone-100">Day 3+</strong>, opening <strong class="text-rose-300">3. Noms</strong> automatically switches nominations into <strong class="text-orange-300">Riot</strong> chain mode: voting is skipped, any nominated alive player dies immediately (<strong class="text-rose-300">🪓 Executed</strong>), each chain kill logs to <strong class="text-amber-200">Secret Grimoire Notes</strong>, and their phone—along with the Display and Grimoire center card—prompts them to nominate the next alive player. The Grimoire automatically checks assigned Riot/Minion seats to end the chain with <strong class="text-emerald-300">🏆 GOOD WINS!</strong> when all Riot are eliminated or <strong class="text-rose-300">🔥 EVIL WINS!</strong> if ≤ 2 alive players remain with Riot, and includes a <strong class="text-orange-300">🔥 End Riot</strong> Storyteller override button.
+            </p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-stone-950/80 border border-purple-900/60 space-y-1.5">
+            <div class="font-bold text-purple-300 flex items-center gap-1.5"><span>🧙‍♀️</span> <span>Witch Curse Enforcement</span></div>
+            <p class="text-stone-300 leading-relaxed">
+              Assign the <strong class="text-purple-200">🧙‍♀️ Cursed</strong> reminder token to a player in the Grimoire. While a <strong class="text-purple-300">Witch</strong> is alive and more than 3 players remain alive, if that cursed player submits a nomination from their phone, they immediately die (<strong class="text-stone-100">night death</strong> with ghost vote) and log to <strong class="text-amber-200">Secret Grimoire Notes</strong> while the nomination itself still proceeds.
+            </p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-stone-950/80 border border-indigo-900/60 space-y-1.5">
+            <div class="font-bold text-indigo-300 flex items-center gap-1.5"><span>🌀</span> <span>Vortox No-Execution Guard</span></div>
+            <p class="text-stone-300 leading-relaxed">
+              While an alive <strong class="text-indigo-200">Vortox</strong> is in play on <strong class="text-stone-100">Day 1+</strong>, clicking <strong class="text-amber-300">Next Day</strong> with no valid execution on the block triggers a warning toast instead of advancing immediately. Click <strong class="text-amber-300">Next Day</strong> a second time within 6 seconds to confirm advancing.
+            </p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-stone-950/80 border border-amber-900/60 space-y-1.5">
+            <div class="font-bold text-amber-300 flex items-center gap-1.5"><span>✋</span> <span>Legion Evil-Only Vote Failure</span></div>
+            <p class="text-stone-300 leading-relaxed">
+              When <strong class="text-amber-200">Legion</strong> is in play and only <strong class="text-rose-300">Evil</strong> seats have voted Yes on the active nomination, the center block card warns <strong class="text-amber-200">LEGION: Only Evil voted — Execution FAILS!</strong> Clicking <strong class="text-amber-300">Next Day</strong> clears the nomination without executing the nominee.
+            </p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-stone-950/80 border border-rose-900/60 space-y-1.5">
+            <div class="font-bold text-rose-300 flex items-center gap-1.5"><span>💣</span> <span>Boomdandy 10-Second Countdown</span></div>
+            <p class="text-stone-300 leading-relaxed">
+              When a seat assigned <strong class="text-rose-200">Boomdandy</strong> is executed via <strong class="text-amber-300">Next Day</strong>, a synced <strong class="text-rose-300">10 → 0</strong> countdown banner (<strong class="text-stone-100">💣 BOOMDANDY</strong> → <strong class="text-stone-100">💣 POINT NOW!</strong>) automatically appears across Grimoire, Display, and Phones, with a <strong class="text-stone-200">Dismiss</strong> button on the Grimoire.
+            </p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-stone-950/80 border border-sky-900/60 space-y-1.5">
+            <div class="font-bold text-sky-300 flex items-center gap-1.5"><span>🕊️</span> <span>Banshee Double Vote &amp; Night Alert</span></div>
+            <p class="text-stone-300 leading-relaxed">
+              Killing a <strong class="text-sky-200">Banshee</strong> at night automatically attaches the <strong class="text-sky-200">📢 Banshee: Has Ability</strong> token and grants them <strong class="text-stone-100">2 votes per nomination</strong> (<strong class="text-emerald-300">🕊️ Vote Yes (2x)</strong> on their phone, plus a Storyteller <strong class="text-sky-200">🕊️ Vote 2x</strong> override button in the Grimoire) without consuming a ghost vote.
+            </p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-stone-950/80 border border-purple-900/60 space-y-1.5">
+            <div class="font-bold text-purple-300 flex items-center gap-1.5"><span>🐂</span> <span>Lord of Typhon, ♾️ Xaan &amp; Hermit Setup</span></div>
+            <p class="text-stone-300 leading-relaxed">
+              <strong class="text-purple-200">Lord of Typhon</strong> adds <strong class="text-stone-100">+1 Minion</strong> and automatically seats all Evil players in a contiguous circular line with the Demon in the center. <strong class="text-purple-200">Xaan</strong> tracks setup Outsiders (<code>X</code>) and displays a Night X poison alert in the Night Order. <strong class="text-purple-200">Hermit</strong> supports <code>-0 or -1 Outsider</code>.
+            </p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-stone-950/80 border border-rose-900/60 space-y-1.5">
+            <div class="font-bold text-rose-300 flex items-center gap-1.5"><span>😱</span> <span>Fearmonger &amp; 🐋 Leviathan Guards</span></div>
+            <p class="text-stone-300 leading-relaxed">
+              Executing a <strong class="text-rose-200">😱 Fear</strong>-marked target or a 2nd Good player under <strong class="text-rose-200">Leviathan</strong> triggers a center block warning and requires a 2-click <strong class="text-amber-300">Next Day</strong> confirmation within 6 seconds.
+            </p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-stone-950/80 border border-stone-700/80 space-y-1.5">
+            <div class="font-bold text-stone-200 flex items-center gap-1.5"><span>🍼</span> <span>Teensyville Rules (≤6 Players &amp; Toymaker)</span></div>
+            <p class="text-stone-300 leading-relaxed">
+              With <strong class="text-stone-100">6 or fewer players</strong> and no <strong class="text-yellow-300">Toymaker</strong> Fabled active, Demon Bluffs are hidden and <em>First Night</em> shows <em>Teensyville Setup</em> instead of <em>Minion Info / Demon Info</em>. Enabling <em>Toymaker</em> restores Demon Bluffs and swaps <em>Teensyville Setup</em> back to <em>Minion Info</em> and <em>Demon Info</em> immediately.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LATEST FEATURES & UPDATES -->
+    <section class="bg-stone-900/75 border border-emerald-900/50 rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-stone-800/80">
+        <div>
+          <span class="text-[10px] font-black uppercase tracking-widest text-emerald-400">What's New</span>
+          <h2 class="cinzel text-base sm:text-lg font-bold text-stone-100 flex items-center gap-2">
+            <span>🆕</span>
+            <span>Latest Features &amp; Updates</span>
+          </h2>
+        </div>
+        <a href="botc_manual.html" class="text-xs font-bold text-rose-300 hover:text-rose-200">Open Illustrated Manual →</a>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-3 text-xs">
+        <div class="p-3.5 rounded-xl bg-stone-950/80 border border-indigo-900/60 space-y-1.5">
+          <div class="font-bold text-indigo-300 flex items-center gap-1.5"><span>🎒</span> <span>Pre-Load Grimoire Bag (Build Bag)</span></div>
+          <p class="text-stone-300 leading-relaxed">
+            Use <strong class="text-indigo-200">🎒 Build Bag</strong> in the Grimoire to pin specific characters into the bag before dealing, watch live role targets adjust for setup modifiers, click <strong class="text-purple-200">🎲 Fill Remaining</strong> to top up randomly, and deal to seats with 3 Demon Bluffs.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-stone-950/80 border border-purple-900/60 space-y-1.5">
+          <div class="font-bold text-purple-300 flex items-center gap-1.5"><span>🍭</span> <span>Special Character Bag &amp; Setup Rules</span></div>
+          <p class="text-stone-300 leading-relaxed">
+            Added <strong class="text-purple-200">Village Idiot</strong> multi-copy support (1–3 copies, auto-marking 1 extra copy <strong class="text-amber-200">🍺 Drunk</strong>), <strong class="text-purple-200">🎭 Believed Role Masking</strong> dropdowns for <em>Drunk / Marionette / Lunatic</em>, 1-click <em>Huntsman / Choirboy</em> pairing buttons, and <em>Atheist / Legion / Kazali</em> bag targets.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-stone-950/80 border border-emerald-900/60 space-y-1.5">
+          <div class="font-bold text-emerald-300 flex items-center gap-1.5"><span>📝</span> <span>Automatic Private Game Log</span></div>
+          <p class="text-stone-300 leading-relaxed">
+            Nominations, Yes/withdrawn votes, executions (<strong class="text-rose-300">🪓</strong>), and night kills (<strong class="text-purple-300">💀</strong>) automatically log into <strong class="text-amber-200">Secret Grimoire Notes (Private)</strong> using saved player names and <strong class="text-rose-300">😈</strong> Evil tags.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-stone-950/80 border border-amber-900/60 space-y-1.5">
+          <div class="font-bold text-amber-300 flex items-center gap-1.5"><span>🃏</span> <span>Touch-Friendly Night Card &amp; Show Demon</span></div>
+          <p class="text-stone-300 leading-relaxed">
+            Replaced the text input with a tablet-friendly extra prompt dropdown, updated the Seat dropdown to add <strong class="text-purple-200">Seat Badges</strong> below the headline without overwriting it, and streamlined <strong class="text-rose-200">👁️ Show Demon</strong> with controls hidden and a floating <strong class="text-stone-200">✕</strong> close button. Also added <strong class="text-stone-200">In-Play Only</strong> refresh/reset sync and <strong class="text-stone-200">Build Bag</strong> clearing on Clear/Reset.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-stone-950/80 border border-rose-900/60 space-y-1.5">
+          <div class="font-bold text-rose-300 flex items-center gap-1.5"><span>🖼️</span> <span>Illustrated Gameplay Manual (Screenshots &amp; Callouts)</span></div>
+          <p class="text-stone-300 leading-relaxed">
+            Launched <a href="botc_manual.html" class="text-rose-300 underline hover:text-rose-200 font-semibold">botc_manual.html</a> with a top Table of Contents, cropped tile-by-tile screenshots with offset numbered callouts &amp; red pointer lines for the <strong>Storyteller Grimoire</strong> (including Night Card &amp; Show Demon), <strong>Player Phone</strong>, and <strong>Main Display</strong>, plus step-by-step <em>Trouble Brewing</em> Setup and Day/Dusk/Noms/Night Kills walkthroughs.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-stone-950/80 border border-teal-900/60 space-y-1.5">
+          <div class="font-bold text-teal-300 flex items-center gap-1.5"><span>🧪</span> <span>16-Script Audit, Night Order &amp; Bag Fixes</span></div>
+          <p class="text-stone-300 leading-relaxed">
+            Fixed <strong class="text-teal-200">Puzzlemaster</strong> (Outsiders in <em>Extension Cord</em>), <strong class="text-teal-200">Amnesiac</strong> (<em>Catfishing</em> First/Other Nights), <strong class="text-teal-200">Banshee</strong> (<em>Anonymous Dishonesty</em> Other Nights), and all 8 Night Order icon aliases. Added <strong class="text-stone-100">In-Play Only</strong> alias matching (<em>Damsel Ping</em>, <em>Atheist Check</em>, <em>Poppy Grower</em>, <em>Grandmother</em>, <em>Barber</em>, <em>Snitch</em>, <em>Lord of Typhon</em>), <strong class="text-stone-100">Atheist</strong> Evil-bag guard in <em>Fill Remaining</em>, and preserved <strong class="text-rose-200">🍷 Mastermind</strong> extra-day execution alerts on <em>Next Day</em>.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-stone-950/80 border border-amber-900/60 space-y-1.5">
+          <div class="font-bold text-amber-300 flex items-center gap-1.5"><span>🔐</span> <span>Live Active Rooms (10-Min Auto-Purge) &amp; Optional Room Passwords</span></div>
+          <p class="text-stone-300 leading-relaxed">
+            Replaced browser-only <em>Recent</em> rooms on <a href="index.html" class="text-amber-300 underline hover:text-amber-200">index.html</a> with live server-wide <strong class="text-emerald-300">Active Rooms</strong> (15s live poll + 10-minute auto-refresh, automatically purging rooms inactive for &gt;10 minutes). Added an optional <strong class="text-amber-200">🔒 Password</strong> checkbox that pops up a password setup tile, marks protected rooms with <strong class="text-amber-200">🔒</strong> in the Active Rooms list, and enforces password verification on direct Display, Phone, and Grimoire room links.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-stone-950/80 border border-emerald-900/60 space-y-1.5">
+          <div class="font-bold text-emerald-300 flex items-center gap-1.5"><span>🧳</span> <span>Traveler Exile, 🙈 Secret Vote &amp; Extended Win Rules</span></div>
+          <p class="text-stone-300 leading-relaxed">
+            Nominating a <strong class="text-emerald-200">Traveler</strong> switches into <strong class="text-emerald-300">🧳 EXILE VOTE</strong> mode (majority of all players, dead vote free without spending Ghost Votes, preserves <em>On The Block</em>, and marks seats <strong class="text-amber-200">🧳 Exiled</strong>). Added a <strong class="text-purple-200">🙈 Secret</strong> vote toggle (hides Display/Phone tallies for <em>Organ Grinder</em>), <strong class="text-sky-200">🛡️ Protection check</strong> alerts (<em>Pacifist / DA / Tea Lady / Sailor</em>), <strong class="text-amber-200">🏛️ Mayor</strong> final-3 no-exec alerts, <strong class="text-rose-200">⚠️ Heretic</strong> win-inversion warnings, and <strong class="text-emerald-200">⚖️ Execute ST</strong> for <em>Atheist</em>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-5xl w-full mx-auto mt-10 pt-4 border-t border-stone-800/60 flex items-center justify-between text-xs text-stone-500">
+    <span>Blood on the Clocktower • Features &amp; Changes</span>
+    <a href="index.html" class="text-rose-400 hover:text-rose-300 font-semibold">Return to Portal Index →</a>
+  </footer>
+
+</body>
+</html>

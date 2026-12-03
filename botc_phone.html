@@ -1,0 +1,2750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>BOTC-Phone - Blood on the Clocktower</title>
+  <script src="vendor/tailwindcss.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- MQTT for Cross-Device Real-Time Sync -->
+  <script src="vendor/mqttws31.min.js"></script>
+  <!-- GridStack Dashboard Layout (Offline Bundled) -->
+  <link rel="stylesheet" href="vendor/gridstack.min.css">
+  <script src="vendor/gridstack-all.js"></script>
+  <!-- Shared Static Rules, Scripts, and Night Order Data -->
+  <script src="botc_data.js?v=23"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .cinzel {
+      font-family: 'Cinzel', serif;
+    }
+    /* Smooth touch scrolling */
+    .touch-scroll {
+      -webkit-overflow-scrolling: touch;
+    }
+  </style>
+</head>
+<body class="bg-stone-950 text-stone-200 min-h-screen flex flex-col p-3 pb-8 selection:bg-rose-900 selection:text-white">
+
+  <!-- TOP MOBILE HEADER -->
+  <header class="flex items-center justify-between pb-2.5 border-b border-stone-800/80 mb-3 flex-shrink-0">
+    <div class="flex items-center gap-2">
+      <a id="portalHomeLink" href="index.html" title="Return to Portal Index" class="w-8 h-8 rounded-lg bg-rose-950 hover:bg-rose-900 border border-rose-700 hover:border-rose-500 flex items-center justify-center text-rose-400 font-bold shadow-inner transition active:scale-95">
+        🩸
+      </a>
+      <div>
+        <h1 class="cinzel text-sm sm:text-base font-black tracking-wider text-stone-100 flex items-center gap-1.5">
+          BOTC-PHONE
+        </h1>
+        <p class="text-[10px] text-stone-400 font-medium">Player Companion</p>
+      </div>
+    </div>
+
+    <!-- Room / Sync Status Indicator, Wake Lock, Sound & Display Link -->
+    <div class="flex items-center gap-1">
+      <button id="wakeLockBtn" type="button" title="Keep phone screen awake to prevent disconnect" class="px-1.5 py-0.5 rounded-lg bg-stone-900 border border-stone-800 text-stone-400 hover:text-amber-300 text-[10px] font-bold transition active:scale-95">
+        🔆 Wake
+      </button>
+      <button id="phoneSoundBtn" type="button" title="Toggle timer & phase chime" class="p-1 rounded bg-stone-900 border border-emerald-700/80 text-emerald-300 text-xs transition active:scale-95">
+        🔔
+      </button>
+      <div id="syncBadge" class="flex items-center gap-1 bg-stone-900 border border-stone-800 text-stone-400 text-[10px] font-bold px-2 py-0.5 rounded-full">
+        <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+        <span id="roomCodeText">Connecting...</span>
+      </div>
+      <button id="savePhoneLayoutBtn" type="button" title="Save tile layout on this phone" class="p-1 rounded bg-stone-900 border border-stone-800 text-stone-300 hover:text-amber-300 text-xs transition active:scale-95">
+        📐
+      </button>
+      <button id="lockPhoneLayoutBtn" type="button" title="Layout locked — tap to unlock dragging &amp; resizing" class="p-1 rounded bg-amber-950/60 border border-amber-600/80 text-amber-300 hover:text-amber-200 text-xs transition active:scale-95">
+        🔒
+      </button>
+      <a id="switchToDisplayLink" href="botc_display.html" class="p-1 rounded bg-stone-900 border border-stone-800 text-stone-400 hover:text-stone-200 text-xs" title="Switch to Main Display">
+        📺
+      </a>
+    </div>
+  </header>
+
+  <!-- DRAGGABLE & RESIZABLE PHONE DASHBOARD -->
+  <div id="botcPhoneDashboardGrid" class="grid-stack">
+
+  <!-- 1. LIVE TOWN STATUS & TOWN CENSUS (Combined Compact Tile) -->
+  <div class="grid-stack-item" gs-id="phone-tile-status" gs-x="0" gs-y="0" gs-w="12" gs-h="6" gs-min-w="6" gs-min-h="5">
+  <section class="grid-stack-item-content bg-stone-900/90 border border-stone-800 rounded-2xl p-2.5 shadow-xl justify-between">
+    <div class="botc-drag-handle flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="phaseIcon" class="text-xl flex-shrink-0">🌙</span>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span id="phaseBadge" class="cinzel text-xs font-black text-indigo-300">FIRST NIGHT</span>
+            <span id="scriptBadge" class="text-[9px] px-1.5 py-0.2 rounded bg-stone-950 text-stone-300 border border-stone-800 uppercase font-semibold truncate">Trouble Brewing</span>
+            <span id="censusTypeBadge" class="text-[8px] font-bold px-1.5 py-0.2 rounded uppercase tracking-wider bg-amber-950 text-amber-300 border border-amber-800/60 truncate">
+              8 Players (Standard)
+            </span>
+          </div>
+          <p id="phaseDesc" class="text-[9px] text-stone-400 truncate">Setup, Claim Seats &amp; First Night Wakes</p>
+        </div>
+      </div>
+      <!-- Timer Display (Reflected from Projector) -->
+      <div class="text-right flex-shrink-0">
+        <div id="timerDisplay" class="cinzel text-base font-black text-amber-400 leading-none">05:00</div>
+        <div id="timerStageLabel" class="text-[8px] uppercase tracking-wider text-stone-400 font-bold">Day</div>
+      </div>
+    </div>
+
+    <!-- Compact Town Census Role Breakdown -->
+    <div class="grid grid-cols-4 gap-1.5 text-center mt-2 pt-2 border-t border-stone-800/80">
+      <div class="bg-stone-950/70 border border-blue-900/60 rounded-lg px-1 py-1">
+        <div class="flex items-center justify-center gap-0.5 text-[8px] font-bold uppercase text-blue-400">
+          <span>🛡️</span><span class="truncate">Townsfolk</span>
+        </div>
+        <div id="censusTownsfolk" class="cinzel text-base sm:text-lg font-black text-blue-300 leading-tight mt-0.5">5</div>
+      </div>
+      <div class="bg-stone-950/70 border border-cyan-900/60 rounded-lg px-1 py-1">
+        <div class="flex items-center justify-center gap-0.5 text-[8px] font-bold uppercase text-cyan-400">
+          <span>🎭</span><span class="truncate">Outsiders</span>
+        </div>
+        <div id="censusOutsider" class="cinzel text-base sm:text-lg font-black text-cyan-300 leading-tight mt-0.5">1</div>
+      </div>
+      <div class="bg-stone-950/70 border border-amber-900/60 rounded-lg px-1 py-1">
+        <div class="flex items-center justify-center gap-0.5 text-[8px] font-bold uppercase text-amber-400">
+          <span>🗡️</span><span class="truncate">Minions</span>
+        </div>
+        <div id="censusMinion" class="cinzel text-base sm:text-lg font-black text-amber-300 leading-tight mt-0.5">1</div>
+      </div>
+      <div class="bg-stone-950/70 border border-rose-900/60 rounded-lg px-1 py-1">
+        <div class="flex items-center justify-center gap-0.5 text-[8px] font-bold uppercase text-rose-400">
+          <span>👹</span><span class="truncate">Demons</span>
+        </div>
+        <div id="censusDemon" class="cinzel text-base sm:text-lg font-black text-rose-300 leading-tight mt-0.5">1</div>
+      </div>
+    </div>
+
+    <div id="travelerBanner" class="hidden mt-1.5 p-1 bg-amber-950/50 border border-amber-800/60 rounded text-[9px] text-amber-300 text-center font-medium">
+      ⚠️ Extra players beyond 15 should join as <strong class="text-amber-200">Travelers</strong>!
+    </div>
+  </section>
+  </div>
+
+  <!-- 2. PERSONAL SEAT CONTROLS (My Seat) -->
+  <div class="grid-stack-item" gs-id="phone-tile-seat" gs-x="0" gs-y="6" gs-w="12" gs-h="10" gs-min-w="6" gs-min-h="8">
+  <section class="grid-stack-item-content bg-gradient-to-b from-stone-900 to-stone-950 border border-rose-800/80 rounded-2xl p-3.5 shadow-2xl relative overflow-y-auto">
+    <div class="botc-drag-handle flex items-center justify-between pb-2 border-b border-stone-800/80 mb-2.5">
+      <div class="flex items-center gap-1.5">
+        <span class="text-lg">🪑</span>
+        <h2 class="cinzel text-sm font-bold text-rose-300 tracking-wide">My Seat Controls</h2>
+      </div>
+      <div class="flex items-center gap-1">
+        <label id="claimedSeatLabel" for="claimedSeatSelect" class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Claim Seat:</label>
+        <select id="claimedSeatSelect" class="bg-stone-950 border border-rose-700 text-rose-300 text-xs rounded-lg px-2 py-1 font-bold focus:outline-none">
+          <!-- Populated dynamically -->
+        </select>
+      </div>
+    </div>
+
+    <!-- Active Player Customizer -->
+    <div class="space-y-2.5">
+      <!-- Player Name Input -->
+      <div>
+        <label class="block text-[10px] uppercase font-bold text-stone-400 mb-1">My Display Name / Role Claim</label>
+        <div class="flex items-center gap-1.5">
+          <input type="text" id="mySeatNameInput" placeholder="Enter your name" class="flex-grow bg-stone-900/90 border border-stone-700 rounded-xl px-3 py-2 text-sm font-bold text-stone-100 focus:outline-none focus:border-rose-500">
+          <button id="saveNameBtn" class="px-3 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold transition active:scale-95">Save</button>
+        </div>
+      </div>
+
+      <!-- Life Status & Ghost Vote Action Cards -->
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <!-- 3-Click Life Status Button -->
+        <div>
+          <label class="block text-[10px] uppercase font-bold text-stone-400 mb-1">Life Status (Tap to cycle)</label>
+          <button id="mySeatLifeBtn" class="w-full py-2 px-2 rounded-xl bg-emerald-950 border border-emerald-600 text-emerald-300 text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-95 shadow">
+            <span id="mySeatLifeIcon">❤️</span>
+            <span id="mySeatLifeText">Alive</span>
+          </button>
+        </div>
+
+        <!-- Ghost Vote Toggle Button -->
+        <div>
+          <label class="block text-[10px] uppercase font-bold text-stone-400 mb-1">Ghost Vote Token</label>
+          <button id="mySeatGhostBtn" class="w-full py-2 px-2 rounded-xl bg-sky-950 border border-sky-600 text-sky-200 text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-95 shadow">
+            <span id="mySeatGhostIcon">👻</span>
+            <span id="mySeatGhostText">Vote Ready</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Nominations Control (Visible only during Day -> Nominations stage) -->
+      <div id="phoneNominationBox" class="hidden pt-2 border-t border-stone-800/80">
+        <label for="nominateSeatSelect" class="block text-[10px] uppercase font-bold text-rose-300 mb-1">⚖️ Nominate for Execution (Noms Phase)</label>
+        <div id="phoneRiotPrompt" class="hidden mb-1.5 px-2.5 py-1.5 rounded-lg text-[10px] font-bold border"></div>
+        <div class="flex items-center gap-2">
+          <select id="nominateSeatSelect" class="flex-1 min-w-0 bg-stone-950 border border-rose-800/80 text-stone-100 text-xs font-bold rounded-xl px-2.5 py-2 focus:outline-none focus:border-rose-500 shadow-inner">
+          </select>
+          <button id="nominateSeatBtn" type="button" class="px-3.5 py-2 rounded-xl bg-rose-900 hover:bg-rose-800 border border-rose-600 text-white text-xs font-extrabold transition active:scale-95 shadow shrink-0">
+            ⚖️ Nominate
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+  </div>
+
+  <!-- 3. TOWN CIRCLE / NIGHT ORDER / CHARACTERS TILE -->
+  <div class="grid-stack-item" gs-id="phone-tile-stage" gs-x="0" gs-y="16" gs-w="12" gs-h="17" gs-min-w="6" gs-min-h="10">
+  <div class="grid-stack-item-content">
+  <!-- 3. MOBILE TAB SWITCHER: SEATING CHART vs NIGHT ORDER vs CHARACTERS -->
+  <div class="botc-drag-handle flex items-center bg-stone-900 p-1 rounded-xl border border-stone-800 mb-2 text-xs font-bold text-center flex-shrink-0">
+    <span class="px-1.5 text-stone-500 text-xs select-none" title="Drag to move tile">⋮⋮</span>
+    <button id="tabSeatsBtn" class="flex-1 py-1.5 rounded-lg bg-rose-950 text-rose-200 border border-rose-800/60 shadow transition">
+      🪑 Seating Chart
+    </button>
+    <button id="tabNightBtn" class="flex-1 py-1.5 rounded-lg text-stone-400 hover:text-stone-200 transition">
+      🕯️ Night Order
+    </button>
+    <button id="tabCharsBtn" class="flex-1 py-1.5 rounded-lg text-stone-400 hover:text-stone-200 transition">
+      📖 Characters
+    </button>
+  </div>
+
+  <!-- TAB 1: SEATING CHART (Mobile Roster) -->
+  <section id="seatsSection" class="bg-stone-900/90 border border-stone-800 rounded-2xl p-3 shadow-xl flex-grow flex flex-col min-h-0">
+    <div class="botc-drag-handle flex items-center justify-between pb-2 border-b border-stone-800/80 mb-2.5">
+      <div>
+        <h3 class="cinzel text-xs font-bold text-stone-200 tracking-wide">Town Square Circle</h3>
+        <p class="text-[9px] text-stone-400">Clockwise from Storyteller's left</p>
+      </div>
+      <span class="px-2 py-0.5 rounded bg-rose-950 text-rose-200 border border-rose-800/60 text-[9px] font-bold">
+        ⭕ Town Circle
+      </span>
+    </div>
+
+    <!-- Active Fabled Bar (Synced from Grimoire) -->
+    <div id="phoneFabledBar" class="hidden flex flex-wrap items-center gap-1 mb-2"></div>
+
+    <!-- Circle Stage on Mobile -->
+    <div id="phoneCircleViewport" class="relative w-full flex-grow min-h-[220px] rounded-xl bg-stone-950/60 border border-stone-900/80 overflow-hidden mb-1">
+      <div class="absolute top-1.5 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-stone-900/90 border border-stone-700 text-[8px] font-bold uppercase text-stone-300 pointer-events-none">
+        <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse"></span>
+        <span>Storyteller</span>
+      </div>
+      <div id="phoneCircleCenterEmblem" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none opacity-15">
+        <svg class="w-20 h-20 text-rose-700" viewBox="0 0 100 100" fill="currentColor">
+          <path d="M50 5 L85 30 L85 85 L15 85 L15 30 Z" stroke="currentColor" stroke-width="2" fill="none"/>
+          <circle cx="50" cy="50" r="10"/>
+        </svg>
+      </div>
+      <!-- Boomdandy Countdown Banner -->
+      <div id="boomdandyBanner" class="hidden absolute top-7 left-1/2 -translate-x-1/2 z-30 pointer-events-none w-[90%] max-w-[260px]">
+        <div class="px-3 py-1.5 rounded-xl bg-rose-950/95 border-2 border-rose-500 shadow-2xl text-center">
+          <span id="boomdandyBannerText" class="text-[11px] font-black tracking-wide text-rose-100">💣 BOOMDANDY: 10...</span>
+        </div>
+      </div>
+      <!-- On The Block Center Card (Shown in middle of circle during Noms when a seat is nominated) -->
+      <div id="phoneOnTheBlockCard" class="hidden absolute inset-0 z-20 flex items-center justify-center pointer-events-none p-2">
+        <div class="pointer-events-auto w-[154px] rounded-2xl bg-stone-950/95 border-2 border-rose-600/90 shadow-2xl p-2 text-center space-y-1">
+          <div id="phoneOnBlockLeaderBanner" class="hidden text-[8px] font-black uppercase tracking-wide rounded-lg px-1.5 py-0.5 border">
+          </div>
+          <div class="text-[8px] font-black uppercase tracking-widest text-rose-300 bg-rose-950/80 border border-rose-700/70 rounded-full px-2 py-0.5 inline-block">
+            🗳️ Voting Now
+          </div>
+          <div id="phoneOnBlockTarget" class="cinzel text-xs font-black text-white truncate">#1 • Seat 1</div>
+          <div id="phoneOnBlockBy" class="text-[8px] text-stone-400 truncate">Nom by #1</div>
+          <div id="phoneOnBlockTally" class="text-[10px] font-extrabold text-amber-300">0 / 4 votes</div>
+          <button id="phoneVoteYesBtn" type="button" class="w-full py-1 px-2 rounded-lg bg-emerald-950 hover:bg-emerald-900 border border-emerald-600 text-emerald-200 text-[10px] font-extrabold transition active:scale-95">
+            ✋ Vote Yes
+          </button>
+        </div>
+      </div>
+      <div id="phoneCircleContainer" class="w-full h-full relative">
+        <!-- Dynamically populated seats -->
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: NIGHT ORDER ACCORDION -->
+  <section id="nightSection" class="hidden bg-stone-900/90 border border-stone-800 rounded-2xl p-3 shadow-xl flex-grow flex-col min-h-0 overflow-hidden">
+    <div class="botc-drag-handle flex items-center justify-between pb-2 border-b border-stone-800/80 mb-2">
+      <div class="flex items-center gap-1.5">
+        <span class="text-xs">🕯️</span>
+        <h3 class="cinzel text-xs font-bold text-indigo-300 tracking-wide">Night Order Reference</h3>
+      </div>
+      <div class="flex items-center bg-stone-950 border border-stone-800 p-0.5 rounded-lg text-[9px]">
+        <button id="phoneNightTabFirst" class="px-2 py-0.5 rounded font-bold bg-indigo-900 text-indigo-100 border border-indigo-700 shadow">First Night</button>
+        <button id="phoneNightTabOther" class="px-2 py-0.5 rounded text-stone-400 hover:text-stone-200">Other Nights</button>
+      </div>
+    </div>
+
+    <!-- Night Order Filter -->
+    <input type="text" id="phoneNightSearch" placeholder="Search wake order..." class="w-full bg-stone-950 border border-stone-800 rounded-lg px-2.5 py-1 text-xs text-stone-200 placeholder-stone-600 mb-2 focus:outline-none focus:border-indigo-600">
+
+    <div id="phoneNightList" class="space-y-1.5 touch-scroll max-h-[360px] overflow-y-auto pr-1">
+      <!-- Populated dynamically -->
+    </div>
+  </section>
+
+  <!-- TAB 3: CHARACTERS SCRIPT REFERENCE -->
+  <section id="charsSection" class="hidden bg-stone-900/90 border border-stone-800 rounded-2xl p-3 shadow-xl flex-grow flex-col min-h-0 overflow-hidden">
+    <div class="botc-drag-handle flex items-center justify-between pb-2 border-b border-stone-800/80 mb-2">
+      <h3 id="phoneCharScriptTitle" class="cinzel text-xs font-bold text-stone-200">Characters Reference</h3>
+      <span class="text-[9px] text-stone-400">All script roles</span>
+    </div>
+
+    <div id="phoneCharsContainer" class="space-y-2.5 touch-scroll max-h-[400px] overflow-y-auto pr-1">
+      <!-- Populated dynamically -->
+    </div>
+  </section>
+  </div>
+  </div>
+
+  <!-- 4. PERSISTENT PLAYER NOTES SECTION -->
+  <div class="grid-stack-item" gs-id="phone-tile-notes" gs-x="0" gs-y="33" gs-w="12" gs-h="7" gs-min-w="6" gs-min-h="5">
+  <section class="grid-stack-item-content bg-stone-900/90 border border-stone-800 rounded-2xl p-3 shadow-xl">
+    <div class="botc-drag-handle flex items-center justify-between pb-1.5 border-b border-stone-800/80 mb-2 flex-shrink-0">
+      <div class="flex items-center gap-1.5">
+        <span class="text-xs">📝</span>
+        <h3 class="cinzel text-xs font-bold text-stone-200 tracking-wide">Player Notes</h3>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="threeForThreeBtn" class="text-[9px] px-2.5 py-0.5 rounded bg-blue-950 hover:bg-blue-900 text-blue-200 border border-blue-700/80 font-bold transition flex items-center gap-1 active:scale-95">
+          <span>🎲</span>
+          <span>3 for 3</span>
+        </button>
+        <button id="showMyCharBtn" class="text-[9px] px-2.5 py-0.5 rounded bg-purple-950 hover:bg-purple-900 text-purple-200 border border-purple-700/80 font-bold transition flex items-center gap-1 active:scale-95">
+          <span>🎭</span>
+          <span>Character</span>
+        </button>
+        <button id="clearPlayerNotesBtn" class="text-[9px] px-2 py-0.5 rounded bg-stone-950 hover:bg-stone-800 text-stone-400 hover:text-stone-200 border border-stone-800 transition">
+          Clear
+        </button>
+      </div>
+    </div>
+    <textarea id="playerNotesInput" placeholder="Keep private notes, claims, bluffs, or night info here (auto-saved)..." class="w-full flex-grow bg-stone-950/70 border border-stone-800/80 rounded-xl p-2.5 text-stone-100 placeholder-stone-600 text-xs sm:text-sm focus:outline-none focus:border-rose-600/80 resize-none font-sans leading-relaxed tracking-wide min-h-[60px]"></textarea>
+  </section>
+  </div>
+
+  <!-- PUBLIC STORYTELLER NOTES (Synced from Display / Grimoire) -->
+  <div class="grid-stack-item" gs-id="phone-tile-public-notes" gs-x="0" gs-y="40" gs-w="12" gs-h="5" gs-min-w="6" gs-min-h="4">
+  <section id="phonePublicNotesSection" class="grid-stack-item-content bg-stone-900/90 border border-amber-900/60 rounded-2xl p-3 shadow-xl">
+    <div class="botc-drag-handle flex items-center justify-between pb-1.5 border-b border-stone-800/80 mb-2 flex-shrink-0">
+      <div class="flex items-center gap-1.5">
+        <span class="text-xs">📋</span>
+        <h3 class="cinzel text-xs font-bold text-amber-300 tracking-wide">Public Storyteller Notes</h3>
+      </div>
+      <span class="text-[9px] font-semibold text-stone-400">Synced</span>
+    </div>
+    <div id="phonePublicNotesBody" class="flex-grow overflow-y-auto bg-stone-950/70 border border-stone-800/80 rounded-xl p-2.5 text-stone-200 text-xs whitespace-pre-wrap leading-relaxed min-h-[44px]">
+      <span class="text-stone-500 italic">No public Storyteller notes yet.</span>
+    </div>
+  </section>
+  </div>
+
+  </div>
+
+  <!-- 3 FOR 3 POPUP MODAL -->
+  <div id="threeForThreeModal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-stone-900 border border-blue-800/80 rounded-2xl max-w-sm w-full p-5 shadow-2xl relative">
+      <button id="closeThreeForThreeTopBtn" class="absolute top-3 right-3 w-7 h-7 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-300 font-bold text-xs">✕</button>
+      <div class="text-center mb-3">
+        <div id="threeForThreeSeatHeader" class="text-[10px] font-bold uppercase tracking-widest text-blue-400">
+          Seat 1 — 3 for 3 Claim
+        </div>
+        <h3 class="cinzel text-base font-black text-stone-100 mt-0.5">3 Townsfolk Selection</h3>
+        <p id="threeForThreeSubtext" class="text-[10px] text-stone-400 mt-0.5">
+          Includes your assigned character &amp; 2 random script Townsfolk (shuffled)
+        </p>
+      </div>
+      <div id="threeForThreeBody" class="space-y-2 py-1 max-h-[340px] overflow-y-auto touch-scroll">
+        <!-- Populated dynamically -->
+      </div>
+      <div class="grid grid-cols-3 gap-1.5 mt-4">
+        <button id="rerollThreeForThreeBtn" class="py-2 px-1.5 rounded-xl bg-blue-950 hover:bg-blue-900 border border-blue-700/80 text-blue-200 font-bold text-[11px] transition active:scale-95 truncate">
+          🎲 Reroll
+        </button>
+        <button id="selectThreeForThreeBtn" class="py-2 px-1.5 rounded-xl bg-amber-950/90 hover:bg-amber-900 border border-amber-700/80 text-amber-200 font-bold text-[11px] transition active:scale-95 truncate">
+          ✏️ Select
+        </button>
+        <button id="closeThreeForThreeBtn" class="py-2 px-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-100 font-bold text-[11px] transition active:scale-95 truncate">
+          🙈 Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ASSIGNED CHARACTER POPUP MODAL -->
+  <div id="myCharacterModal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-stone-900 border border-purple-800/80 rounded-2xl max-w-sm w-full p-5 shadow-2xl relative text-center">
+      <button id="closeMyCharModalTopBtn" class="absolute top-3 right-3 w-7 h-7 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-300 font-bold text-xs">✕</button>
+      <div id="myCharModalSeatHeader" class="text-[10px] font-bold uppercase tracking-widest text-stone-400 mb-3">
+        Seat 1 — Assigned Character
+      </div>
+      <div id="myCharModalBody" class="py-2">
+        <!-- Populated dynamically -->
+      </div>
+      <button id="closeMyCharModalBtn" class="mt-4 w-full py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-100 font-bold text-xs transition active:scale-95">
+        🙈 Hide Character
+      </button>
+    </div>
+  </div>
+
+  <!-- SPY GRIMOIRE SNAPSHOT MODAL (Read-Only Frozen Night View) -->
+  <div id="spySnapshotModal" class="fixed inset-0 bg-black/90 backdrop-blur-sm z-50 hidden items-center justify-center p-3">
+    <div class="bg-stone-900 border border-purple-700/80 rounded-2xl max-w-md w-full p-4 shadow-2xl relative flex flex-col max-h-[92vh]">
+      <button id="closeSpySnapshotTopBtn" class="absolute top-3 right-3 w-7 h-7 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-300 font-bold text-xs z-10">✕</button>
+      <div class="text-center mb-2 pr-6">
+        <div class="text-[9px] font-bold uppercase tracking-widest text-purple-400">
+          👁️ Spy Ability — Read-Only
+        </div>
+        <h3 class="cinzel text-base font-black text-stone-100">Night Grimoire Snapshot</h3>
+        <div id="spySnapshotMeta" class="text-[10px] text-amber-300 font-semibold mt-0.5">
+          Waiting for Storyteller...
+        </div>
+      </div>
+
+      <div id="spySnapshotBody" class="overflow-y-auto touch-scroll space-y-3 pr-0.5 flex-grow">
+        <!-- Populated dynamically -->
+      </div>
+
+      <button id="closeSpySnapshotBtn" class="mt-3 w-full py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-100 font-bold text-xs transition active:scale-95 flex-shrink-0">
+        🙈 Close Snapshot
+      </button>
+    </div>
+  </div>
+
+  <!-- NOTIFICATION TOAST -->
+  <div id="toast" class="fixed bottom-4 right-4 left-4 z-50 bg-stone-900 text-stone-100 border border-stone-700 px-3 py-2.5 rounded-xl shadow-2xl flex items-center justify-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none text-xs font-semibold text-center">
+    <span id="toastIcon">✨</span>
+    <span id="toastMsg">Notification message</span>
+  </div>
+
+  <script>
+    // --- State Storage & Remote Sync ---
+    function getInitialRoomId() {
+      try {
+        const raw = new URLSearchParams(window.location.search).get('room') || '';
+        const clean = raw.trim().replace(/[^a-zA-Z0-9_-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+        return clean || 'town-square-1';
+      } catch (e) {
+        return 'town-square-1';
+      }
+    }
+    const INITIAL_ROOM_ID = getInitialRoomId();
+    const STORAGE_KEY = 'botc_phone_state_v1_' + INITIAL_ROOM_ID;
+    const SHARED_KEY = 'botc_tracker_state_v3_' + INITIAL_ROOM_ID;
+    const PLAYER_NOTES_PREFIX = 'botc_player_notes_';
+
+    let state = {
+      playerCount: 8,
+      isDay: true,
+      dayNumber: 0,
+      script: 'tb',
+      mySeatId: 1,
+      roomId: INITIAL_ROOM_ID,
+      seatsLocked: false,
+      travelersEnabled: false,
+      fabled: [],
+      grimoireRevealed: false,
+      revealedGrimoire: null,
+      spyGrimoireSnapshot: null,
+      boomdandy: { active: false, secondsLeft: 10 },
+      nomination: { nomineeId: null, nominatorId: null, votes: {} },
+      seatRoles: {},
+      notes: '',
+      timer: {
+        stageIndex: 0,
+        secondsLeft: 300,
+        isRunning: false,
+        durations: [5, 4, 3]
+      },
+      players: []
+    };
+
+    let activeMobileTab = 'seats'; // 'seats', 'night', 'chars'
+    let phoneNightTab = 'first';
+    let phoneNightFilter = '';
+    let isRemoteUpdate = false;
+
+    // Cross-Device Local Webserver (botc_sync.php) + MQTT Setup
+    let mqttClient = null;
+    const phoneClientId = 'phone_' + Math.random().toString(16).substr(2, 8);
+    let lastServerSyncVersion = 0;
+    let lastLocalActionAt = 0;
+    let lastBellPingAt = 0;
+    let hasReceivedInitialSync = false;
+    let phpSyncActive = false;
+    let heartbeatInterval = null;
+    let heartbeatInFlight = false;
+    let phpConsecutiveFailures = 0;
+    let mqttConnecting = false;
+    let mqttReconnectTimer = null;
+    let mqttGeneration = 0;
+    let lastMqttActivityAt = 0;
+
+    function scheduleMqttReconnect(delayMs = 3000) {
+      if (mqttReconnectTimer) clearTimeout(mqttReconnectTimer);
+      mqttReconnectTimer = setTimeout(() => {
+        mqttReconnectTimer = null;
+        if (!document.hidden) connectPhoneMqtt();
+      }, delayMs);
+    }
+
+    function connectPhoneMqtt(forceReconnect = false) {
+      if (typeof Paho === 'undefined') return;
+      if (mqttConnecting && !forceReconnect) return;
+      if (!forceReconnect && mqttClient && mqttClient.isConnected && mqttClient.isConnected()) return;
+
+      if (mqttReconnectTimer) {
+        clearTimeout(mqttReconnectTimer);
+        mqttReconnectTimer = null;
+      }
+
+      const prevClient = mqttClient;
+      if (prevClient) {
+        try {
+          if (prevClient.isConnected && prevClient.isConnected()) prevClient.disconnect();
+        } catch (e) {}
+      }
+
+      const gen = ++mqttGeneration;
+      mqttConnecting = true;
+
+      try {
+        const client = new Paho.MQTT.Client('broker.emqx.io', 8084, phoneClientId);
+        mqttClient = client;
+
+        client.onConnectionLost = () => {
+          if (gen !== mqttGeneration) return;
+          mqttConnecting = false;
+          if (!phpSyncActive) setSyncBadge(false, 'Reconnecting...');
+          scheduleMqttReconnect(3000);
+        };
+
+        client.onMessageArrived = (message) => {
+          if (gen !== mqttGeneration) return;
+          lastMqttActivityAt = Date.now();
+          try {
+            const data = JSON.parse(message.payloadString);
+            if (!data) return;
+            if (data.senderId === phoneClientId) return;
+
+            if ((data.type === 'display_sync' || data.type === 'grimoire_sync' || data.type === 'phone_action') && data.payload) {
+              handleIncomingLiveState(data.payload);
+            }
+          } catch (e) {
+            console.warn("MQTT msg error:", e);
+          }
+        };
+
+        client.connect({
+          useSSL: true,
+          timeout: 5,
+          keepAliveInterval: 15,
+          onSuccess: () => {
+            if (gen !== mqttGeneration) return;
+            mqttConnecting = false;
+            lastMqttActivityAt = Date.now();
+            setSyncBadge(true, `Live: ${state.roomId}`);
+            const hostNamespace = (window.location.hostname || 'local').replace(/[^a-zA-Z0-9.-]/g, '_');
+            const topic = `botc/${hostNamespace}/rooms/${state.roomId}/#`;
+            try { client.subscribe(topic); } catch (e) {}
+            sendHeartbeat(true);
+            if (!phpSyncActive) {
+              try {
+                const reqMsg = new Paho.MQTT.Message(JSON.stringify({
+                  type: 'request_sync',
+                  senderId: phoneClientId,
+                  roomId: state.roomId
+                }));
+                reqMsg.destinationName = `botc/${hostNamespace}/rooms/${state.roomId}/phone`;
+                client.send(reqMsg);
+              } catch (e) {}
+            }
+          },
+          onFailure: () => {
+            if (gen !== mqttGeneration) return;
+            mqttConnecting = false;
+            if (!phpSyncActive) setSyncBadge(false, 'Reconnecting...');
+            scheduleMqttReconnect(5000);
+          }
+        });
+      } catch (err) {
+        mqttConnecting = false;
+        console.warn("Phone MQTT init failed:", err);
+        scheduleMqttReconnect(5000);
+      }
+    }
+
+    function initPhoneMqtt() {
+      if (!heartbeatInterval) {
+        sendHeartbeat(true);
+        heartbeatInterval = setInterval(() => sendHeartbeat(false), 2000);
+      }
+      connectPhoneMqtt(false);
+    }
+
+    function setSyncBadge(connected, text) {
+      const syncDot = document.getElementById('syncDot');
+      const roomCodeText = document.getElementById('roomCodeText');
+      if (syncDot) {
+        syncDot.className = connected 
+          ? 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse' 
+          : 'w-2 h-2 rounded-full bg-amber-500';
+      }
+      if (roomCodeText) {
+        roomCodeText.textContent = text;
+      }
+    }
+
+    function sendHeartbeat(forceSync = false) {
+      const myId = parseInt(state.mySeatId, 10);
+      const currentPlayer = state.players.find(p => parseInt(p.id, 10) === myId);
+      const hbBody = {
+        type: 'phone_heartbeat',
+        roomId: state.roomId,
+        senderId: phoneClientId,
+        seatId: state.mySeatId,
+        playerName: currentPlayer ? currentPlayer.name : `Seat ${state.mySeatId}`,
+        alive: currentPlayer ? currentPlayer.alive : true,
+        deathReason: currentPlayer ? currentPlayer.deathReason : null,
+        hasGhostVote: currentPlayer ? currentPlayer.hasGhostVote : true,
+        timestamp: Date.now()
+      };
+
+      if (window.location.protocol !== 'file:' && (!heartbeatInFlight || forceSync)) {
+        heartbeatInFlight = true;
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timeoutId = controller ? setTimeout(() => controller.abort(), 4000) : null;
+
+        const hbUrl = window.botcRoomAuth ? window.botcRoomAuth.syncUrl(state.roomId || 'town-square-1', true) : `botc_sync.php?room=${encodeURIComponent(state.roomId || 'town-square-1')}`;
+        fetch(hbUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(hbBody),
+          signal: controller ? controller.signal : undefined
+        })
+          .then(r => r.ok ? r.json() : null)
+          .then(data => {
+            if (timeoutId) clearTimeout(timeoutId);
+            heartbeatInFlight = false;
+            if (!data) return;
+            if (data.locked) {
+              setSyncBadge(false, 'Locked');
+              if (window.botcRoomAuth) window.botcRoomAuth.promptUnlock(state.roomId || 'town-square-1', () => sendHeartbeat(true));
+              return;
+            }
+            if (!data.ok) return;
+            phpConsecutiveFailures = 0;
+            phpSyncActive = true;
+            setSyncBadge(true, `Live: ${state.roomId}`);
+            if (data.grimoireSecret && typeof data.grimoireSecret === 'object') {
+              state.grimoireSecret = data.grimoireSecret;
+            }
+            if (typeof data.version === 'number') {
+              if (data.version < lastServerSyncVersion) {
+                lastServerSyncVersion = 0;
+              }
+              if (forceSync || data.version > lastServerSyncVersion) {
+                if (data.senderId && data.senderId !== phoneClientId && data.state) {
+                  if (forceSync || (Date.now() - lastLocalActionAt > 2500)) {
+                    lastServerSyncVersion = data.version;
+                    handleIncomingLiveState({ ...data.state, grimoireSecret: data.grimoireSecret });
+                  }
+                } else {
+                  lastServerSyncVersion = data.version;
+                }
+              }
+            }
+          })
+          .catch(() => {
+            if (timeoutId) clearTimeout(timeoutId);
+            heartbeatInFlight = false;
+            phpConsecutiveFailures++;
+            if (phpConsecutiveFailures >= 2) {
+              phpSyncActive = false;
+              if (!mqttClient || !mqttClient.isConnected || !mqttClient.isConnected()) {
+                setSyncBadge(false, 'Reconnecting...');
+              }
+            }
+          });
+      }
+
+      if (mqttClient && mqttClient.isConnected && mqttClient.isConnected()) {
+        try {
+          const msg = new Paho.MQTT.Message(JSON.stringify(hbBody));
+          const hostNamespace = (window.location.hostname || 'local').replace(/[^a-zA-Z0-9.-]/g, '_');
+          msg.destinationName = `botc/${hostNamespace}/rooms/${state.roomId}/heartbeat`;
+          mqttClient.send(msg);
+          lastMqttActivityAt = Date.now();
+        } catch (e) {
+          console.warn("Heartbeat error:", e);
+        }
+      }
+    }
+
+    function broadcastPhoneAction(extraBody = {}) {
+      const myId = parseInt(state.mySeatId, 10);
+      const currentPlayer = state.players.find(p => parseInt(p.id, 10) === myId);
+      const actionPayload = {
+        sentAt: Date.now(),
+        playerCount: state.playerCount,
+        isDay: state.isDay,
+        dayNumber: state.dayNumber,
+        script: state.script,
+        seatsLocked: !!state.seatsLocked,
+        travelersEnabled: !!state.travelersEnabled,
+        nomination: state.nomination || { nomineeId: null, nominatorId: null, votes: {} },
+        seatRoles: state.seatRoles || {},
+        notes: state.notes || '',
+        timer: state.timer,
+        players: state.players
+      };
+
+      if (window.location.protocol !== 'file:') {
+        const actUrl = window.botcRoomAuth ? window.botcRoomAuth.syncUrl(state.roomId || 'town-square-1', true) : `botc_sync.php?room=${encodeURIComponent(state.roomId || 'town-square-1')}`;
+        fetch(actUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            type: 'phone_action',
+            roomId: state.roomId,
+            senderId: phoneClientId,
+            seatUpdate: currentPlayer ? {
+              id: currentPlayer.id,
+              name: currentPlayer.name,
+              alive: currentPlayer.alive,
+              deathReason: currentPlayer.deathReason,
+              hasGhostVote: currentPlayer.hasGhostVote
+            } : null,
+            ...extraBody,
+            payload: actionPayload
+          })
+        })
+          .then(r => r.ok ? r.json() : null)
+          .then(d => {
+            if (d && typeof d.version === 'number') {
+              lastServerSyncVersion = Math.max(lastServerSyncVersion, d.version);
+            }
+          })
+          .catch(() => {});
+      }
+
+      if (mqttClient && mqttClient.isConnected()) {
+        try {
+          const msg = new Paho.MQTT.Message(JSON.stringify({
+            type: 'phone_action',
+            roomId: state.roomId,
+            senderId: phoneClientId,
+            payload: actionPayload
+          }));
+          const hostNamespace = (window.location.hostname || 'local').replace(/[^a-zA-Z0-9.-]/g, '_');
+          msg.destinationName = `botc/${hostNamespace}/rooms/${state.roomId}/phones`;
+          mqttClient.send(msg);
+        } catch (e) {
+          console.warn("MQTT broadcast action error:", e);
+        }
+      }
+    }
+
+    // Cross-tab / cross-window instant communication channel
+    let syncChannel = null;
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        syncChannel = new BroadcastChannel('botc_live_sync_channel');
+        syncChannel.onmessage = (event) => {
+          if (event.data && event.data.roomId === state.roomId && event.data.payload) {
+            handleIncomingLiveState(event.data.payload);
+          }
+        };
+      }
+    } catch (e) {
+      console.warn("BroadcastChannel not available:", e);
+    }
+
+    // Cross-window storage fallback listener
+    window.addEventListener('storage', (e) => {
+      if (e.key === SHARED_KEY && e.newValue && !isRemoteUpdate) {
+        try {
+          const parsed = JSON.parse(e.newValue);
+          if (parsed?.state) {
+            handleIncomingLiveState(parsed.state);
+          }
+        } catch (err) {
+          console.warn("Storage sync parse failed:", err);
+        }
+      }
+    });
+
+    function handleIncomingLiveState(incoming) {
+      if (!incoming) return;
+      if (incoming.sentAt && lastLocalActionAt && Number(incoming.sentAt) <= lastLocalActionAt) return;
+      isRemoteUpdate = true;
+
+      const prevIsDay = state.isDay;
+      const prevStage = state.timer ? state.timer.stageIndex : 0;
+      const prevSecs = state.timer ? state.timer.secondsLeft : 300;
+      const getNonTimerSig = (s) => JSON.stringify([
+        s.playerCount, s.isDay, s.dayNumber, s.script, !!s.seatsLocked, !!s.travelersEnabled,
+        s.fabled || [], !!s.grimoireRevealed, s.notes || '', s.nomination || null,
+        s.boomdandy || null, s.players || [], s.timer ? s.timer.stageIndex : 0
+      ]);
+      const prevSig = getNonTimerSig(state);
+
+      state.playerCount = incoming.playerCount ?? state.playerCount;
+      state.isDay = incoming.isDay ?? state.isDay;
+      state.dayNumber = incoming.dayNumber ?? state.dayNumber;
+      state.script = incoming.script ?? state.script;
+      if (incoming.seatsLocked !== undefined) state.seatsLocked = !!incoming.seatsLocked;
+      if (incoming.travelersEnabled !== undefined) state.travelersEnabled = !!incoming.travelersEnabled;
+      if (Array.isArray(incoming.travelerSeatIds)) state.travelerSeatIds = incoming.travelerSeatIds;
+      if (incoming.organGrinderAlive !== undefined) state.organGrinderAlive = !!incoming.organGrinderAlive;
+      if (Array.isArray(incoming.fabled)) state.fabled = incoming.fabled;
+      if (incoming.grimoireRevealed !== undefined) state.grimoireRevealed = !!incoming.grimoireRevealed;
+      if (incoming.revealedGrimoire !== undefined) state.revealedGrimoire = incoming.revealedGrimoire;
+      if (incoming.seatRoles !== undefined) state.seatRoles = incoming.seatRoles;
+      if (incoming.nomination !== undefined) {
+        state.nomination = window.normalizeNomination(incoming.nomination);
+      }
+      if (incoming.boomdandy !== undefined) {
+        state.boomdandy = incoming.boomdandy || { active: false, secondsLeft: 10 };
+        renderBoomdandyBanner();
+      }
+      if (incoming.spyGrimoireSnapshot !== undefined) state.spyGrimoireSnapshot = incoming.spyGrimoireSnapshot;
+      if (incoming.grimoireSecret !== undefined && incoming.grimoireSecret) state.grimoireSecret = incoming.grimoireSecret;
+      if (incoming.players) state.players = incoming.players;
+      if (incoming.notes !== undefined) state.notes = incoming.notes;
+      if (incoming.timer) state.timer = incoming.timer;
+
+      syncPlayerCountArray();
+      const nextSig = getNonTimerSig(state);
+      if (nextSig === prevSig) {
+        const timerDisplay = document.getElementById('timerDisplay');
+        if (timerDisplay && state.timer) {
+          if (state.timer.stageIndex === 3) {
+            timerDisplay.textContent = '--:--';
+          } else {
+            const m = Math.floor(state.timer.secondsLeft / 60);
+            const s = state.timer.secondsLeft % 60;
+            timerDisplay.textContent = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+          }
+        }
+      } else {
+        if (typeof window.syncPhoneNightTabWithDay === 'function') {
+          window.syncPhoneNightTabWithDay();
+        }
+        updateOverviewUI();
+        updateMySeatUI();
+        renderMobileSeats();
+        renderPhoneNightOrder();
+        renderPhoneCharacters();
+      }
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ state }));
+      } catch (e) {}
+
+      // Only toll the bell for timer warning/end markers (and explicit Test Bell pings after initial sync)
+      const nextStage = state.timer ? state.timer.stageIndex : 0;
+      const nextSecs = state.timer ? state.timer.secondsLeft : 300;
+      const phaseChanged = incoming.isDay !== undefined && state.isDay !== prevIsDay;
+      const stageChanged = incoming.timer && nextStage !== prevStage;
+      const oneMinuteLeft = !!(hasReceivedInitialSync && incoming.timer && state.timer?.isRunning && prevSecs !== 60 && nextSecs === 60);
+      const timerExpired = !!(hasReceivedInitialSync && incoming.timer && state.timer?.isRunning && prevSecs > 0 && nextSecs === 0);
+      const bellTestPing = !!(hasReceivedInitialSync && incoming.bellPingAt && incoming.bellPingAt > lastBellPingAt);
+      if (incoming.bellPingAt && incoming.bellPingAt > lastBellPingAt) lastBellPingAt = incoming.bellPingAt;
+      hasReceivedInitialSync = true;
+
+      if (oneMinuteLeft || timerExpired || bellTestPing) {
+        if (window._phoneSoundEnabled !== false && typeof window.playBotcBell === 'function') {
+          const bellKind = timerExpired ? 'alarm' : (bellTestPing ? 'test' : 'warning');
+          window.playBotcBell(bellKind, nextStage);
+        }
+        try { navigator.vibrate?.(timerExpired ? [250, 100, 250, 100, 250] : [200, 100, 200]); } catch (e) {}
+      }
+
+      if (bellTestPing) {
+        showToast('Storyteller tolled the Town Bell!', '🔔');
+      } else if (timerExpired) {
+        showToast('Timer expired!', '⏰');
+      } else if (oneMinuteLeft) {
+        showToast('1 minute remaining!', '🔔');
+      } else if (phaseChanged) {
+        if (state.dayNumber === 0) {
+          showToast('Setup phase', '🛠️');
+        } else {
+          showToast(state.isDay ? `Day ${state.dayNumber} has begun!` : `Night ${state.dayNumber} — close eyes`, state.isDay ? '☀️' : '🌙');
+        }
+      } else if (stageChanged) {
+        const stages = ['Day Discussion', 'Dusk', 'Nominations'];
+        showToast(`Stage: ${stages[nextStage] || 'Updated'}`, '🔔');
+      }
+
+      isRemoteUpdate = false;
+    }
+
+    function saveState(skipCloud = false, extraBody = {}) {
+      if (!isRemoteUpdate) lastLocalActionAt = Date.now();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ state }));
+        if (!isRemoteUpdate) localStorage.setItem(SHARED_KEY, JSON.stringify({ state }));
+      } catch (e) {
+        console.warn("Local storage save failed:", e);
+      }
+
+      // Broadcast immediately to all open tabs / windows on the same machine
+      if (!isRemoteUpdate && syncChannel) {
+        try {
+          syncChannel.postMessage({
+            roomId: state.roomId,
+            payload: {
+              playerCount: state.playerCount,
+              isDay: state.isDay,
+              dayNumber: state.dayNumber,
+              script: state.script,
+              seatsLocked: !!state.seatsLocked,
+              travelersEnabled: !!state.travelersEnabled,
+              nomination: state.nomination || { nomineeId: null, nominatorId: null, votes: {} },
+              seatRoles: state.seatRoles || {},
+              notes: state.notes || '',
+              timer: state.timer,
+              players: state.players
+            }
+          });
+        } catch (err) {
+          console.warn("Broadcast postMessage error:", err);
+        }
+      }
+
+      if (!isRemoteUpdate) {
+        broadcastPhoneAction(extraBody);
+      }
+    }
+
+    function loadState() {
+      state.roomId = INITIAL_ROOM_ID;
+      let seatParam = null;
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        seatParam = urlParams.get('seat');
+      } catch (e) {
+        console.warn("URL param error:", e);
+      }
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed.state) state = { ...state, ...parsed.state };
+        }
+      } catch (e) {
+        console.warn("Storage load failed:", e);
+      }
+
+      state.roomId = INITIAL_ROOM_ID;
+      if (seatParam) state.mySeatId = parseInt(seatParam, 10) || 1;
+      const roomQuery = `?room=${encodeURIComponent(state.roomId)}`;
+      const homeLink = document.getElementById('portalHomeLink');
+      const dispLink = document.getElementById('switchToDisplayLink');
+      if (homeLink) homeLink.href = 'index.html' + roomQuery;
+      if (dispLink) dispLink.href = 'botc_display.html' + roomQuery;
+
+      syncPlayerCountArray();
+      setSyncBadge(true, `Room: ${state.roomId}`);
+    }
+
+    function syncPlayerCountArray() {
+      while (state.players.length < state.playerCount) {
+        const id = state.players.length + 1;
+        state.players.push({
+          id: id,
+          name: `Seat ${id}`,
+          alive: true,
+          deathReason: null,
+          hasGhostVote: true
+        });
+      }
+      if (state.players.length > state.playerCount) {
+        state.players = state.players.slice(0, state.playerCount);
+      }
+      if (state.mySeatId > state.playerCount) {
+        state.mySeatId = 1;
+      }
+    }
+
+    // --- Overview & Calculations UI ---
+    function updateOverviewUI() {
+      const livingCount = state.players.filter(p => p.alive).length;
+      const deadCount = state.playerCount - livingCount;
+      const ghostCount = state.players.filter(p => !p.alive && p.hasGhostVote).length;
+      const votesNeeded = Math.ceil(livingCount / 2);
+
+      const phaseBadge = document.getElementById('phaseBadge');
+      const phaseIcon = document.getElementById('phaseIcon');
+      const phaseDesc = document.getElementById('phaseDesc');
+      const scriptBadge = document.getElementById('scriptBadge');
+
+      if (state.dayNumber === 0) {
+        if (phaseBadge) {
+          phaseBadge.textContent = 'FIRST NIGHT';
+          phaseBadge.className = 'cinzel text-xs font-black text-indigo-300';
+        }
+        if (phaseIcon) phaseIcon.textContent = '🌙';
+        if (phaseDesc) phaseDesc.textContent = 'Setup, Claim Seats & First Night Wakes';
+      } else {
+        if (phaseBadge) {
+          phaseBadge.textContent = `${state.isDay ? 'DAY' : 'NIGHT'} ${state.dayNumber}`;
+          phaseBadge.className = state.isDay ? 'cinzel text-xs font-black text-amber-300' : 'cinzel text-xs font-black text-indigo-300';
+        }
+        if (phaseIcon) phaseIcon.textContent = state.isDay ? '☀️' : '🌙';
+        if (phaseDesc) phaseDesc.textContent = state.isDay ? 'Town Discussion & Nominations' : 'Close eyes & Night wakes';
+      }
+
+      if (scriptBadge) {
+        const scriptName = (window.SCRIPT_CHARACTERS && window.SCRIPT_CHARACTERS[state.script]?.name) || 'Trouble Brewing';
+        scriptBadge.textContent = scriptName;
+      }
+
+      // Update Town Census role distribution
+      const dist = (typeof window.getDistribution === 'function')
+        ? window.getDistribution(state.playerCount)
+        : { townsfolk: 5, outsider: 1, minion: 1, demon: 1 };
+
+      const cTownsfolk = document.getElementById('censusTownsfolk');
+      const cOutsider = document.getElementById('censusOutsider');
+      const cMinion = document.getElementById('censusMinion');
+      const cDemon = document.getElementById('censusDemon');
+      if (cTownsfolk) cTownsfolk.textContent = dist.townsfolk;
+      if (cOutsider) cOutsider.textContent = dist.outsider;
+      if (cMinion) cMinion.textContent = dist.minion;
+      if (cDemon) cDemon.textContent = dist.demon;
+
+      const censusBadge = document.getElementById('censusTypeBadge');
+      const travelerBanner = document.getElementById('travelerBanner');
+      if (censusBadge) {
+        if (state.playerCount <= 6) {
+          censusBadge.textContent = `${state.playerCount} Players (Teensyville)`;
+          if (travelerBanner) travelerBanner.classList.add('hidden');
+        } else if (state.playerCount <= 15) {
+          censusBadge.textContent = `${state.playerCount} Players (Standard)`;
+          if (travelerBanner) travelerBanner.classList.add('hidden');
+        } else {
+          censusBadge.textContent = `${state.playerCount} Players (Large Town)`;
+          if (travelerBanner) travelerBanner.classList.remove('hidden');
+        }
+      }
+
+      // Update timer snapshot
+      const timerDisplay = document.getElementById('timerDisplay');
+      const timerLabel = document.getElementById('timerStageLabel');
+      if (timerDisplay && state.timer) {
+        if (state.timer.stageIndex === 3) {
+          timerDisplay.textContent = '--:--';
+        } else {
+          const m = Math.floor(state.timer.secondsLeft / 60);
+          const s = state.timer.secondsLeft % 60;
+          timerDisplay.textContent = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+        }
+      }
+      if (timerLabel && state.timer) {
+        const stages = ['Day', 'Dusk', 'Nominations', 'Night'];
+        timerLabel.textContent = stages[state.timer.stageIndex] || 'Timer';
+      }
+
+      populateClaimedSeatSelect();
+      renderPhoneFabledBar();
+      renderPhonePublicNotes();
+      renderNominationUI();
+    }
+
+    function renderPhonePublicNotes() {
+      const bodyEl = document.getElementById('phonePublicNotesBody');
+      if (!bodyEl) return;
+      const text = String(state.notes || '').trim();
+      if (!text) {
+        bodyEl.innerHTML = '<span class="text-stone-500 italic">No public Storyteller notes yet.</span>';
+      } else {
+        bodyEl.textContent = text;
+      }
+    }
+
+    function renderPhoneFabledBar() {
+      const bar = document.getElementById('phoneFabledBar');
+      if (!bar) return;
+      const list = Array.isArray(state.fabled) ? state.fabled : [];
+      bar.innerHTML = '';
+      if (!list.length) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      list.forEach(fname => {
+        const pill = document.createElement('span');
+        pill.className = 'px-2 py-0.5 rounded-full bg-yellow-950/90 border border-yellow-600/80 text-yellow-200 text-[9px] font-bold flex items-center gap-1';
+        pill.innerHTML = `${window.renderBotcIcon(fname, '✨', 'w-3 h-3')}<span>${fname}</span>`;
+        bar.appendChild(pill);
+      });
+    }
+
+    function isNomsPhaseActive() {
+      return !!(state.isDay && state.timer && state.timer.stageIndex === 2);
+    }
+
+    function syncPhoneSeatTileHeight(nomsActive) {
+      const grid = window._botcPhoneGrid;
+      const seatTile = document.querySelector('#botcPhoneDashboardGrid > .grid-stack-item[gs-id="phone-tile-seat"]');
+      if (!grid || !seatTile) return;
+      const contentEl = seatTile.querySelector('.grid-stack-item-content');
+      const BASE_H_KEY = 'botc_phone_seat_base_h_v2';
+      requestAnimationFrame(() => {
+        let baseH = 10;
+        try {
+          const stored = parseInt(localStorage.getItem(BASE_H_KEY) || '', 10);
+          if (Number.isFinite(stored) && stored >= 8) baseH = stored;
+        } catch (e) {}
+
+        if (nomsActive) {
+          seatTile.dataset.nomsExpanded = '1';
+          if (contentEl) {
+            const prevH = contentEl.style.height;
+            contentEl.style.setProperty('height', 'auto', 'important');
+            const naturalHeight = contentEl.scrollHeight;
+            contentEl.style.height = prevH;
+            const neededH = Math.ceil((naturalHeight + 14) / 24);
+            const targetH = Math.max(baseH, neededH);
+            if (parseInt(seatTile.getAttribute('gs-h') || '0', 10) !== targetH) {
+              grid.update(seatTile, { h: targetH });
+            }
+          }
+        } else {
+          if (seatTile.dataset.nomsExpanded === '1') {
+            delete seatTile.dataset.nomsExpanded;
+            if (parseInt(seatTile.getAttribute('gs-h') || '0', 10) !== baseH) {
+              grid.update(seatTile, { h: baseH });
+            }
+          } else {
+            const curH = parseInt(seatTile.getAttribute('gs-h') || '10', 10);
+            if (Number.isFinite(curH) && curH >= 8 && curH <= 13) {
+              try { localStorage.setItem(BASE_H_KEY, String(curH)); } catch (e) {}
+            } else if (curH > baseH) {
+              grid.update(seatTile, { h: baseH });
+            }
+          }
+        }
+      });
+    }
+
+    function renderBoomdandyBanner() {
+      const banner = document.getElementById('boomdandyBanner');
+      const txt = document.getElementById('boomdandyBannerText');
+      if (!banner || !txt) return;
+      const bd = state.boomdandy;
+      if (!bd || !bd.active) {
+        banner.classList.add('hidden');
+        return;
+      }
+      banner.classList.remove('hidden');
+      if (bd.secondsLeft > 0) {
+        txt.textContent = `💣 BOOMDANDY: ${bd.secondsLeft}...`;
+      } else {
+        txt.textContent = '💣 POINT NOW! Most pointed-at player dies!';
+      }
+    }
+
+    function renderNominationUI() {
+      const box = document.getElementById('phoneNominationBox');
+      const select = document.getElementById('nominateSeatSelect');
+      const nominateBtn = document.getElementById('nominateSeatBtn');
+      const riotPrompt = document.getElementById('phoneRiotPrompt');
+      const emblem = document.getElementById('phoneCircleCenterEmblem');
+      const blockCard = document.getElementById('phoneOnTheBlockCard');
+      const nomsActive = isNomsPhaseActive();
+      const nom = state.nomination || {};
+      const riotActive = !!(window.isRiotDay3Active?.(state));
+
+      if (box) box.classList.toggle('hidden', !nomsActive);
+      syncPhoneSeatTileHeight(nomsActive);
+
+      if (select && nomsActive) {
+        const prevVal = select.value;
+        select.innerHTML = '';
+        const candidates = riotActive ? state.players.filter(p => p.alive) : state.players;
+        candidates.forEach(p => {
+          const opt = document.createElement('option');
+          opt.value = p.id;
+          opt.textContent = `#${p.id} • ${p.name}${p.alive ? '' : ' (Dead)'}`;
+          select.appendChild(opt);
+        });
+        if (prevVal && candidates.some(p => String(p.id) === String(prevVal))) {
+          select.value = prevVal;
+        }
+      }
+
+      if (nomsActive && riotActive) {
+        const myId = parseInt(state.mySeatId, 10);
+        const me = state.players.find(p => parseInt(p.id, 10) === myId);
+        const forcedId = nom.forcedNominatorId ? parseInt(nom.forcedNominatorId, 10) : null;
+        const forcedPlayer = forcedId ? state.players.find(p => parseInt(p.id, 10) === forcedId) : null;
+        const canNominate = forcedId ? (forcedId === myId) : !!(me && me.alive);
+
+        if (riotPrompt) {
+          riotPrompt.classList.remove('hidden');
+          if (forcedId === myId) {
+            riotPrompt.className = 'mb-1.5 px-2.5 py-1.5 rounded-lg text-[10px] font-extrabold border bg-orange-950/90 border-orange-500 text-orange-200 animate-pulse';
+            riotPrompt.textContent = '🔥 RIOT: You died! Immediately nominate an alive player.';
+          } else if (forcedId) {
+            riotPrompt.className = 'mb-1.5 px-2.5 py-1.5 rounded-lg text-[10px] font-bold border bg-stone-950 border-stone-700 text-stone-300';
+            riotPrompt.textContent = `🔥 RIOT: Waiting for #${forcedId} ${forcedPlayer ? forcedPlayer.name : ''} to nominate...`;
+          } else if (me && !me.alive) {
+            riotPrompt.className = 'mb-1.5 px-2.5 py-1.5 rounded-lg text-[10px] font-bold border bg-stone-950 border-stone-800 text-stone-400';
+            riotPrompt.textContent = '🔥 RIOT Day 3: An alive player must start the nomination chain.';
+          } else {
+            riotPrompt.className = 'mb-1.5 px-2.5 py-1.5 rounded-lg text-[10px] font-bold border bg-orange-950/60 border-orange-700/80 text-orange-200';
+            riotPrompt.textContent = '🔥 RIOT Day 3: Nominees die immediately and must nominate next!';
+          }
+        }
+        if (nominateBtn) {
+          nominateBtn.disabled = !canNominate;
+          nominateBtn.textContent = forcedId === myId ? '🔥 Nominate!' : '⚖️ Nominate';
+          nominateBtn.className = canNominate
+            ? 'px-3.5 py-2 rounded-xl bg-orange-700 hover:bg-orange-600 border border-orange-400 text-white text-xs font-extrabold transition active:scale-95 shadow shrink-0'
+            : 'px-3.5 py-2 rounded-xl bg-stone-900 border border-stone-800 text-stone-500 text-xs font-bold cursor-not-allowed shrink-0';
+        }
+        if (select) select.disabled = !canNominate;
+      } else {
+        if (riotPrompt) riotPrompt.classList.add('hidden');
+        if (nominateBtn) {
+          nominateBtn.disabled = false;
+          nominateBtn.textContent = '⚖️ Nominate';
+          nominateBtn.className = 'px-3.5 py-2 rounded-xl bg-rose-900 hover:bg-rose-800 border border-rose-600 text-white text-xs font-extrabold transition active:scale-95 shadow shrink-0';
+        }
+        if (select) select.disabled = false;
+      }
+
+      const { leader, curVotes, majority } = window.computeEffectiveBlock(nom, state.players);
+      const hasRiotOutcome = !!(nom.riotOutcome === 'good' || nom.riotOutcome === 'evil');
+      const riotHasState = (riotActive && (nom.forcedNominatorId || nom.riotChainCount > 0)) || hasRiotOutcome;
+      const hasBlock = !!(nomsActive && (nom.nomineeId || leader.votes > 0 || riotHasState));
+      if (emblem) emblem.classList.toggle('hidden', hasBlock);
+      if (blockCard) blockCard.classList.toggle('hidden', !hasBlock);
+
+      if (hasBlock) {
+        const leaderBanner = document.getElementById('phoneOnBlockLeaderBanner');
+        const targetEl = document.getElementById('phoneOnBlockTarget');
+        const byEl = document.getElementById('phoneOnBlockBy');
+        const tallyEl = document.getElementById('phoneOnBlockTally');
+        const voteBtn = document.getElementById('phoneVoteYesBtn');
+
+        if (hasRiotOutcome) {
+          const lastKilled = state.players.find(p => parseInt(p.id, 10) === parseInt(nom.lastKilledId, 10));
+          if (leaderBanner) {
+            leaderBanner.className = nom.riotOutcome === 'good'
+              ? 'text-[8px] font-black uppercase tracking-wide rounded-lg px-1.5 py-0.5 border bg-emerald-950/90 border-emerald-500 text-emerald-200 truncate'
+              : 'text-[8px] font-black uppercase tracking-wide rounded-lg px-1.5 py-0.5 border bg-rose-950/90 border-rose-500 text-rose-200 truncate';
+            leaderBanner.textContent = nom.riotOutcome === 'good' ? '🏆 GOOD WINS!' : '🔥 EVIL WINS!';
+          }
+          if (targetEl) targetEl.textContent = nom.riotOutcome === 'good' ? 'All Riot Dead' : 'Riot Wins!';
+          if (byEl) byEl.textContent = lastKilled ? `Final: #${lastKilled.id} ${lastKilled.name}` : 'Game Over';
+          if (tallyEl) {
+            tallyEl.textContent = 'Game Over';
+            tallyEl.className = nom.riotOutcome === 'good' ? 'text-[10px] font-extrabold text-emerald-300' : 'text-[10px] font-extrabold text-rose-300';
+          }
+          if (voteBtn) voteBtn.classList.add('hidden');
+          if (riotPrompt) {
+            riotPrompt.className = nom.riotOutcome === 'good'
+              ? 'mb-1.5 px-2.5 py-1.5 rounded-lg text-[10px] font-extrabold border bg-emerald-950/90 border-emerald-500 text-emerald-200'
+              : 'mb-1.5 px-2.5 py-1.5 rounded-lg text-[10px] font-extrabold border bg-rose-950/90 border-rose-500 text-rose-200';
+            riotPrompt.textContent = nom.riotOutcome === 'good' ? '🏆 Good Wins! All Riot eliminated.' : '🔥 Evil Wins! Riot survived to Final 2.';
+            riotPrompt.classList.remove('hidden');
+          }
+          if (nominateBtn) nominateBtn.disabled = true;
+          if (select) select.disabled = true;
+          return;
+        }
+
+        if (riotHasState) {
+          const lastKilled = state.players.find(p => parseInt(p.id, 10) === parseInt(nom.lastKilledId, 10));
+          const forced = state.players.find(p => parseInt(p.id, 10) === parseInt(nom.forcedNominatorId, 10));
+          if (leaderBanner) {
+            leaderBanner.className = 'text-[8px] font-black uppercase tracking-wide rounded-lg px-1.5 py-0.5 border bg-orange-950/90 border-orange-500 text-orange-200 truncate';
+            leaderBanner.textContent = `🔥 RIOT CHAIN #${nom.riotChainCount || 1}`;
+          }
+          if (targetEl) targetEl.textContent = lastKilled ? `💀 #${lastKilled.id} ${lastKilled.name}` : '🔥 Riot Active';
+          if (byEl) byEl.textContent = forced ? `👉 #${forced.id} ${forced.name} nominates` : 'Chain ended';
+          if (tallyEl) {
+            tallyEl.textContent = 'Instant Death • No Vote';
+            tallyEl.className = 'text-[10px] font-extrabold text-orange-300';
+          }
+          if (voteBtn) voteBtn.classList.add('hidden');
+          return;
+        }
+        if (voteBtn) voteBtn.classList.remove('hidden');
+        if (leaderBanner) {
+          if (leader.tied) {
+            leaderBanner.className = 'text-[8px] font-black uppercase tracking-wide rounded-lg px-1.5 py-0.5 border bg-amber-950/90 border-amber-600 text-amber-200 truncate';
+            leaderBanner.textContent = `⚖️ TIED (${leader.votes}v) • No Exec`;
+          } else if (leader.seatId) {
+            const lp = state.players.find(p => parseInt(p.id, 10) === parseInt(leader.seatId, 10));
+            leaderBanner.className = 'text-[8px] font-black uppercase tracking-wide rounded-lg px-1.5 py-0.5 border bg-rose-950/90 border-rose-500 text-rose-200 truncate';
+            leaderBanner.textContent = `⚖️ ON BLOCK: #${leader.seatId} ${lp ? lp.name : ''} (${leader.votes}v)`;
+          } else {
+            leaderBanner.className = 'hidden';
+          }
+        }
+
+        const nominee = state.players.find(p => parseInt(p.id, 10) === parseInt(nom.nomineeId, 10));
+        const nominator = state.players.find(p => parseInt(p.id, 10) === parseInt(nom.nominatorId, 10));
+        const votesMap = nom.votes || {};
+
+        if (targetEl) targetEl.textContent = nominee ? `#${nominee.id} • ${nominee.name}` : `Seat #${nom.nomineeId}`;
+        if (byEl) byEl.textContent = nominator ? (nom.isExile ? `🧳 Exile by #${nominator.id} • ${nominator.name}` : `Nom by #${nominator.id} • ${nominator.name}`) : (nom.isExile ? '🧳 Exile Vote' : 'Nominated');
+        if (tallyEl) {
+          if (nom.secretVote) {
+            tallyEl.textContent = '🙈 Secret Vote — Tally Hidden';
+            tallyEl.className = 'text-[10px] font-extrabold text-purple-300';
+          } else if (nom.isExile) {
+            const exilePassed = curVotes >= majority;
+            tallyEl.textContent = `${curVotes} / ${majority} exile votes (No Ghost Vote)`;
+            tallyEl.className = exilePassed ? 'text-[10px] font-extrabold text-emerald-300' : 'text-[10px] font-extrabold text-amber-300';
+          } else {
+            const toBeat = leader.votes > 0 ? (leader.seatId === parseInt(nom.nomineeId, 10) ? majority : leader.votes + 1) : majority;
+            const passed = curVotes >= majority && (!leader.votes || curVotes > leader.votes || leader.seatId === parseInt(nom.nomineeId, 10));
+            tallyEl.textContent = `${curVotes} / ${majority} votes${leader.votes > 0 && leader.seatId !== parseInt(nom.nomineeId, 10) ? ` (Need ${toBeat})` : ''}`;
+            tallyEl.className = passed ? 'text-[10px] font-extrabold text-emerald-300' : 'text-[10px] font-extrabold text-amber-300';
+          }
+        }
+        if (voteBtn) {
+          const myVoted = !!votesMap[String(state.mySeatId)];
+          const me = state.players.find(p => parseInt(p.id, 10) === parseInt(state.mySeatId, 10));
+          const isExile = !!nom.isExile;
+          const canVote = !!(me && (isExile || me.alive || me.hasGhostVote || me.bansheeDoubleVote));
+          voteBtn.disabled = !canVote && !myVoted;
+          if (!canVote && !myVoted) {
+            voteBtn.textContent = '🚫 Ghost Vote Spent';
+            voteBtn.className = 'w-full py-1 px-2 rounded-lg bg-stone-900 border border-stone-800 text-stone-500 text-[9px] font-bold cursor-not-allowed';
+          } else if (myVoted) {
+            voteBtn.textContent = me && me.bansheeDoubleVote ? '✅ Voted (2x Banshee)' : '✅ Voted (Tap to Undo)';
+            voteBtn.className = 'w-full py-1 px-2 rounded-lg bg-emerald-800 hover:bg-emerald-700 border border-emerald-400 text-white text-[10px] font-extrabold transition active:scale-95';
+          } else {
+            voteBtn.textContent = isExile ? '🧳 Vote Exile (Free)' : (me && me.bansheeDoubleVote ? '🕊️ Vote Yes (2x)' : '✋ Vote Yes');
+            voteBtn.className = 'w-full py-1 px-2 rounded-lg bg-emerald-950 hover:bg-emerald-900 border border-emerald-600 text-emerald-200 text-[10px] font-extrabold transition active:scale-95';
+          }
+        }
+      }
+    }
+
+    function populateClaimedSeatSelect() {
+      const select = document.getElementById('claimedSeatSelect');
+      const label = document.getElementById('claimedSeatLabel');
+      if (!select) return;
+      select.innerHTML = '';
+      state.players.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = `${p.id}: ${p.name}`;
+        if (p.id === state.mySeatId) opt.selected = true;
+        select.appendChild(opt);
+      });
+
+      const locked = !!state.seatsLocked;
+      select.disabled = locked;
+      if (locked) {
+        select.className = 'bg-stone-950 border border-amber-700/70 text-amber-300/80 text-xs rounded-lg px-2 py-1 font-bold opacity-75 cursor-not-allowed focus:outline-none';
+        if (label) {
+          label.textContent = '🔒 Seat Locked:';
+          label.className = 'text-[10px] font-bold uppercase tracking-wider text-amber-400';
+        }
+      } else {
+        select.className = 'bg-stone-950 border border-rose-700 text-rose-300 text-xs rounded-lg px-2 py-1 font-bold focus:outline-none';
+        if (label) {
+          label.textContent = 'Claim Seat:';
+          label.className = 'text-[10px] font-bold uppercase tracking-wider text-stone-400';
+        }
+      }
+    }
+
+    function updateMySeatUI() {
+      const myId = parseInt(state.mySeatId, 10);
+      const player = state.players.find(p => parseInt(p.id, 10) === myId);
+      if (!player) return;
+
+      const nameInput = document.getElementById('mySeatNameInput');
+      const lifeBtn = document.getElementById('mySeatLifeBtn');
+      const lifeIcon = document.getElementById('mySeatLifeIcon');
+      const lifeText = document.getElementById('mySeatLifeText');
+      const ghostBtn = document.getElementById('mySeatGhostBtn');
+      const ghostIcon = document.getElementById('mySeatGhostIcon');
+      const ghostText = document.getElementById('mySeatGhostText');
+
+      if (nameInput && document.activeElement !== nameInput) {
+        nameInput.value = player.name;
+      }
+
+      if (lifeBtn && lifeIcon && lifeText) {
+        if (player.alive) {
+          lifeBtn.className = 'w-full py-2 px-2 rounded-xl bg-emerald-950/90 border border-emerald-600 text-emerald-300 text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-95 shadow';
+          lifeIcon.textContent = '❤️';
+          lifeText.textContent = 'Alive';
+        } else if (player.deathReason === 'demon') {
+          lifeBtn.className = 'w-full py-2 px-2 rounded-xl bg-purple-950 border border-purple-600 text-purple-300 text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-95 shadow';
+          lifeIcon.textContent = '💀';
+          lifeText.textContent = 'Night Kill';
+        } else if (player.deathReason === 'exile') {
+          lifeBtn.className = 'w-full py-2 px-2 rounded-xl bg-amber-950 border border-amber-600 text-amber-300 text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-95 shadow';
+          lifeIcon.textContent = '🧳';
+          lifeText.textContent = 'Exiled';
+        } else {
+          lifeBtn.className = 'w-full py-2 px-2 rounded-xl bg-rose-950 border border-rose-700 text-rose-300 text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-95 shadow';
+          lifeIcon.textContent = '🪓';
+          lifeText.textContent = 'Executed';
+        }
+      }
+
+      if (ghostBtn && ghostIcon && ghostText) {
+        if (player.alive) {
+          ghostBtn.className = 'w-full py-2 px-2 rounded-xl bg-stone-950/60 border border-stone-800 text-stone-500 text-xs flex items-center justify-center gap-1 cursor-default opacity-40';
+          ghostIcon.textContent = '—';
+          ghostText.textContent = 'Living Vote';
+          ghostBtn.disabled = true;
+        } else if (player.hasGhostVote) {
+          ghostBtn.className = 'w-full py-2 px-2 rounded-xl bg-sky-950 border border-sky-500 text-sky-200 text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-95 shadow';
+          ghostIcon.textContent = '👻';
+          ghostText.textContent = 'Vote Ready';
+          ghostBtn.disabled = false;
+        } else {
+          ghostBtn.className = 'w-full py-2 px-2 rounded-xl bg-stone-950 border border-stone-800 text-stone-400 text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95';
+          ghostIcon.textContent = '🚫';
+          ghostText.textContent = 'Vote Spent';
+          ghostBtn.disabled = false;
+        }
+      }
+    }
+
+    // --- Seating Chart (Mobile Circle) ---
+    function renderMobileSeats() {
+      const circleViewport = document.getElementById('phoneCircleViewport');
+      if (!circleViewport) return;
+      circleViewport.classList.remove('hidden');
+      renderPhoneCircleRing();
+    }
+
+    function renderPhoneCircleRing() {
+      const container = document.getElementById('phoneCircleContainer');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const W = container.clientWidth || 320;
+      const H = container.clientHeight || 320;
+      const count = state.players.length;
+
+      // Compact seat tokens for mobile touch screens
+      const cardW = count > 12 ? 68 : count > 8 ? 74 : 80;
+      const cardH = 50;
+
+      const cx = W / 2;
+      const cy = (H / 2) + 12;
+      const rx = Math.max(60, (W / 2) - (cardW / 2) - 8);
+      const ry = Math.max(55, (H / 2) - (cardH / 2) - 16);
+
+      const startDeg = -155;
+      const endDeg = 155;
+      const step = count > 1 ? (endDeg - startDeg) / (count - 1) : 0;
+
+      function getPhoneNameFontClass(name) {
+        const len = (name || '').length;
+        if (len > 14) return 'text-[7px] leading-tight';
+        if (len > 10) return 'text-[8px] leading-tight';
+        if (len > 8) return 'text-[8.5px] leading-tight';
+        return 'text-[9px]';
+      }
+
+      const blockLeaderId = isNomsPhaseActive()
+        ? window.computeEffectiveBlock(state.nomination, state.players).leader.seatId
+        : null;
+
+      state.players.forEach((player, i) => {
+        const deg = startDeg + (i * step);
+        const rad = deg * (Math.PI / 180);
+
+        const x = cx + (rx * Math.sin(rad)) - (cardW / 2);
+        const y = cy + (ry * Math.cos(rad)) - (cardH / 2);
+
+        const isMySeat = player.id === state.mySeatId;
+        const isOnBlockLeader = !!(blockLeaderId && parseInt(blockLeaderId, 10) === parseInt(player.id, 10));
+        const isBeingVotedOn = isNomsPhaseActive() && state.nomination && parseInt(state.nomination.nomineeId, 10) === parseInt(player.id, 10);
+        const hasVotedYes = isNomsPhaseActive() && state.nomination && state.nomination.votes && !!state.nomination.votes[String(player.id)];
+        const isDead = !player.alive;
+        const isNightKill = isDead && player.deathReason === 'demon';
+        const hasGhost = isDead && player.hasGhostVote;
+
+        let bgClass = 'bg-stone-900/95 border-stone-800 text-stone-200';
+        if (isOnBlockLeader) bgClass = 'bg-red-950/95 border-red-500 text-red-100';
+        else if (player.alive) bgClass = 'bg-stone-900/90 border-emerald-950/80 text-stone-200';
+        else if (isNightKill) bgClass = 'bg-purple-950/60 border-purple-800/80 text-purple-200';
+        else bgClass = 'bg-stone-950/90 border-stone-700/80 text-stone-400';
+
+        const ringClass = isOnBlockLeader
+          ? 'ring-2 ring-red-500 shadow-lg shadow-red-950/90'
+          : isBeingVotedOn
+            ? 'ring-2 ring-amber-400 shadow-lg shadow-amber-950/80'
+            : isMySeat
+              ? 'ring-2 ring-amber-400 shadow-md shadow-amber-950/60'
+              : hasGhost
+                ? 'ring-1 ring-sky-400/80'
+                : '';
+
+        const token = document.createElement('div');
+        token.className = `absolute rounded-lg p-1 border flex flex-col justify-between text-center transition cursor-pointer active:scale-95 ${bgClass} ${ringClass}`;
+        token.style.left = `${Math.round(x)}px`;
+        token.style.top = `${Math.round(y)}px`;
+        token.style.width = `${cardW}px`;
+        token.style.height = `${cardH}px`;
+
+        const revSeat = state.grimoireRevealed && state.revealedGrimoire?.seats?.[player.id];
+        const statusLine = (revSeat && revSeat.role)
+          ? `<div class="text-[7px] font-extrabold truncate ${revSeat.alignment === 'evil' ? 'text-rose-300' : 'text-blue-300'}">${revSeat.role}</div>`
+          : `<div class="text-[7px] font-bold ${player.alive ? 'text-stone-500' : hasGhost ? 'text-sky-300' : 'text-stone-600'}">${player.alive ? 'Alive' : hasGhost ? '👻 Vote' : '🚫 Spent'}</div>`;
+
+        token.innerHTML = `
+          <div class="flex items-center justify-between text-[8px] font-black border-b border-stone-800/60 pb-0.5">
+            <span class="${isMySeat ? 'text-amber-400' : 'text-stone-400'}">${player.id}${isMySeat ? '★' : ''}</span>
+            <span>${hasVotedYes ? '✋ ' : ''}${isOnBlockLeader ? '⚖️ ' : isBeingVotedOn ? '🗳️ ' : ''}${player.alive ? '❤️' : isNightKill ? '💀' : '🪓'}</span>
+          </div>
+          <div class="${getPhoneNameFontClass(player.name)} font-bold text-stone-100 truncate">${player.name}</div>
+          ${statusLine}
+        `;
+
+        token.addEventListener('click', () => {
+          if (state.seatsLocked) {
+            if (player.id !== state.mySeatId) {
+              showToast('Seat selection is locked while the game is in progress', '🔒');
+            }
+            return;
+          }
+          state.mySeatId = player.id;
+          saveState();
+          updateMySeatUI();
+          renderMobileSeats();
+          renderNominationUI();
+          showToast(`Claimed Seat ${player.id} (${player.name})`, '🪑');
+        });
+
+        container.appendChild(token);
+      });
+    }
+
+    // --- Night Order Reference Sheet ---
+    function renderPhoneNightOrder() {
+      const container = document.getElementById('phoneNightList');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const scriptKey = state.script || 'tb';
+      const scriptData = (window.NIGHT_ORDERS && window.NIGHT_ORDERS[scriptKey]) ? window.NIGHT_ORDERS[scriptKey] : (window.NIGHT_ORDERS?.tb || {});
+      const rawList = (scriptData && scriptData[phoneNightTab]) ? scriptData[phoneNightTab] : [];
+      const baseList = state.travelersEnabled
+        ? rawList
+        : rawList.filter(s => s.type !== 'traveler');
+
+      // Include all night-acting Travelers from TRAVELER_NIGHT_STEPS when Travelers are enabled (universal across scripts)
+      const existingRoles = new Set(baseList.map(s => s.role.toLowerCase()));
+      const extraTravelerSteps = state.travelersEnabled
+        ? ((window.TRAVELER_NIGHT_STEPS && window.TRAVELER_NIGHT_STEPS[phoneNightTab]) || [])
+            .filter(step => !existingRoles.has(step.role.toLowerCase()))
+        : [];
+
+      const orderList = [...extraTravelerSteps, ...baseList];
+      const filter = (phoneNightFilter || '').toLowerCase();
+
+      const filtered = orderList.filter(item => 
+        item.role.toLowerCase().includes(filter) ||
+        item.prompt.toLowerCase().includes(filter) ||
+        (item.type && item.type.toLowerCase().includes(filter))
+      );
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="text-[10px] text-stone-500 text-center py-4 italic">No matching characters in this night wake order</div>';
+        return;
+      }
+
+      filtered.forEach(step => {
+        let badgeColor = 'bg-stone-900 border-stone-700 text-stone-300';
+        if (step.type === 'townsfolk') badgeColor = 'bg-blue-950/80 border-blue-700/60 text-blue-300';
+        else if (step.type === 'outsider') badgeColor = 'bg-cyan-950/80 border-cyan-700/60 text-cyan-300';
+        else if (step.type === 'minion') badgeColor = 'bg-amber-950/80 border-amber-700/60 text-amber-300';
+        else if (step.type === 'demon') badgeColor = 'bg-rose-950/80 border-rose-700/60 text-rose-300';
+        else if (step.type === 'traveler') badgeColor = 'bg-emerald-950/80 border-emerald-700/60 text-emerald-300';
+        else if (step.type === 'system') badgeColor = 'bg-purple-950/80 border-purple-700/60 text-purple-200';
+
+        const item = document.createElement('div');
+        item.className = step.type === 'traveler'
+          ? 'p-2 rounded-xl bg-emerald-950/20 border border-emerald-800/60'
+          : 'p-2 rounded-xl bg-stone-950/80 border border-stone-800/80';
+        item.innerHTML = `
+          <div class="flex items-center gap-1.5 mb-1">
+            ${window.renderBotcIcon(step.role, step.icon, 'w-4 h-4')}
+            <span class="text-xs font-bold text-stone-100">${step.role}</span>
+            <span class="text-[8px] font-semibold uppercase px-1.5 py-0.2 rounded border ${badgeColor} ml-auto">${step.type}</span>
+          </div>
+          <p class="text-[10px] text-stone-300 leading-tight">${step.prompt}</p>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    // --- Script Characters Reference ---
+    function renderPhoneCharacters() {
+      const container = document.getElementById('phoneCharsContainer');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const scriptKey = state.script || 'tb';
+      const script = (window.SCRIPT_CHARACTERS && window.SCRIPT_CHARACTERS[scriptKey]) ? window.SCRIPT_CHARACTERS[scriptKey] : (window.SCRIPT_CHARACTERS?.tb || { name: 'Trouble Brewing', townsfolk: [], outsiders: [], minions: [], demons: [] });
+      const titleElem = document.getElementById('phoneCharScriptTitle');
+      if (titleElem) titleElem.textContent = `${script.name} Characters`;
+
+      const totalRoles = (script.townsfolk?.length || 0) + (script.outsiders?.length || 0) + (script.minions?.length || 0) + (script.demons?.length || 0);
+      const topNote = document.createElement('div');
+      topNote.className = 'flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-stone-950/80 border border-stone-800/80 text-[10px] text-stone-400';
+      topNote.innerHTML = `<span>Tap any character to view their expanded Almanac entry &amp; rules.</span><span class="font-bold text-stone-300 ml-2 flex-shrink-0">${totalRoles} Roles</span>`;
+      container.appendChild(topNote);
+
+      const groups = [
+        { title: "Townsfolk", subtitle: "Good players with abilities that help the town", items: script.townsfolk, border: "border-blue-900/60", bg: "bg-blue-950/80 text-blue-300 border-blue-800/70", cardBg: "bg-stone-900/90 border-blue-950/80 hover:border-blue-600/80", accent: "text-blue-400" },
+        { title: "Outsiders", subtitle: "Good players whose abilities may hinder the town", items: script.outsiders, border: "border-cyan-900/60", bg: "bg-cyan-950/80 text-cyan-300 border-cyan-800/70", cardBg: "bg-stone-900/90 border-cyan-950/80 hover:border-cyan-600/80", accent: "text-cyan-400" },
+        { title: "Minions",   subtitle: "Evil players who sow chaos and protect the Demon", items: script.minions,   border: "border-amber-900/60", bg: "bg-amber-950/80 text-amber-300 border-amber-800/70", cardBg: "bg-stone-900/90 border-amber-950/80 hover:border-amber-600/80", accent: "text-amber-400" },
+        { title: "Demons",    subtitle: "Evil players who kill at night and must be executed", items: script.demons, border: "border-rose-900/60", bg: "bg-rose-950/80 text-rose-300 border-rose-800/70", cardBg: "bg-stone-900/90 border-rose-950/80 hover:border-rose-600/80", accent: "text-rose-400" }
+      ];
+
+      groups.forEach(g => {
+        if (!g.items || g.items.length === 0) return;
+
+        const box = document.createElement('div');
+        box.className = `border rounded-xl p-2.5 ${g.border} bg-stone-950/50`;
+
+        const header = document.createElement('div');
+        header.className = `px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider mb-2 border ${g.bg} flex items-center justify-between`;
+        header.innerHTML = `<div><span class="cinzel">${g.title}</span> <span class="text-[9px] font-normal opacity-75 normal-case ml-1">— ${g.subtitle}</span></div><span class="font-mono">(${g.items.length})</span>`;
+        box.appendChild(header);
+
+        const list = document.createElement('div');
+        list.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2';
+
+        g.items.forEach(c => {
+          const item = document.createElement('a');
+          item.href = `botc_character.html?char=${encodeURIComponent(c.name)}&from=phone&room=${encodeURIComponent(state.roomId || 'town-square-1')}`;
+          item.className = `group p-2.5 rounded-xl border ${g.cardBg} flex flex-col justify-between gap-1 shadow-sm transition active:scale-[0.99]`;
+          item.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between border-b border-stone-800/80 pb-1 mb-1">
+                <div class="flex items-center gap-1.5">
+                  ${window.renderBotcIcon(c.name, c.icon, 'w-5 h-5')}
+                  <span class="font-bold text-xs text-stone-100 group-hover:text-white">${c.name}</span>
+                </div>
+                <span class="text-[9px] font-semibold ${g.accent}">Almanac →</span>
+              </div>
+              <p class="text-[10px] text-stone-300 leading-relaxed">${c.desc}</p>
+            </div>
+          `;
+          list.appendChild(item);
+        });
+
+        box.appendChild(list);
+        container.appendChild(box);
+      });
+    }
+
+    // --- Toast Notifications ---
+    let toastTimeout = null;
+    function showToast(msg, icon = '🩸') {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+      const toastIcon = document.getElementById('toastIcon');
+      if (!toast || !toastMsg) return;
+
+      toastMsg.textContent = msg;
+      if (toastIcon) toastIcon.textContent = icon;
+
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2000);
+    }
+
+    // --- Handlers & Listeners ---
+    window.onload = function () {
+      loadState();
+
+      // Claimed Seat Selector
+      const claimedSeatSelect = document.getElementById('claimedSeatSelect');
+      if (claimedSeatSelect) {
+        claimedSeatSelect.addEventListener('change', (e) => {
+          if (state.seatsLocked) {
+            e.target.value = state.mySeatId;
+            showToast('Seat selection is locked while the game is in progress', '🔒');
+            return;
+          }
+          state.mySeatId = parseInt(e.target.value, 10) || 1;
+          saveState();
+          updateMySeatUI();
+          renderMobileSeats();
+          renderNominationUI();
+        });
+      }
+
+      // Name input & button
+      const mySeatNameInput = document.getElementById('mySeatNameInput');
+      const saveNameBtn = document.getElementById('saveNameBtn');
+
+      function commitName() {
+        const player = state.players.find(p => p.id === state.mySeatId);
+        if (player && mySeatNameInput) {
+          player.name = mySeatNameInput.value.trim() || `Seat ${player.id}`;
+          saveState();
+          updateMySeatUI();
+          renderMobileSeats();
+          renderNominationUI();
+          showToast(`Name saved: ${player.name}`, '💾');
+        }
+      }
+
+      if (saveNameBtn) saveNameBtn.addEventListener('click', commitName);
+      if (mySeatNameInput) mySeatNameInput.addEventListener('change', commitName);
+
+      // Life Status 3-Click Button
+      const mySeatLifeBtn = document.getElementById('mySeatLifeBtn');
+      if (mySeatLifeBtn) {
+        mySeatLifeBtn.addEventListener('click', () => {
+          const myId = parseInt(state.mySeatId, 10);
+          const player = state.players.find(p => parseInt(p.id, 10) === myId);
+          if (!player) return;
+
+          if (player.alive) {
+            player.alive = false;
+            player.deathReason = 'executed';
+            player.hasGhostVote = true;
+            showToast('Marked as Executed', '🪓');
+          } else if (player.deathReason === 'executed' || player.deathReason === 'execution') {
+            player.alive = false;
+            player.deathReason = 'demon';
+            showToast('Marked as Night Kill', '💀');
+          } else {
+            player.alive = true;
+            player.deathReason = null;
+            player.hasGhostVote = true;
+            showToast('Restored to Alive', '❤️');
+          }
+
+          updateMySeatUI();
+          updateOverviewUI();
+          renderMobileSeats();
+          saveState();
+        });
+      }
+
+      // Nominate Seat Button (Noms phase only)
+      const nominateSeatBtn = document.getElementById('nominateSeatBtn');
+      const nominateSeatSelect = document.getElementById('nominateSeatSelect');
+      if (nominateSeatBtn && nominateSeatSelect) {
+        nominateSeatBtn.addEventListener('click', () => {
+          if (!isNomsPhaseActive()) return;
+          const nomineeId = parseInt(nominateSeatSelect.value, 10);
+          if (!nomineeId) return;
+          const nominee = state.players.find(p => parseInt(p.id, 10) === nomineeId);
+
+          if (window.isRiotDay3Active?.(state)) {
+            const myId = parseInt(state.mySeatId, 10);
+            const forcedId = state.nomination?.forcedNominatorId ? parseInt(state.nomination.forcedNominatorId, 10) : null;
+            if (forcedId && forcedId !== myId) {
+              showToast(`Seat #${forcedId} must nominate next!`, '🔥');
+              return;
+            }
+            if (!nominee || !nominee.alive) {
+              showToast('You must nominate an alive player!', '⚠️');
+              return;
+            }
+            window.applyRiotNomination(state, nomineeId, myId);
+            updateOverviewUI();
+            updateMySeatUI();
+            renderNominationUI();
+            renderMobileSeats();
+            saveState(false, {
+              seatUpdate: { id: nomineeId, alive: false, deathReason: 'executed', hasGhostVote: true },
+              nominationUpdate: state.nomination
+            });
+            showToast(`🔥 RIOT: ${nominee.name} died & must nominate next!`, '🔥');
+            return;
+          }
+
+          const isTargetTraveler = Array.isArray(state.travelerSeatIds) && state.travelerSeatIds.includes(nomineeId);
+          state.nomination = window.finalizeCurrentNomination(state.nomination, state.players, nomineeId, state.mySeatId, {
+            isExile: isTargetTraveler,
+            secretVote: !!state.organGrinderAlive
+          });
+          renderNominationUI();
+          renderMobileSeats();
+          saveState(false, { nominationUpdate: state.nomination });
+          showToast(isTargetTraveler ? `🧳 Called to exile ${nominee ? nominee.name : 'Seat ' + nomineeId}!` : `Nominated ${nominee ? nominee.name : 'Seat ' + nomineeId}!`, isTargetTraveler ? '🧳' : '⚖️');
+        });
+      }
+
+      // Vote Yes Toggle Button (Middle of Town Circle)
+      const phoneVoteYesBtn = document.getElementById('phoneVoteYesBtn');
+      if (phoneVoteYesBtn) {
+        phoneVoteYesBtn.addEventListener('click', () => {
+          if (!isNomsPhaseActive() || !state.nomination || !state.nomination.nomineeId) return;
+          const seatKey = String(state.mySeatId);
+          const me = state.players.find(p => parseInt(p.id, 10) === parseInt(state.mySeatId, 10));
+          const isExile = !!state.nomination.isExile;
+          const votes = { ...(state.nomination.votes || {}) };
+          const nextVoted = !votes[seatKey];
+          if (nextVoted) {
+            if (!isExile && me && !me.alive && !me.hasGhostVote && !me.bansheeDoubleVote) {
+              showToast('Your ghost vote is already spent!', '🚫');
+              return;
+            }
+            votes[seatKey] = true;
+            if (!isExile && me && !me.alive && me.hasGhostVote && !me.bansheeDoubleVote) {
+              me.hasGhostVote = false;
+            }
+          } else {
+            delete votes[seatKey];
+            if (!isExile && me && !me.alive && !me.hasGhostVote && !me.bansheeDoubleVote) {
+              me.hasGhostVote = true;
+            }
+          }
+          state.nomination = { ...state.nomination, votes };
+          updateMySeatUI();
+          updateOverviewUI();
+          renderNominationUI();
+          renderMobileSeats();
+          saveState(false, {
+            voteUpdate: {
+              nomineeId: state.nomination.nomineeId,
+              seatId: state.mySeatId,
+              voted: nextVoted
+            }
+          });
+          showToast(nextVoted ? (isExile ? 'Exile vote cast!' : (me && !me.alive ? 'Ghost vote spent!' : 'Vote cast!')) : 'Vote removed', nextVoted ? '✋' : '↩️');
+        });
+      }
+
+      // Wake Lock, Sound Toggle & Instant Wake Re-Sync
+      window._phoneSoundEnabled = true;
+      let wakeLockDesired = false;
+      let wakeLockSentinel = null;
+      let fallbackWakeVideo = null;
+      let fallbackWakeTimer = null;
+      const wakeLockBtn = document.getElementById('wakeLockBtn');
+      const phoneSoundBtn = document.getElementById('phoneSoundBtn');
+
+      async function acquireWakeLock() {
+        if ('wakeLock' in navigator) {
+          try {
+            wakeLockSentinel = await navigator.wakeLock.request('screen');
+            wakeLockSentinel.addEventListener('release', () => {
+              if (!wakeLockDesired && wakeLockBtn) {
+                wakeLockBtn.className = 'px-1.5 py-0.5 rounded-lg bg-stone-900 border border-stone-800 text-stone-400 hover:text-amber-300 text-[10px] font-bold transition active:scale-95';
+              }
+            });
+            return true;
+          } catch (e) {}
+        }
+        // Fallback for non-HTTPS LAN URLs (e.g. http://10.0.0.28): silent 1x1 canvas stream video
+        try {
+          if (!fallbackWakeVideo) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 2;
+            canvas.height = 2;
+            const ctx = canvas.getContext('2d');
+            const drawTick = () => {
+              if (ctx) {
+                ctx.fillStyle = '#0c0a09';
+                ctx.fillRect(0, 0, 2, 2);
+              }
+            };
+            drawTick();
+            const stream = canvas.captureStream ? canvas.captureStream(1) : null;
+            if (!stream) return false;
+            const vid = document.createElement('video');
+            vid.muted = true;
+            vid.playsInline = true;
+            vid.setAttribute('playsinline', '');
+            vid.setAttribute('muted', '');
+            vid.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0.01;pointer-events:none;bottom:0;right:0;';
+            vid.srcObject = stream;
+            document.body.appendChild(vid);
+            fallbackWakeVideo = vid;
+            fallbackWakeTimer = setInterval(drawTick, 5000);
+          }
+          await fallbackWakeVideo.play();
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function releaseWakeLock() {
+        try { wakeLockSentinel?.release(); } catch (e) {}
+        wakeLockSentinel = null;
+        if (fallbackWakeVideo) {
+          try { fallbackWakeVideo.pause(); } catch (e) {}
+        }
+        if (fallbackWakeTimer) {
+          clearInterval(fallbackWakeTimer);
+          fallbackWakeTimer = null;
+        }
+      }
+
+      if (wakeLockBtn) {
+        wakeLockBtn.addEventListener('click', async () => {
+          window.unlockBotcAudio?.();
+          wakeLockDesired = !wakeLockDesired;
+          if (wakeLockDesired) {
+            const ok = await acquireWakeLock();
+            if (ok) {
+              wakeLockBtn.className = 'px-1.5 py-0.5 rounded-lg bg-amber-950 border border-amber-500 text-amber-200 text-[10px] font-extrabold transition active:scale-95 shadow';
+              showToast('Screen will stay awake', '🔆');
+            } else {
+              wakeLockDesired = false;
+              showToast('Could not lock screen awake (browser blocked)', '⚠️');
+            }
+          } else {
+            releaseWakeLock();
+            wakeLockBtn.className = 'px-1.5 py-0.5 rounded-lg bg-stone-900 border border-stone-800 text-stone-400 hover:text-amber-300 text-[10px] font-bold transition active:scale-95';
+            showToast('Screen Wake Lock off', '🌙');
+          }
+        });
+      }
+
+      if (phoneSoundBtn) {
+        phoneSoundBtn.addEventListener('click', () => {
+          window.unlockBotcAudio?.();
+          window._phoneSoundEnabled = !window._phoneSoundEnabled;
+          phoneSoundBtn.textContent = window._phoneSoundEnabled ? '🔔' : '🔕';
+          phoneSoundBtn.className = window._phoneSoundEnabled
+            ? 'p-1 rounded bg-stone-900 border border-emerald-700/80 text-emerald-300 text-xs transition active:scale-95'
+            : 'p-1 rounded bg-stone-900 border border-stone-800 text-stone-500 text-xs transition active:scale-95';
+          if (window._phoneSoundEnabled) window.playBotcBell?.('stage');
+        });
+      }
+
+      function handleWakeResync() {
+        if (document.hidden) return;
+        heartbeatInFlight = false;
+        sendHeartbeat(true);
+        const mqttStale = !mqttClient || !mqttClient.isConnected || !mqttClient.isConnected() || (Date.now() - lastMqttActivityAt > 20000);
+        if (mqttStale) {
+          connectPhoneMqtt(true);
+        }
+        if (wakeLockDesired && (!wakeLockSentinel || wakeLockSentinel.released)) {
+          acquireWakeLock();
+        }
+      }
+
+      document.addEventListener('visibilitychange', handleWakeResync);
+      window.addEventListener('pageshow', handleWakeResync);
+      window.addEventListener('focus', handleWakeResync);
+      window.addEventListener('online', handleWakeResync);
+      const ensureAudioUnlocked = () => {
+        if (!window._botcAudioCtx || window._botcAudioCtx.state !== 'running') {
+          window.unlockBotcAudio?.();
+        }
+      };
+      document.addEventListener('pointerdown', ensureAudioUnlocked, { passive: true });
+      document.addEventListener('touchend', ensureAudioUnlocked, { passive: true });
+
+      // Ghost Vote Toggle Button
+      const mySeatGhostBtn = document.getElementById('mySeatGhostBtn');
+      if (mySeatGhostBtn) {
+        mySeatGhostBtn.addEventListener('click', () => {
+          const myId = parseInt(state.mySeatId, 10);
+          const player = state.players.find(p => parseInt(p.id, 10) === myId);
+          if (!player || player.alive) return;
+
+          player.hasGhostVote = !player.hasGhostVote;
+          updateMySeatUI();
+          updateOverviewUI();
+          renderMobileSeats();
+          saveState();
+          showToast(player.hasGhostVote ? 'Ghost vote restored' : 'Ghost vote spent!', player.hasGhostVote ? '👻' : '🚫');
+        });
+      }
+
+      window.addEventListener('resize', () => {
+        if (activeMobileTab === 'seats') {
+          renderPhoneCircleRing();
+        }
+      });
+
+      // Tab Switching (Seats / Night / Chars)
+      const tabSeatsBtn = document.getElementById('tabSeatsBtn');
+      const tabNightBtn = document.getElementById('tabNightBtn');
+      const tabCharsBtn = document.getElementById('tabCharsBtn');
+      const seatsSec = document.getElementById('seatsSection');
+      const nightSec = document.getElementById('nightSection');
+      const charsSec = document.getElementById('charsSection');
+
+      function setMobileTab(tab) {
+        activeMobileTab = tab;
+        const activeClass = 'flex-1 py-1.5 rounded-lg bg-rose-950 text-rose-200 border border-rose-800/60 shadow transition';
+        const inactiveClass = 'flex-1 py-1.5 rounded-lg text-stone-400 hover:text-stone-200 transition';
+
+        if (tabSeatsBtn) tabSeatsBtn.className = tab === 'seats' ? activeClass : inactiveClass;
+        if (tabNightBtn) tabNightBtn.className = tab === 'night' ? activeClass : inactiveClass;
+        if (tabCharsBtn) tabCharsBtn.className = tab === 'chars' ? activeClass : inactiveClass;
+
+        if (seatsSec) seatsSec.classList.toggle('hidden', tab !== 'seats');
+        if (nightSec) nightSec.classList.toggle('hidden', tab !== 'night');
+        if (charsSec) charsSec.classList.toggle('hidden', tab !== 'chars');
+
+        if (tab === 'seats') renderMobileSeats();
+        if (tab === 'night') renderPhoneNightOrder();
+        if (tab === 'chars') renderPhoneCharacters();
+      }
+
+      if (tabSeatsBtn) tabSeatsBtn.addEventListener('click', () => setMobileTab('seats'));
+      if (tabNightBtn) tabNightBtn.addEventListener('click', () => setMobileTab('night'));
+      if (tabCharsBtn) tabCharsBtn.addEventListener('click', () => setMobileTab('chars'));
+
+      // Night Tabs (First Night vs Other Nights)
+      const pTabFirst = document.getElementById('phoneNightTabFirst');
+      const pTabOther = document.getElementById('phoneNightTabOther');
+
+      function updatePhoneNightTabButtons() {
+        if (!pTabFirst || !pTabOther) return;
+        if (phoneNightTab === 'first') {
+          pTabFirst.className = 'px-2 py-0.5 rounded font-bold bg-indigo-900 text-indigo-100 border border-indigo-700 shadow';
+          pTabOther.className = 'px-2 py-0.5 rounded text-stone-400 hover:text-stone-200';
+        } else {
+          pTabOther.className = 'px-2 py-0.5 rounded font-bold bg-indigo-900 text-indigo-100 border border-indigo-700 shadow';
+          pTabFirst.className = 'px-2 py-0.5 rounded text-stone-400 hover:text-stone-200';
+        }
+      }
+
+      window.syncPhoneNightTabWithDay = function() {
+        phoneNightTab = (state.dayNumber <= 0) ? 'first' : 'other';
+        updatePhoneNightTabButtons();
+      };
+
+      if (pTabFirst) {
+        pTabFirst.addEventListener('click', () => {
+          phoneNightTab = 'first';
+          updatePhoneNightTabButtons();
+          renderPhoneNightOrder();
+        });
+      }
+
+      if (pTabOther) {
+        pTabOther.addEventListener('click', () => {
+          phoneNightTab = 'other';
+          updatePhoneNightTabButtons();
+          renderPhoneNightOrder();
+        });
+      }
+
+      window.syncPhoneNightTabWithDay();
+
+      // Night Filter
+      const pSearch = document.getElementById('phoneNightSearch');
+      if (pSearch) {
+        pSearch.addEventListener('input', (e) => {
+          phoneNightFilter = e.target.value;
+          renderPhoneNightOrder();
+        });
+      }
+
+      // Initial Renders
+      updateOverviewUI();
+      updateMySeatUI();
+      renderMobileSeats();
+      renderPhoneNightOrder();
+      renderPhoneCharacters();
+
+      // Persistent Player Notes
+      const playerNotesInput = document.getElementById('playerNotesInput');
+      const clearPlayerNotesBtn = document.getElementById('clearPlayerNotesBtn');
+      const notesStorageKey = `${PLAYER_NOTES_PREFIX}${state.roomId}_seat_${state.mySeatId}`;
+
+      function loadPlayerNotes() {
+        if (!playerNotesInput) return;
+        const currentKey = `${PLAYER_NOTES_PREFIX}${state.roomId}_seat_${state.mySeatId}`;
+        const savedNotes = localStorage.getItem(currentKey) || '';
+        playerNotesInput.value = savedNotes;
+      }
+
+      function savePlayerNotes() {
+        if (!playerNotesInput) return;
+        const currentKey = `${PLAYER_NOTES_PREFIX}${state.roomId}_seat_${state.mySeatId}`;
+        try {
+          localStorage.setItem(currentKey, playerNotesInput.value);
+        } catch (e) {
+          console.warn("Player notes save failed:", e);
+        }
+      }
+
+      loadPlayerNotes();
+
+      if (playerNotesInput) {
+        playerNotesInput.addEventListener('input', savePlayerNotes);
+      }
+
+      if (clearPlayerNotesBtn) {
+        clearPlayerNotesBtn.addEventListener('click', () => {
+          if (playerNotesInput) {
+            playerNotesInput.value = '';
+            savePlayerNotes();
+            showToast('Player notes cleared', '📝');
+          }
+        });
+      }
+
+      // Reload notes whenever seat claim changes
+      if (claimedSeatSelect) {
+        claimedSeatSelect.addEventListener('change', () => {
+          loadPlayerNotes();
+        });
+      }
+
+      // Assigned Character Popup Modal
+      const showMyCharBtn = document.getElementById('showMyCharBtn');
+      const myCharModal = document.getElementById('myCharacterModal');
+      const closeMyCharModalBtn = document.getElementById('closeMyCharModalBtn');
+      const closeMyCharModalTopBtn = document.getElementById('closeMyCharModalTopBtn');
+
+      function getMyAssignedRoleInfo() {
+        const myId = parseInt(state.mySeatId, 10) || 1;
+        let info = (state.seatRoles && (state.seatRoles[myId] || state.seatRoles[String(myId)]))
+          ? { ...(state.seatRoles[myId] || state.seatRoles[String(myId)]) }
+          : null;
+
+        // Always enrich from live synced grimoireSecret or localStorage Grimoire secret if available
+        try {
+          let parsedSec = state.grimoireSecret || null;
+          if (!parsedSec) {
+            const rawSec = localStorage.getItem('botc_grimoire_secret_v1_' + state.roomId);
+            if (rawSec) parsedSec = JSON.parse(rawSec);
+          }
+          const seatSec = parsedSec && parsedSec.seats && (parsedSec.seats[myId] || parsedSec.seats[String(myId)]);
+          if (seatSec && seatSec.role) {
+            const isDeceived = (seatSec.role === 'Drunk' || seatSec.role === 'Marionette') && seatSec.believedRole;
+            const roleName = isDeceived ? seatSec.believedRole : seatSec.role;
+            if (!info) {
+              info = {
+                role: roleName,
+                icon: isDeceived ? (seatSec.believedIcon || '🎭') : (seatSec.icon || '🎭'),
+                team: isDeceived ? 'Townsfolk' : (seatSec.team || 'Townsfolk'),
+                alignment: isDeceived ? 'good' : (seatSec.alignment || 'good'),
+                madRole: (!isDeceived && seatSec.believedRole) ? seatSec.believedRole : '',
+                madIcon: (!isDeceived && seatSec.believedIcon) ? seatSec.believedIcon : '',
+                bluffs: isDeceived ? [] : ((parsedSec.bluffs || []).filter(Boolean)),
+                desc: ''
+              };
+            } else {
+              if (!isDeceived && seatSec.believedRole && !info.madRole) {
+                info.madRole = seatSec.believedRole;
+                info.madIcon = seatSec.believedIcon || '';
+              }
+              if (!isDeceived && (!info.bluffs || !info.bluffs.length) && Array.isArray(parsedSec.bluffs)) {
+                info.bluffs = parsedSec.bluffs.filter(Boolean);
+              }
+            }
+          }
+        } catch (e) {}
+
+        if (!info || !info.role) return null;
+
+        // Enrich description/icon/team from SCRIPT_CHARACTERS or TRAVELER_CHARACTERS if missing
+        const scriptKey = state.script || 'tb';
+        const script = (window.SCRIPT_CHARACTERS && window.SCRIPT_CHARACTERS[scriptKey]) || window.SCRIPT_CHARACTERS?.tb || {};
+        const groups = [
+          { team: 'Townsfolk', list: script.townsfolk || [] },
+          { team: 'Outsider',  list: script.outsiders || [] },
+          { team: 'Minion',    list: script.minions   || [] },
+          { team: 'Demon',     list: script.demons    || [] },
+          { team: 'Traveler',  list: window.TRAVELER_CHARACTERS || [] }
+        ];
+        let resolvedRole = null;
+        for (const g of groups) {
+          const found = g.list.find(c => c.name === info.role);
+          if (found) {
+            resolvedRole = {
+              role: found.name,
+              icon: found.icon || info.icon || '🎭',
+              team: g.team,
+              alignment: info.alignment || (g.team === 'Minion' || g.team === 'Demon' ? 'evil' : 'good'),
+              desc: found.desc || info.desc || '',
+              madRole: info.madRole || '',
+              madIcon: info.madIcon || '',
+              madDesc: '',
+              bluffs: Array.isArray(info.bluffs) ? info.bluffs : [],
+              hasSpyAbility: info.hasSpyAbility || found.name === 'Spy'
+            };
+            break;
+          }
+        }
+        if (!resolvedRole) {
+          resolvedRole = {
+            ...info,
+            madRole: info.madRole || '',
+            madIcon: info.madIcon || '',
+            madDesc: '',
+            bluffs: Array.isArray(info.bluffs) ? info.bluffs : [],
+            hasSpyAbility: info.hasSpyAbility || info.role === 'Spy'
+          };
+        }
+
+        if (resolvedRole.madRole) {
+          for (const g of groups) {
+            const foundMad = g.list.find(c => c.name === resolvedRole.madRole);
+            if (foundMad) {
+              resolvedRole.madIcon = foundMad.icon || resolvedRole.madIcon || '🎭';
+              resolvedRole.madDesc = foundMad.desc || '';
+              break;
+            }
+          }
+        }
+        return resolvedRole;
+      }
+
+      function openMyCharacterModal() {
+        if (!myCharModal) return;
+        const myId = parseInt(state.mySeatId, 10) || 1;
+        const player = state.players.find(p => parseInt(p.id, 10) === myId);
+        const headerEl = document.getElementById('myCharModalSeatHeader');
+        const bodyEl = document.getElementById('myCharModalBody');
+
+        if (headerEl) {
+          headerEl.textContent = `Seat ${myId} (${player ? player.name : 'Player'}) — Assigned Character`;
+        }
+
+        const roleInfo = getMyAssignedRoleInfo();
+        if (bodyEl) {
+          if (!roleInfo) {
+            bodyEl.innerHTML = `
+              <div class="p-5 rounded-2xl bg-stone-950/90 border border-stone-800 text-center">
+                <div class="text-4xl mb-2">❔</div>
+                <div class="cinzel text-base font-bold text-stone-200 mb-1">No Character Assigned Yet</div>
+                <p class="text-xs text-stone-400 leading-relaxed">
+                  Waiting for the Storyteller to deal the bag or assign a character to <strong class="text-stone-200">Seat ${myId}</strong> in the Grimoire.
+                </p>
+              </div>
+            `;
+          } else {
+            const isTraveler = roleInfo.team === 'Traveler' || roleInfo.team === 'Traveller';
+            const isEvil = roleInfo.alignment ? roleInfo.alignment === 'evil' : (roleInfo.team === 'Minion' || roleInfo.team === 'Demon');
+            const teamBadgeClass = isTraveler
+              ? (isEvil ? 'bg-emerald-950 text-rose-300 border-rose-600' : 'bg-emerald-950 text-emerald-300 border-emerald-600')
+              : roleInfo.team === 'Townsfolk'
+                ? 'bg-blue-950 text-blue-300 border-blue-700'
+                : roleInfo.team === 'Outsider'
+                  ? 'bg-cyan-950 text-cyan-300 border-cyan-700'
+                  : roleInfo.team === 'Minion'
+                    ? 'bg-amber-950 text-amber-300 border-amber-700'
+                    : 'bg-rose-950 text-rose-300 border-rose-700';
+
+            const cardBorderClass = isEvil ? 'border-rose-800/80 bg-rose-950/20' : 'border-blue-800/80 bg-blue-950/20';
+            const isSpy = roleInfo.role === 'Spy' || !!roleInfo.hasSpyAbility;
+            const snapLabel = state.spyGrimoireSnapshot
+              ? `View Spy Snapshot (${state.spyGrimoireSnapshot.nightLabel})`
+              : 'View Spy Grimoire Snapshot';
+            const spyGrimoireLinkHtml = isSpy ? `
+              <button id="openSpySnapshotBtn" type="button" class="mt-1 mb-3 w-full py-2.5 px-3 rounded-xl bg-purple-950 hover:bg-purple-900 border border-purple-600 text-purple-200 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-lg transition active:scale-95">
+                <span>📸</span>
+                <span>${snapLabel}</span>
+              </button>
+            ` : '';
+
+            const madRoleCardHtml = roleInfo.madRole ? `
+              <div class="mt-3 w-full p-3 rounded-xl bg-purple-950/50 border border-purple-600/80 text-left shadow-md">
+                <div class="flex items-center justify-between gap-1.5 border-b border-purple-800/70 pb-1.5 mb-1.5">
+                  <span class="text-[9px] font-black uppercase tracking-wider text-purple-300 flex items-center gap-1">
+                    <span>🎭</span>
+                    <span>Mad About Role</span>
+                  </span>
+                  <a href="botc_character.html?char=${encodeURIComponent(roleInfo.madRole)}&from=phone&room=${encodeURIComponent(state.roomId || 'town-square-1')}" class="text-[9px] font-bold text-purple-300 hover:text-purple-100 underline">
+                    Almanac →
+                  </a>
+                </div>
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="text-2xl">${roleInfo.madIcon || '🎭'}</span>
+                  <span class="cinzel text-sm font-black text-stone-100">${roleInfo.madRole}</span>
+                </div>
+                ${roleInfo.madDesc ? `<p class="text-[11px] text-stone-300 leading-snug">${roleInfo.madDesc}</p>` : ''}
+              </div>
+            ` : '';
+
+            bodyEl.innerHTML = `
+              <div class="p-4 rounded-2xl border ${cardBorderClass} flex flex-col items-center text-center shadow-inner">
+                <div class="text-5xl mb-2 flex justify-center">${window.renderBotcIcon(roleInfo.role, roleInfo.icon || '🎭', 'w-16 h-16')}</div>
+                <div class="cinzel text-xl font-black text-stone-100 mb-1.5">${roleInfo.role}</div>
+                <span class="px-2.5 py-0.5 rounded-full border text-[10px] font-extrabold uppercase tracking-wider mb-3 ${teamBadgeClass}">
+                  ${roleInfo.team} • ${isEvil ? 'Evil' : 'Good'}
+                </span>
+                <p class="text-xs text-stone-200 leading-relaxed mb-3">${roleInfo.desc || ''}</p>
+                ${spyGrimoireLinkHtml}
+                <a href="botc_character.html?char=${encodeURIComponent(roleInfo.role)}&from=phone&room=${encodeURIComponent(state.roomId || 'town-square-1')}" class="text-[11px] font-bold text-purple-300 hover:text-purple-200 underline">
+                  📖 View Full Almanac Entry →
+                </a>
+                ${madRoleCardHtml}
+              </div>
+            `;
+
+            const spyBtn = document.getElementById('openSpySnapshotBtn');
+            if (spyBtn) {
+              spyBtn.addEventListener('click', () => {
+                closeMyCharacterModal();
+                openSpySnapshotModal();
+              });
+            }
+          }
+        }
+
+        myCharModal.classList.remove('hidden');
+        myCharModal.classList.add('flex');
+      }
+
+      function closeMyCharacterModal() {
+        if (!myCharModal) return;
+        myCharModal.classList.add('hidden');
+        myCharModal.classList.remove('flex');
+      }
+
+      if (showMyCharBtn) showMyCharBtn.addEventListener('click', openMyCharacterModal);
+      if (closeMyCharModalBtn) closeMyCharModalBtn.addEventListener('click', closeMyCharacterModal);
+      if (closeMyCharModalTopBtn) closeMyCharModalTopBtn.addEventListener('click', closeMyCharacterModal);
+      if (myCharModal) {
+        myCharModal.addEventListener('click', (e) => {
+          if (e.target === myCharModal) closeMyCharacterModal();
+        });
+      }
+
+      // Spy Grimoire Snapshot Modal
+      const spySnapshotModal = document.getElementById('spySnapshotModal');
+      const closeSpySnapshotBtn = document.getElementById('closeSpySnapshotBtn');
+      const closeSpySnapshotTopBtn = document.getElementById('closeSpySnapshotTopBtn');
+
+      function openSpySnapshotModal() {
+        if (!spySnapshotModal) return;
+        const metaEl = document.getElementById('spySnapshotMeta');
+        const bodyEl = document.getElementById('spySnapshotBody');
+        const snap = state.spyGrimoireSnapshot;
+
+        if (!snap || !Array.isArray(snap.seats) || snap.seats.length === 0) {
+          if (metaEl) metaEl.textContent = 'No snapshot captured yet';
+          if (bodyEl) {
+            bodyEl.innerHTML = `
+              <div class="p-5 rounded-2xl bg-stone-950/90 border border-stone-800 text-center space-y-2">
+                <div class="text-4xl">🕯️</div>
+                <div class="cinzel text-sm font-bold text-stone-200">Waiting for Your Night Turn</div>
+                <p class="text-xs text-stone-400 leading-relaxed">
+                  The Storyteller has not captured tonight's Spy snapshot yet. When the Storyteller checks off <strong class="text-purple-300">Spy</strong> (or clicks <strong class="text-purple-300">📸 Snapshot</strong>) in the Night Order, your frozen Grimoire view will appear here.
+                </p>
+              </div>
+            `;
+          }
+        } else {
+          if (metaEl) {
+            metaEl.textContent = `📸 Frozen: ${snap.nightLabel}${snap.capturedAt ? ' • ' + snap.capturedAt : ''}`;
+          }
+
+          if (bodyEl) {
+            const seats = snap.seats;
+            const count = seats.length;
+            const circleSize = 270;
+            const cx = circleSize / 2;
+            const cy = circleSize / 2;
+            const radius = 104;
+
+            let circleNodesHtml = '';
+            seats.forEach((s, idx) => {
+              const angle = ((idx / count) * 2 * Math.PI) - (Math.PI / 2) + (Math.PI / count);
+              const x = cx + radius * Math.cos(angle);
+              const y = cy + radius * Math.sin(angle);
+              const isEvil = s.alignment === 'evil' || s.team === 'Minion' || s.team === 'Demon';
+              const ringCls = !s.alive
+                ? 'bg-stone-950/90 border-stone-700 opacity-65'
+                : isEvil
+                  ? 'bg-rose-950/90 border-rose-600'
+                  : 'bg-blue-950/80 border-blue-600/80';
+              const tokenBadge = (s.tokens && s.tokens.length > 0)
+                ? `<span class="absolute -top-1.5 -right-1.5 px-1 rounded-full bg-amber-900 border border-amber-500 text-[8px] font-black text-amber-200">${s.tokens.length}</span>`
+                : '';
+
+              circleNodesHtml += `
+                <div style="left:${x}px; top:${y}px; transform:translate(-50%,-50%);" class="absolute w-[56px] p-1 rounded-lg border ${ringCls} text-center shadow-md">
+                  ${tokenBadge}
+                  <div class="flex justify-center leading-none">${window.renderBotcIcon(s.role, s.icon || '🎭', 'w-5 h-5')}</div>
+                  <div class="text-[8px] font-black text-stone-200 truncate mt-0.5">${s.id}. ${s.name}</div>
+                  <div class="text-[7px] font-bold ${isEvil ? 'text-rose-300' : 'text-blue-200'} truncate">${s.role || '—'}</div>
+                </div>
+              `;
+            });
+
+            const listRowsHtml = seats.map(s => {
+              const isEvil = s.alignment === 'evil' || s.team === 'Minion' || s.team === 'Demon';
+              const statusIcon = s.alive ? '❤️' : (s.deathReason === 'demon' ? '💀' : '🪓');
+              const believedHtml = s.believedRole
+                ? `<span class="ml-1 px-1.5 py-0.2 rounded bg-amber-950 text-amber-300 border border-amber-700/70 text-[9px] font-bold">${s.role === 'Drunk' || s.role === 'Marionette' ? 'Thinks' : 'Mad/Copy'}: ${s.believedRole}</span>`
+                : '';
+              const tokensHtml = (s.tokens && s.tokens.length > 0)
+                ? `<div class="flex flex-wrap gap-1 mt-1">${s.tokens.map(t => `<span class="px-1.5 py-0.2 rounded bg-stone-900 border border-amber-700/60 text-amber-200 text-[9px] font-semibold">${t}</span>`).join('')}</div>`
+                : '';
+
+              return `
+                <div class="p-2 rounded-xl bg-stone-950/85 border ${isEvil ? 'border-rose-900/70' : 'border-stone-800'} text-left">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      ${window.renderBotcIcon(s.role, s.icon || '🎭', 'w-5 h-5')}
+                      <span class="text-xs font-bold text-stone-100 truncate">${s.id}. ${s.name}</span>
+                      <span class="text-[10px] font-extrabold ${isEvil ? 'text-rose-300' : 'text-blue-300'}">${s.role || 'Unassigned'}</span>
+                      ${believedHtml}
+                    </div>
+                    <span class="text-xs flex-shrink-0">${statusIcon}</span>
+                  </div>
+                  ${tokensHtml}
+                </div>
+              `;
+            }).join('');
+
+            const bluffsHtml = (snap.bluffs && snap.bluffs.length > 0)
+              ? `
+                <div class="p-2.5 rounded-xl bg-rose-950/30 border border-rose-900/60 text-left">
+                  <div class="text-[9px] font-black uppercase tracking-wider text-rose-300 mb-1">👹 Demon Bluffs</div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${snap.bluffs.map(b => `<span class="px-2 py-0.5 rounded bg-stone-950 border border-rose-800/70 text-[10px] font-bold text-stone-200">${b}</span>`).join('')}
+                  </div>
+                </div>
+              `
+              : '';
+
+            bodyEl.innerHTML = `
+              <div class="p-2 rounded-xl bg-purple-950/30 border border-purple-800/60 text-[10px] text-purple-200 text-center">
+                Frozen at Spy's turn — later night/day changes are hidden.
+              </div>
+              <div class="relative mx-auto bg-stone-950/80 border border-stone-800 rounded-2xl" style="width:${circleSize}px; height:${circleSize}px;">
+                <div class="absolute top-1.5 left-1/2 -translate-x-1/2 text-[8px] font-bold uppercase tracking-wider text-stone-400">Storyteller</div>
+                ${circleNodesHtml}
+              </div>
+              ${bluffsHtml}
+              <div class="space-y-1.5">
+                ${listRowsHtml}
+              </div>
+            `;
+          }
+        }
+
+        spySnapshotModal.classList.remove('hidden');
+        spySnapshotModal.classList.add('flex');
+      }
+
+      function closeSpySnapshotModal() {
+        if (!spySnapshotModal) return;
+        spySnapshotModal.classList.add('hidden');
+        spySnapshotModal.classList.remove('flex');
+      }
+
+      if (closeSpySnapshotBtn) closeSpySnapshotBtn.addEventListener('click', closeSpySnapshotModal);
+      if (closeSpySnapshotTopBtn) closeSpySnapshotTopBtn.addEventListener('click', closeSpySnapshotModal);
+      if (spySnapshotModal) {
+        spySnapshotModal.addEventListener('click', (e) => {
+          if (e.target === spySnapshotModal) closeSpySnapshotModal();
+        });
+      }
+
+      // 3 for 3 Popup Modal
+      const threeForThreeBtn = document.getElementById('threeForThreeBtn');
+      const threeForThreeModal = document.getElementById('threeForThreeModal');
+      const closeThreeForThreeBtn = document.getElementById('closeThreeForThreeBtn');
+      const closeThreeForThreeTopBtn = document.getElementById('closeThreeForThreeTopBtn');
+      const rerollThreeForThreeBtn = document.getElementById('rerollThreeForThreeBtn');
+      const selectThreeForThreeBtn = document.getElementById('selectThreeForThreeBtn');
+      let cachedThreeForThree = { key: '', items: [] };
+      let isSelectingThreeForThree = false;
+      let manualThreeSelection = [];
+
+      function shuffleArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function generateThreeForThree(forceReroll = false) {
+        const myId = parseInt(state.mySeatId, 10) || 1;
+        const scriptKey = state.script || 'tb';
+        const script = (window.SCRIPT_CHARACTERS && window.SCRIPT_CHARACTERS[scriptKey]) || window.SCRIPT_CHARACTERS?.tb || {};
+        const roleInfo = getMyAssignedRoleInfo();
+        const bluffsKey = (roleInfo && Array.isArray(roleInfo.bluffs)) ? roleInfo.bluffs.join(',') : '';
+        const madKey = (roleInfo && roleInfo.madRole) ? roleInfo.madRole : '';
+        const cacheKey = `${state.roomId}_${myId}_${scriptKey}_${roleInfo ? roleInfo.role : 'none'}_${madKey}_${bluffsKey}`;
+
+        if (!forceReroll && cachedThreeForThree.key === cacheKey && cachedThreeForThree.items.length === 3) {
+          return { items: cachedThreeForThree.items, hasAssigned: !!(roleInfo && roleInfo.role) };
+        }
+
+        const townsfolkPool = (script.townsfolk || [])
+          .filter(c => c.name.toLowerCase() !== 'drunk')
+          .map(c => ({
+            name: c.name,
+            icon: c.icon || '🎭',
+            desc: c.desc || '',
+            team: 'Townsfolk'
+          }));
+
+        const goodScriptPool = [
+          ...townsfolkPool,
+          ...(script.outsiders || [])
+            .filter(c => c.name.toLowerCase() !== 'drunk')
+            .map(c => ({ name: c.name, icon: c.icon || '🎭', desc: c.desc || '', team: 'Outsider' }))
+        ];
+
+        let selected = [];
+        if (roleInfo && roleInfo.role && roleInfo.role.toLowerCase() !== 'drunk') {
+          const isEvilRole = roleInfo.team === 'Minion' || roleInfo.team === 'Demon' || roleInfo.alignment === 'evil';
+
+          if (isEvilRole) {
+            // Evil player (Minion or Demon): pick 1 of the Demon Bluffs (excluding Drunk) + 2 random script characters
+            const bluffNames = (roleInfo.bluffs || []).filter(b => b && b.toLowerCase() !== 'drunk');
+            const bluffEntries = bluffNames
+              .map(bName => goodScriptPool.find(c => c.name === bName))
+              .filter(Boolean);
+
+            if (bluffEntries.length > 0) {
+              const chosenBluff = shuffleArray(bluffEntries)[0];
+              selected.push(chosenBluff);
+
+              let candidates = shuffleArray(townsfolkPool.filter(c => c.name !== chosenBluff.name));
+              if (candidates.length < 2) {
+                candidates = shuffleArray(goodScriptPool.filter(c => c.name !== chosenBluff.name));
+              }
+              selected.push(...candidates.slice(0, 2));
+            } else {
+              // Fallback if Storyteller has not selected Demon Bluffs yet
+              const candidates = shuffleArray(townsfolkPool.length >= 3 ? townsfolkPool : goodScriptPool);
+              selected = candidates.slice(0, 3);
+            }
+          } else {
+            // Good player: if Pixie (or Mad as another character), use the character they are Mad about instead of Pixie!
+            const isPixie = roleInfo.role.toLowerCase() === 'pixie';
+            const targetRoleName = (isPixie || roleInfo.madRole) ? (roleInfo.madRole || '') : roleInfo.role;
+            const targetPoolEntry = targetRoleName
+              ? goodScriptPool.find(c => c.name === targetRoleName && c.name.toLowerCase() !== 'pixie')
+              : null;
+
+            if (targetPoolEntry) {
+              selected.push(targetPoolEntry);
+            } else if (targetRoleName && targetRoleName.toLowerCase() !== 'pixie') {
+              selected.push({
+                name: targetRoleName,
+                icon: roleInfo.madIcon || '🎭',
+                desc: '',
+                team: 'Townsfolk'
+              });
+            } else if (!isPixie) {
+              selected.push({
+                name: roleInfo.role,
+                icon: roleInfo.icon || '🎭',
+                desc: roleInfo.desc || '',
+                team: roleInfo.team || 'Townsfolk'
+              });
+            }
+
+            const chosenFirstName = selected[0] ? selected[0].name : '';
+            const neededCount = 3 - selected.length;
+            let candidates = shuffleArray(
+              townsfolkPool.filter(c => c.name !== chosenFirstName && (!isPixie || c.name.toLowerCase() !== 'pixie'))
+            );
+            if (candidates.length < neededCount) {
+              candidates = shuffleArray(
+                goodScriptPool.filter(c => c.name !== chosenFirstName && (!isPixie || c.name.toLowerCase() !== 'pixie'))
+              );
+            }
+            selected.push(...candidates.slice(0, neededCount));
+          }
+        } else {
+          const candidates = shuffleArray(townsfolkPool.length >= 3 ? townsfolkPool : goodScriptPool);
+          selected = candidates.slice(0, 3);
+        }
+
+        const shuffled = shuffleArray(selected);
+        cachedThreeForThree = { key: cacheKey, items: shuffled };
+        return { items: shuffled, hasAssigned: !!(roleInfo && roleInfo.role) };
+      }
+
+      function renderThreeForThreeModal(forceReroll = false) {
+        if (!threeForThreeModal) return;
+        isSelectingThreeForThree = false;
+        if (selectThreeForThreeBtn) {
+          selectThreeForThreeBtn.innerHTML = '✏️ Select';
+          selectThreeForThreeBtn.className = 'py-2 px-1.5 rounded-xl bg-amber-950/90 hover:bg-amber-900 border border-amber-700/80 text-amber-200 font-bold text-[11px] transition active:scale-95 truncate';
+        }
+
+        const myId = parseInt(state.mySeatId, 10) || 1;
+        const player = state.players.find(p => parseInt(p.id, 10) === myId);
+        const headerEl = document.getElementById('threeForThreeSeatHeader');
+        const subtextEl = document.getElementById('threeForThreeSubtext');
+        const bodyEl = document.getElementById('threeForThreeBody');
+
+        if (headerEl) {
+          headerEl.textContent = `Seat ${myId} (${player ? player.name : 'Player'}) — 3 for 3`;
+        }
+
+        const { items, hasAssigned } = generateThreeForThree(forceReroll);
+
+        if (subtextEl) {
+          subtextEl.textContent = hasAssigned
+            ? 'Includes your assigned character & 2 random script characters (shuffled)'
+            : 'No character assigned yet — showing 3 random Townsfolk from the active script';
+        }
+
+        if (bodyEl) {
+          bodyEl.innerHTML = items.map(c => `
+            <div class="p-3 rounded-xl bg-stone-950/90 border border-blue-900/70 flex items-start gap-2.5 text-left shadow-inner">
+              <div class="text-2xl flex-shrink-0 mt-0.5">${window.renderBotcIcon(c.name, c.icon || '🎭', 'w-8 h-8')}</div>
+              <div class="min-w-0 flex-grow">
+                <div class="flex items-center justify-between gap-1.5 mb-0.5">
+                  <span class="font-bold text-xs sm:text-sm text-stone-100 truncate">${c.name}</span>
+                  <span class="text-[8px] font-extrabold uppercase px-1.5 py-0.2 rounded bg-blue-950 text-blue-300 border border-blue-800/80 flex-shrink-0">${c.team || 'Townsfolk'}</span>
+                </div>
+                <p class="text-[10px] text-stone-300 leading-snug">${c.desc || ''}</p>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        threeForThreeModal.classList.remove('hidden');
+        threeForThreeModal.classList.add('flex');
+      }
+
+      function renderThreeForThreeSelector() {
+        const subtextEl = document.getElementById('threeForThreeSubtext');
+        const bodyEl = document.getElementById('threeForThreeBody');
+        if (!bodyEl) return;
+
+        const scriptKey = state.script || 'tb';
+        const script = (window.SCRIPT_CHARACTERS && window.SCRIPT_CHARACTERS[scriptKey]) || window.SCRIPT_CHARACTERS?.tb || {};
+        const townsfolkPool = (script.townsfolk || [])
+          .filter(c => c.name.toLowerCase() !== 'drunk')
+          .map(c => ({
+            name: c.name,
+            icon: c.icon || '🎭',
+            desc: c.desc || '',
+            team: 'Townsfolk'
+          }));
+
+        if (subtextEl) {
+          subtextEl.textContent = `Tap any 3 Townsfolk to display (${manualThreeSelection.length}/3 selected)`;
+        }
+
+        if (selectThreeForThreeBtn) {
+          if (manualThreeSelection.length === 3) {
+            selectThreeForThreeBtn.innerHTML = '✅ Done (3/3)';
+            selectThreeForThreeBtn.className = 'py-2 px-1.5 rounded-xl bg-emerald-900 hover:bg-emerald-800 border border-emerald-500 text-emerald-100 font-bold text-[11px] transition active:scale-95 truncate';
+          } else {
+            selectThreeForThreeBtn.innerHTML = `Picked (${manualThreeSelection.length}/3)`;
+            selectThreeForThreeBtn.className = 'py-2 px-1.5 rounded-xl bg-stone-800 border border-stone-700 text-stone-400 font-bold text-[11px] transition truncate';
+          }
+        }
+
+        bodyEl.innerHTML = '';
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-2 gap-1.5';
+
+        townsfolkPool.forEach(c => {
+          const isPicked = manualThreeSelection.some(m => m.name === c.name);
+          const btn = document.createElement('button');
+          btn.className = `p-2 rounded-xl border text-left flex items-center gap-2 transition active:scale-95 ${
+            isPicked
+              ? 'bg-blue-950/90 border-blue-500 text-blue-100 ring-1 ring-blue-500/70 shadow'
+              : 'bg-stone-950/80 border-stone-800 text-stone-300 hover:border-stone-700'
+          }`;
+          btn.innerHTML = `
+            ${window.renderBotcIcon(c.name, c.icon, 'w-5 h-5')}
+            <span class="text-[11px] font-bold truncate flex-grow">${c.name}</span>
+            <span class="text-[10px] font-black ${isPicked ? 'text-blue-300' : 'text-stone-600'}">${isPicked ? '✓' : ''}</span>
+          `;
+          btn.addEventListener('click', () => {
+            const idx = manualThreeSelection.findIndex(m => m.name === c.name);
+            if (idx >= 0) {
+              manualThreeSelection.splice(idx, 1);
+            } else {
+              if (manualThreeSelection.length >= 3) {
+                manualThreeSelection.shift();
+              }
+              manualThreeSelection.push(c);
+            }
+            renderThreeForThreeSelector();
+          });
+          grid.appendChild(btn);
+        });
+
+        bodyEl.appendChild(grid);
+      }
+
+      function toggleThreeForThreeSelector() {
+        const myId = parseInt(state.mySeatId, 10) || 1;
+        const scriptKey = state.script || 'tb';
+        const roleInfo = getMyAssignedRoleInfo();
+        const bluffsKey = (roleInfo && Array.isArray(roleInfo.bluffs)) ? roleInfo.bluffs.join(',') : '';
+        const cacheKey = `${state.roomId}_${myId}_${scriptKey}_${roleInfo ? roleInfo.role : 'none'}_${bluffsKey}`;
+
+        if (!isSelectingThreeForThree) {
+          isSelectingThreeForThree = true;
+          manualThreeSelection = (cachedThreeForThree.items || []).filter(c => c.team === 'Townsfolk').slice(0, 3);
+          renderThreeForThreeSelector();
+        } else {
+          if (manualThreeSelection.length < 3) {
+            showToast('Please select 3 Townsfolk first', '🎲');
+            return;
+          }
+          cachedThreeForThree = { key: cacheKey, items: [...manualThreeSelection] };
+          renderThreeForThreeModal(false);
+        }
+      }
+
+      function closeThreeForThreeModal() {
+        if (!threeForThreeModal) return;
+        isSelectingThreeForThree = false;
+        threeForThreeModal.classList.add('hidden');
+        threeForThreeModal.classList.remove('flex');
+      }
+
+      if (threeForThreeBtn) threeForThreeBtn.addEventListener('click', () => renderThreeForThreeModal(false));
+      if (rerollThreeForThreeBtn) rerollThreeForThreeBtn.addEventListener('click', () => renderThreeForThreeModal(true));
+      if (selectThreeForThreeBtn) selectThreeForThreeBtn.addEventListener('click', toggleThreeForThreeSelector);
+      if (closeThreeForThreeBtn) closeThreeForThreeBtn.addEventListener('click', closeThreeForThreeModal);
+      if (closeThreeForThreeTopBtn) closeThreeForThreeTopBtn.addEventListener('click', closeThreeForThreeModal);
+      if (threeForThreeModal) {
+        threeForThreeModal.addEventListener('click', (e) => {
+          if (e.target === threeForThreeModal) closeThreeForThreeModal();
+        });
+      }
+
+      initPhoneMqtt();
+      window._botcPhoneGrid = window.initBotcDashboard?.({
+        selector: '#botcPhoneDashboardGrid',
+        storageKey: 'botc_phone_layout_v2',
+        pageKey: '',
+        column: 12,
+        columnOpts: false,
+        circleSelector: '#phoneCircleViewport',
+        onCircleResize: () => renderMobileSeats(),
+        resetBtnId: 'savePhoneLayoutBtn',
+        onSaveLayout: () => showToast('Layout saved on this phone', '📐'),
+        lockBtnId: 'lockPhoneLayoutBtn',
+        onLockChange: (locked) => showToast(locked ? 'Layout locked — scroll freely' : 'Layout unlocked — drag headers or corner to resize', locked ? '🔒' : '🔓')
+      });
+    };
+  </script>
+</body>
+</html>

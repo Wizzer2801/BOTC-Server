@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>All Characters Reference | Blood on the Clocktower</title>
+  <script src="vendor/tailwindcss.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="botc_data.js?v=23"></script>
+  <script src="botc_almanac.js?v=4"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .cinzel {
+      font-family: 'Cinzel', serif;
+    }
+  </style>
+</head>
+<body class="bg-stone-950 text-stone-200 min-h-screen flex flex-col p-4 sm:p-6 selection:bg-rose-900 selection:text-white">
+
+  <!-- TOP HEADER -->
+  <header class="max-w-6xl w-full mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-stone-800/80 mb-5">
+    <div class="flex items-center gap-3">
+      <a href="index.html" class="px-3 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-stone-300 border border-stone-700/80 text-xs font-bold transition active:scale-95 flex items-center gap-1.5 shadow">
+        <span>←</span>
+        <span>Back to Portal</span>
+      </a>
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="text-[10px] px-2 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-700 font-bold uppercase tracking-wider">Complete Almanac Index</span>
+          <span id="charCountBadge" class="text-[10px] px-2 py-0.5 rounded bg-stone-900 text-stone-400 border border-stone-800 font-semibold"></span>
+        </div>
+        <h1 class="cinzel text-xl sm:text-2xl font-black tracking-wider text-stone-100 mt-0.5 flex items-center gap-2">
+          <span>🎭</span>
+          <span>All Characters</span>
+        </h1>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <a href="botc_display.html" class="px-3.5 py-2 rounded-xl bg-rose-900/90 hover:bg-rose-800 text-stone-100 border border-rose-700 text-xs font-bold transition active:scale-95 flex items-center gap-1.5 shadow">
+        <span>📺</span>
+        <span>Main Display</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- SEARCH & TEAM FILTERS -->
+  <section class="max-w-6xl w-full mx-auto mb-5 bg-stone-900/90 border border-stone-800 rounded-2xl p-3.5 sm:p-4 shadow-xl space-y-3">
+    <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+      <div class="relative flex-1">
+        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-stone-500 text-xs">🔍</span>
+        <input id="charSearchInput" type="text" placeholder="Search by character name, ability, or script..."
+               class="w-full pl-8 pr-3 py-2 rounded-xl bg-stone-950 border border-stone-700 focus:border-purple-500 focus:outline-none text-xs sm:text-sm text-stone-100 placeholder-stone-500">
+      </div>
+      <div id="teamFilterRow" class="flex flex-wrap items-center gap-1.5">
+        <button type="button" data-team="All" class="team-filter-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition bg-purple-950 border-purple-500 text-purple-200">All</button>
+        <button type="button" data-team="Townsfolk" class="team-filter-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition bg-stone-950 border-stone-800 text-blue-300 hover:border-blue-700">Townsfolk</button>
+        <button type="button" data-team="Outsider" class="team-filter-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition bg-stone-950 border-stone-800 text-cyan-300 hover:border-cyan-700">Outsider</button>
+        <button type="button" data-team="Minion" class="team-filter-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition bg-stone-950 border-stone-800 text-amber-300 hover:border-amber-700">Minion</button>
+        <button type="button" data-team="Demon" class="team-filter-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition bg-stone-950 border-stone-800 text-rose-300 hover:border-rose-700">Demon</button>
+        <button type="button" data-team="Traveler" class="team-filter-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition bg-stone-950 border-stone-800 text-emerald-300 hover:border-emerald-700">Traveler</button>
+        <button type="button" data-team="Fabled" class="team-filter-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition bg-stone-950 border-stone-800 text-yellow-300 hover:border-yellow-700">Fabled</button>
+      </div>
+    </div>
+    <div class="text-[11px] text-stone-400 flex items-center justify-between">
+      <span>Click any character card to view their full Almanac entry, Storyteller guide, and examples.</span>
+      <span id="visibleCountLabel" class="font-semibold text-stone-300"></span>
+    </div>
+  </section>
+
+  <!-- CHARACTERS CONTAINER -->
+  <main id="charactersContainer" class="max-w-6xl w-full mx-auto flex-grow space-y-6">
+  </main>
+
+  <footer class="max-w-6xl w-full mx-auto mt-10 pt-4 border-t border-stone-800/60 flex items-center justify-between text-xs text-stone-500">
+    <span>Blood on the Clocktower • All Characters Reference</span>
+    <a href="index.html" class="text-rose-400 hover:text-rose-300 font-semibold">Return to Index →</a>
+  </footer>
+
+  <script>
+    (function() {
+      const SCRIPT_NAMES = {
+        tb: 'Trouble Brewing',
+        bmr: 'Bad Moon Rising',
+        snv: 'Sects & Violets',
+        devout: 'Devout Theists',
+        punchy: 'Punchy',
+        ib: 'Irrational Behaviour',
+        tmo: 'The Midnight Oasis',
+        ad: 'Anonymous Dishonesty',
+        rotmv: 'Revenge of the Martian Vampires',
+        qm: 'Quick Maths',
+        ec: 'Extension Cord',
+        cf: 'Catfishing',
+        sp: 'Strings Pulling',
+        ngj: 'No Greater Joy',
+        luf: 'Laissez un Faire',
+        oti: 'On Thin Ice'
+      };
+
+      const TEAM_ORDER = ['Townsfolk', 'Outsider', 'Minion', 'Demon', 'Traveler', 'Fabled'];
+      const TEAM_META = {
+        Townsfolk: { icon: '🛡️', text: 'text-blue-300', border: 'border-blue-800/60 hover:border-blue-500/80', badge: 'bg-blue-950 text-blue-300 border-blue-800' },
+        Outsider:  { icon: '🧭', text: 'text-cyan-300', border: 'border-cyan-800/60 hover:border-cyan-500/80', badge: 'bg-cyan-950 text-cyan-300 border-cyan-800' },
+        Minion:    { icon: '🗡️', text: 'text-amber-300', border: 'border-amber-800/60 hover:border-amber-500/80', badge: 'bg-amber-950 text-amber-300 border-amber-800' },
+        Demon:     { icon: '👹', text: 'text-rose-300', border: 'border-rose-800/60 hover:border-rose-500/80', badge: 'bg-rose-950 text-rose-300 border-rose-800' },
+        Traveler:  { icon: '🧳', text: 'text-emerald-300', border: 'border-emerald-800/60 hover:border-emerald-500/80', badge: 'bg-emerald-950 text-emerald-300 border-emerald-800' },
+        Fabled:    { icon: '✨', text: 'text-yellow-300', border: 'border-yellow-800/60 hover:border-yellow-500/80', badge: 'bg-yellow-950 text-yellow-300 border-yellow-800' }
+      };
+
+      function normalizeTeam(raw) {
+        const t = String(raw || '').trim().toLowerCase();
+        if (t === 'townsfolk') return 'Townsfolk';
+        if (t === 'outsider' || t === 'outsiders') return 'Outsider';
+        if (t === 'minion' || t === 'minions') return 'Minion';
+        if (t === 'demon' || t === 'demons') return 'Demon';
+        if (t === 'traveler' || t === 'traveller' || t === 'travelers' || t === 'travellers') return 'Traveler';
+        if (t === 'fabled' || t === 'loric') return 'Fabled';
+        return 'Townsfolk';
+      }
+
+      // Merge all characters from SCRIPT_CHARACTERS, TRAVELER_CHARACTERS, and BOTC_ALMANAC_CHARACTERS
+      const charMap = new Map();
+
+      function upsertChar(name, team, desc, icon, scriptLabel) {
+        if (!name) return;
+        const key = name.toLowerCase();
+        if (!charMap.has(key)) {
+          charMap.set(key, {
+            name,
+            team: normalizeTeam(team),
+            desc: desc || '',
+            icon: icon || TEAM_META[normalizeTeam(team)]?.icon || '🩸',
+            scripts: []
+          });
+        }
+        const entry = charMap.get(key);
+        if (!entry.desc && desc) entry.desc = desc;
+        if (icon && entry.icon === '🩸') entry.icon = icon;
+        if (scriptLabel && !entry.scripts.includes(scriptLabel)) {
+          entry.scripts.push(scriptLabel);
+        }
+      }
+
+      const scriptsObj = window.SCRIPT_CHARACTERS || {};
+      Object.keys(scriptsObj).forEach(sKey => {
+        const sData = scriptsObj[sKey];
+        const sName = SCRIPT_NAMES[sKey] || sData.name || sKey;
+        [
+          { prop: 'townsfolk', team: 'Townsfolk' },
+          { prop: 'outsiders', team: 'Outsider' },
+          { prop: 'minions',   team: 'Minion' },
+          { prop: 'demons',    team: 'Demon' }
+        ].forEach(g => {
+          (sData[g.prop] || []).forEach(c => upsertChar(c.name, g.team, c.desc, c.icon, sName));
+        });
+      });
+
+      (window.TRAVELER_CHARACTERS || []).forEach(t => {
+        const sName = t.scriptKey && SCRIPT_NAMES[t.scriptKey] ? SCRIPT_NAMES[t.scriptKey] : '';
+        upsertChar(t.name, 'Traveler', t.desc, t.icon || '🧳', sName);
+      });
+
+      (window.BOTC_ALMANAC_CHARACTERS || []).forEach(a => {
+        const sName = a.script && SCRIPT_NAMES[a.script] ? SCRIPT_NAMES[a.script] : '';
+        upsertChar(a.name, a.group, a.ability || a.description, '', sName);
+      });
+
+      const allChars = Array.from(charMap.values()).sort((a, b) => a.name.localeCompare(b.name));
+      const countBadge = document.getElementById('charCountBadge');
+      if (countBadge) countBadge.textContent = `${allChars.length} Characters`;
+
+      let activeTeam = 'All';
+      let searchQuery = '';
+
+      const container = document.getElementById('charactersContainer');
+      const searchInput = document.getElementById('charSearchInput');
+      const visibleCountLabel = document.getElementById('visibleCountLabel');
+      const filterBtns = document.querySelectorAll('.team-filter-btn');
+
+      function render() {
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = allChars.filter(c => {
+          if (activeTeam !== 'All' && c.team !== activeTeam) return false;
+          if (!q) return true;
+          return c.name.toLowerCase().includes(q) ||
+                 c.desc.toLowerCase().includes(q) ||
+                 c.scripts.some(s => s.toLowerCase().includes(q));
+        });
+
+        if (visibleCountLabel) {
+          visibleCountLabel.textContent = `Showing ${filtered.length} of ${allChars.length}`;
+        }
+
+        container.innerHTML = '';
+        if (!filtered.length) {
+          container.innerHTML = `
+            <div class="p-8 rounded-2xl bg-stone-900/70 border border-stone-800 text-center text-stone-400 text-sm">
+              No characters match "<span class="text-stone-200 font-semibold">${searchQuery.replace(/</g, '&lt;')}</span>".
+            </div>`;
+          return;
+        }
+
+        TEAM_ORDER.forEach(team => {
+          const group = filtered.filter(c => c.team === team);
+          if (!group.length) return;
+          const meta = TEAM_META[team];
+
+          const section = document.createElement('section');
+          section.className = 'space-y-3';
+          section.innerHTML = `
+            <div class="flex items-center justify-between border-b border-stone-800/80 pb-2">
+              <div class="flex items-center gap-2">
+                <span class="text-base">${meta.icon}</span>
+                <h2 class="cinzel text-sm sm:text-base font-bold ${meta.text} uppercase tracking-wider">${(team === 'Townsfolk' || team === 'Fabled') ? team : team + 's'}</h2>
+              </div>
+              <span class="text-[10px] px-2 py-0.5 rounded border ${meta.badge} font-bold">${group.length}</span>
+            </div>
+          `;
+
+          const grid = document.createElement('div');
+          grid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5';
+
+          group.forEach(c => {
+            const card = document.createElement('a');
+            card.href = `botc_character.html?char=${encodeURIComponent(c.name)}&from=characters`;
+            card.className = `group p-3.5 rounded-xl bg-stone-900/90 hover:bg-stone-800/80 border ${meta.border} transition flex flex-col justify-between gap-2 shadow-sm active:scale-[0.99]`;
+
+            const scriptsLine = c.scripts.length
+              ? c.scripts.slice(0, 3).join(' • ') + (c.scripts.length > 3 ? ` +${c.scripts.length - 3}` : '')
+              : 'Almanac / Experimental';
+
+            card.innerHTML = `
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <div class="flex items-center gap-2 min-w-0">
+                    ${window.renderBotcIcon(c.name, c.icon, 'w-6 h-6')}
+                    <span class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-amber-200 transition-colors truncate">${c.name}</span>
+                  </div>
+                  <span class="text-[9px] px-1.5 py-0.5 rounded border ${meta.badge} font-bold uppercase shrink-0">${c.team}</span>
+                </div>
+                <p class="text-[11px] text-stone-300 leading-relaxed line-clamp-2">${c.desc || 'Click to view full Almanac entry.'}</p>
+              </div>
+              <div class="text-[10px] text-stone-500 font-medium truncate pt-1 border-t border-stone-800/70">
+                ${scriptsLine}
+              </div>
+            `;
+            grid.appendChild(card);
+          });
+
+          section.appendChild(grid);
+          container.appendChild(section);
+        });
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener('input', () => {
+          searchQuery = searchInput.value;
+          render();
+        });
+      }
+
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeTeam = btn.dataset.team || 'All';
+          filterBtns.forEach(b => {
+            const isSel = b.dataset.team === activeTeam;
+            b.classList.toggle('bg-purple-950', isSel);
+            b.classList.toggle('border-purple-500', isSel);
+            b.classList.toggle('text-purple-200', isSel);
+            b.classList.toggle('bg-stone-950', !isSel);
+            b.classList.toggle('border-stone-800', !isSel);
+          });
+          render();
+        });
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
