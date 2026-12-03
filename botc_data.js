@@ -1693,37 +1693,6 @@ window.initBotcDashboard = function(opts = {}) {
           min-height: 360px;
         }
       }
-      @media (min-width: 768px) and (max-width: 1280px),
-             (min-width: 768px) and (max-width: 1400px) and (pointer: coarse) {
-        #botcDashboardGrid {
-          display: grid !important;
-          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-          gap: 0.75rem !important;
-          align-items: start !important;
-          height: auto !important;
-        }
-        #botcDashboardGrid > .grid-stack-item {
-          position: relative !important;
-          top: auto !important;
-          left: auto !important;
-          width: 100% !important;
-          height: auto !important;
-          min-width: 0 !important;
-        }
-        #botcDashboardGrid > .grid-stack-item[gs-id="tile-circle"],
-        #botcDashboardGrid > .grid-stack-item[gs-id="tile-town-circle"] {
-          grid-column: span 2 !important;
-        }
-        #botcDashboardGrid > .grid-stack-item > .grid-stack-item-content {
-          position: relative !important;
-          height: auto !important;
-          overflow: visible !important;
-        }
-        #botcDashboardGrid #stageViewport,
-        #botcDashboardGrid #grimoireStageViewport {
-          min-height: 500px;
-        }
-      }
       .botc-drag-handle { cursor: grab; user-select: none; touch-action: none; }
       .botc-drag-handle:active { cursor: grabbing; }
       .botc-grid-locked .botc-drag-handle { cursor: default !important; touch-action: pan-y !important; }
@@ -2101,6 +2070,10 @@ window.botcTheme = (function() {
       html.botc-parchment .glow-backdrop,
       html.botc-parchment [class*="bg-[radial-gradient"] {
         opacity: 0.12 !important;
+      }
+      html.botc-parchment [class*="bg-gradient-to-"] {
+        background-image: none !important;
+        background-color: #fbf6ec !important;
       }
       html.botc-parchment [class*="bg-stone-950"] {
         background-color: #efe4ce !important;
