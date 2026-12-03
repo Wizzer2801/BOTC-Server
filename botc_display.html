@@ -349,6 +349,11 @@
           </div>
 
           <div class="flex items-center gap-1.5 flex-wrap justify-end">
+            <div class="flex items-center gap-0.5 bg-stone-950 border border-stone-800 p-0.5 rounded-lg text-[10px] font-bold" title="Zoom seat circle">
+              <button id="circleZoomOutBtn" type="button" class="px-1.5 py-0.5 rounded text-stone-300 hover:bg-stone-800 transition" title="Zoom out seats">➖</button>
+              <button id="circleZoomResetBtn" type="button" class="px-1.5 py-0.5 rounded text-stone-300 hover:bg-stone-800 transition min-w-[36px] text-center" title="Reset seat zoom">100%</button>
+              <button id="circleZoomInBtn" type="button" class="px-1.5 py-0.5 rounded text-stone-300 hover:bg-stone-800 transition" title="Zoom in seats">➕</button>
+            </div>
             <div class="flex items-center gap-1 bg-stone-950 border border-stone-800 p-0.5 rounded-lg text-xs font-semibold">
               <button id="viewCircleBtn" class="px-2 py-0.5 rounded bg-rose-950 text-rose-200 border border-rose-800/60 shadow flex items-center gap-1 transition">
                 <span>⭕</span>
@@ -367,12 +372,6 @@
 
         <!-- Stage Container (Holds either Circle Ring, Grid, or Character Grid) -->
         <div id="stageViewport" class="relative flex-grow w-full h-full min-h-[320px] overflow-hidden rounded-xl bg-stone-950/60 border border-stone-900/80 flex items-center justify-center">
-
-          <!-- Storyteller Facing Position (Top center opening) -->
-          <div id="storytellerPositionMarker" class="absolute top-2 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full bg-stone-900/90 border border-stone-700/80 text-[10px] font-bold uppercase tracking-wider text-stone-300 shadow-lg pointer-events-none">
-            <span class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span>
-            <span>Storyteller Facing Town</span>
-          </div>
 
           <!-- Central Town Square Monument Emblem -->
           <div id="centerEmblem" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none opacity-20">
@@ -1408,7 +1407,6 @@
     // --- Render Town Circle & Grid Roster ---
     function renderRoster() {
       const container = document.getElementById('playerRosterContainer');
-      const marker = document.getElementById('storytellerPositionMarker');
       const emblem = document.getElementById('centerEmblem');
       const stageHeading = document.getElementById('stageTitleHeading');
       const stageSub = document.getElementById('stageSubtitleHeading');
@@ -1421,7 +1419,6 @@
         stageHeading.textContent = "Town Circle";
         stageSub.textContent = "Seated clockwise around the Town Square starting from the Storyteller's left";
         statsBadge.classList.remove('hidden');
-        marker.classList.remove('hidden');
         emblem.classList.remove('hidden');
         renderCircleSeats(container);
       } else {
@@ -1429,7 +1426,6 @@
         stageHeading.textContent = `${scriptName} Characters`;
         stageSub.textContent = "Full character sheet and ability descriptions for the active script";
         statsBadge.classList.add('hidden');
-        marker.classList.add('hidden');
         emblem.classList.add('hidden');
         renderCharacterSheet(container);
       }
@@ -1441,22 +1437,10 @@
       const H = rect.height || container.parentElement.clientHeight || 450;
       const count = state.players.length;
 
-      let cardW = 142;
-      let cardH = 80;
-      if (count > 14) {
-        cardW = 118; cardH = 72;
-      } else if (count > 10) {
-        cardW = 130; cardH = 76;
-      }
-      if (W < 420) {
-        cardW = Math.min(cardW, Math.max(92, Math.floor((W - 40) / 2.6)));
-        cardH = Math.min(cardH, 66);
-      }
-
-      const cx = W / 2;
-      const cy = (H / 2) + 14;
-      const rx = Math.max(55, (W / 2) - (cardW / 2) - 10);
-      const ry = Math.max(65, (H / 2) - (cardH / 2) - 20);
+      const cardW = 142;
+      const cardH = 80;
+      const userZoom = window._displayCircleZoom ? window._displayCircleZoom.getZoom() : 1;
+      const { scale, cx, cy, rx, ry } = window.computeCircleSeatLayout(W, H, count, cardW, cardH, userZoom);
 
       const startDeg = -155;
       const endDeg = 155;
@@ -1474,6 +1458,8 @@
         card.style.left = `${Math.round(x)}px`;
         card.style.top = `${Math.round(y)}px`;
         card.style.width = `${cardW}px`;
+        card.style.transformOrigin = 'center center';
+        card.style.transform = scale !== 1 ? `scale(${scale.toFixed(3)})` : '';
         container.appendChild(card);
       });
     }
@@ -2285,6 +2271,9 @@
       renderRoster();
       initNightOrderControls();
       initMqttSync();
+      window._displayCircleZoom = window.initCircleZoomControls?.('botc_display_circle_zoom', () => {
+        if (state.layoutMode === 'circle') renderRoster();
+      });
       window.initBotcDashboard?.({
         storageKey: 'botc_display_layout_v5',
         pageKey: 'display',

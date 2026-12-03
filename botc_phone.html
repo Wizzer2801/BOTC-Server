@@ -222,9 +222,16 @@
         <h3 class="cinzel text-xs font-bold text-stone-200 tracking-wide">Town Square Circle</h3>
         <p class="text-[9px] text-stone-400">Clockwise from Storyteller's left</p>
       </div>
-      <span class="px-2 py-0.5 rounded bg-rose-950 text-rose-200 border border-rose-800/60 text-[9px] font-bold">
-        ⭕ Town Circle
-      </span>
+      <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-0.5 bg-stone-950 border border-stone-800 p-0.5 rounded-lg text-[9px] font-bold" title="Zoom seat circle">
+          <button id="circleZoomOutBtn" type="button" class="px-1.5 py-0.5 rounded text-stone-300 hover:bg-stone-800 transition" title="Zoom out seats">➖</button>
+          <button id="circleZoomResetBtn" type="button" class="px-1 py-0.5 rounded text-stone-300 hover:bg-stone-800 transition min-w-[32px] text-center" title="Reset seat zoom">100%</button>
+          <button id="circleZoomInBtn" type="button" class="px-1.5 py-0.5 rounded text-stone-300 hover:bg-stone-800 transition" title="Zoom in seats">➕</button>
+        </div>
+        <span class="px-2 py-0.5 rounded bg-rose-950 text-rose-200 border border-rose-800/60 text-[9px] font-bold">
+          ⭕ Town Circle
+        </span>
+      </div>
     </div>
 
     <!-- Active Fabled Bar (Synced from Grimoire) -->
@@ -232,10 +239,6 @@
 
     <!-- Circle Stage on Mobile -->
     <div id="phoneCircleViewport" class="relative w-full flex-grow min-h-[220px] rounded-xl bg-stone-950/60 border border-stone-900/80 overflow-hidden mb-1">
-      <div class="absolute top-1.5 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-stone-900/90 border border-stone-700 text-[8px] font-bold uppercase text-stone-300 pointer-events-none">
-        <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse"></span>
-        <span>Storyteller</span>
-      </div>
       <div id="phoneCircleCenterEmblem" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none opacity-15">
         <svg class="w-20 h-20 text-rose-700" viewBox="0 0 100 100" fill="currentColor">
           <path d="M50 5 L85 30 L85 85 L15 85 L15 30 Z" stroke="currentColor" stroke-width="2" fill="none"/>
@@ -1443,14 +1446,11 @@
       const H = container.clientHeight || 320;
       const count = state.players.length;
 
-      // Compact seat tokens for mobile touch screens
-      const cardW = count > 12 ? 68 : count > 8 ? 74 : 80;
+      // Compact seat tokens for mobile touch screens (auto-scaled + user zoom)
+      const cardW = 80;
       const cardH = 58;
-
-      const cx = W / 2;
-      const cy = (H / 2) + 12;
-      const rx = Math.max(60, (W / 2) - (cardW / 2) - 8);
-      const ry = Math.max(55, (H / 2) - (cardH / 2) - 16);
+      const userZoom = window._phoneCircleZoom ? window._phoneCircleZoom.getZoom() : 1;
+      const { scale, cx, cy, rx, ry } = window.computeCircleSeatLayout(W, H, count, cardW, cardH, userZoom);
 
       const startDeg = -155;
       const endDeg = 155;
@@ -1505,6 +1505,8 @@
         token.style.top = `${Math.round(y)}px`;
         token.style.width = `${cardW}px`;
         token.style.minHeight = '56px';
+        token.style.transformOrigin = 'center center';
+        token.style.transform = scale !== 1 ? `scale(${scale.toFixed(3)})` : '';
 
         const revSeat = state.grimoireRevealed && state.revealedGrimoire?.seats?.[player.id];
         const statusLine = (revSeat && revSeat.role)
@@ -2734,6 +2736,7 @@
       }
 
       initPhoneMqtt();
+      window._phoneCircleZoom = window.initCircleZoomControls?.('botc_phone_circle_zoom', () => renderMobileSeats());
       window._botcPhoneGrid = window.initBotcDashboard?.({
         selector: '#botcPhoneDashboardGrid',
         storageKey: 'botc_phone_layout_v2',

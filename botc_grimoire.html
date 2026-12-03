@@ -402,23 +402,25 @@
             <p id="stageSubtitleHeading" class="text-[10px] text-stone-400">Click any seat's role pill to assign their secret character &amp; alignment, or +Token to place reminders</p>
           </div>
 
-          <div class="flex items-center gap-1 bg-stone-950 p-1 rounded-lg border border-stone-800">
-            <button id="viewCircleBtn" class="px-2.5 py-1 rounded text-[10px] font-bold bg-purple-950 text-purple-200 border border-purple-700/80 transition">
-              ⭕ Grimoire Circle
-            </button>
-            <button id="viewCharsBtn" class="px-2.5 py-1 rounded text-[10px] font-bold text-stone-400 hover:text-stone-200 transition">
-              📖 Characters
-            </button>
+          <div class="flex items-center gap-1.5 flex-wrap justify-end">
+            <div class="flex items-center gap-0.5 bg-stone-950 p-1 rounded-lg border border-stone-800 text-[10px] font-bold" title="Zoom seat circle">
+              <button id="circleZoomOutBtn" type="button" class="px-1.5 py-0.5 rounded text-stone-300 hover:bg-stone-800 transition" title="Zoom out seats">➖</button>
+              <button id="circleZoomResetBtn" type="button" class="px-1.5 py-0.5 rounded text-stone-300 hover:bg-stone-800 transition min-w-[36px] text-center" title="Reset seat zoom">100%</button>
+              <button id="circleZoomInBtn" type="button" class="px-1.5 py-0.5 rounded text-stone-300 hover:bg-stone-800 transition" title="Zoom in seats">➕</button>
+            </div>
+            <div class="flex items-center gap-1 bg-stone-950 p-1 rounded-lg border border-stone-800">
+              <button id="viewCircleBtn" class="px-2.5 py-1 rounded text-[10px] font-bold bg-purple-950 text-purple-200 border border-purple-700/80 transition">
+                ⭕ Grimoire Circle
+              </button>
+              <button id="viewCharsBtn" class="px-2.5 py-1 rounded text-[10px] font-bold text-stone-400 hover:text-stone-200 transition">
+                📖 Characters
+              </button>
+            </div>
           </div>
         </div>
 
         <!-- Stage Canvas -->
         <div id="grimoireStageViewport" class="relative flex-grow w-full min-h-[260px] flex items-center justify-center overflow-hidden">
-          <!-- Storyteller Position Marker -->
-          <div id="storytellerPositionMarker" class="absolute top-1 left-1/2 -translate-x-1/2 z-10 px-2.5 py-0.5 rounded-full bg-purple-950/90 border border-purple-700/70 text-[9px] font-bold uppercase tracking-widest text-purple-200 shadow">
-            📖 Storyteller (Top of Grimoire)
-          </div>
-
           <!-- Center Emblem -->
           <div id="centerEmblem" class="pointer-events-none flex flex-col items-center justify-center text-center opacity-25">
             <div class="text-4xl mb-1">📖</div>
@@ -2156,7 +2158,6 @@
     // --- Render Secret Grimoire Stage ---
     function renderRoster() {
       const container = document.getElementById('playerRosterContainer');
-      const marker = document.getElementById('storytellerPositionMarker');
       const emblem = document.getElementById('centerEmblem');
       const stageHeading = document.getElementById('stageTitleHeading');
       const stageSub = document.getElementById('stageSubtitleHeading');
@@ -2169,7 +2170,6 @@
         stageHeading.textContent = "Secret Grimoire Circle";
         stageSub.textContent = "Click any seat's role button to assign their secret character & alignment, or +Token to place reminders";
         statsBadge.classList.remove('hidden');
-        marker.classList.remove('hidden');
         emblem.classList.remove('hidden');
         renderCircleSeats(container);
       } else {
@@ -2177,7 +2177,6 @@
         stageHeading.textContent = `${scriptName} Characters`;
         stageSub.textContent = "Full character sheet and Almanac links for the active script";
         statsBadge.classList.add('hidden');
-        marker.classList.add('hidden');
         emblem.classList.add('hidden');
         renderCharacterSheet(container);
       }
@@ -2189,18 +2188,10 @@
       const H = rect.height || container.parentElement.clientHeight || 460;
       const count = state.players.length;
 
-      let cardW = 154;
-      let cardH = 108;
-      if (count > 14) {
-        cardW = 128; cardH = 96;
-      } else if (count > 10) {
-        cardW = 140; cardH = 102;
-      }
-
-      const cx = W / 2;
-      const cy = (H / 2) + 14;
-      const rx = Math.max(100, (W / 2) - (cardW / 2) - 12);
-      const ry = Math.max(100, (H / 2) - (cardH / 2) - 18);
+      const cardW = 154;
+      const cardH = 108;
+      const userZoom = window._grimoireCircleZoom ? window._grimoireCircleZoom.getZoom() : 1;
+      const { scale, cx, cy, rx, ry } = window.computeCircleSeatLayout(W, H, count, cardW, cardH, userZoom);
 
       const startDeg = -155;
       const endDeg = 155;
@@ -2218,6 +2209,8 @@
         card.style.left = `${Math.round(x)}px`;
         card.style.top = `${Math.round(y)}px`;
         card.style.width = `${cardW}px`;
+        card.style.transformOrigin = 'center center';
+        card.style.transform = scale !== 1 ? `scale(${scale.toFixed(3)})` : '';
         container.appendChild(card);
       });
     }
@@ -4552,6 +4545,9 @@
       renderRoster();
       renderNightOrder();
       initMqttSync();
+      window._grimoireCircleZoom = window.initCircleZoomControls?.('botc_grimoire_circle_zoom', () => {
+        if (state.layoutMode === 'circle') renderRoster();
+      });
       window.initBotcDashboard?.({
         storageKey: 'botc_grimoire_layout_v5',
         pageKey: 'grimoire',

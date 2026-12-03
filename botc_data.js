@@ -2261,6 +2261,60 @@ window.botcTheme = (function() {
   return { apply, toggle, isParchment };
 })();
 
+// Shared Circle Seat Auto-Scaling & Per-Tile Zoom Helper
+window.computeCircleSeatLayout = function(W, H, count, baseW, baseH, userZoom = 1) {
+  const rx0 = Math.max(40, (W / 2) - 12);
+  const ry0 = Math.max(40, (H / 2) - 14);
+  const arcFrac = 310 / 360;
+  const perimeter = Math.PI * (3 * (rx0 + ry0) - Math.sqrt(Math.max(0, (3 * rx0 + ry0) * (rx0 + 3 * ry0)))) * arcFrac;
+  const arcSlot = count > 1 ? perimeter / (count - 1) : perimeter;
+  let autoScale = count > 5 ? Math.min(1, arcSlot / (Math.max(baseW, baseH) * 0.78)) : 1;
+  if (W < 420) {
+    autoScale = Math.min(autoScale, Math.max(0.48, (W - 24) / (baseW * 2.55)));
+  }
+  autoScale = Math.max(0.45, Math.min(1, autoScale));
+  const scale = Math.max(0.4, Math.min(1.5, autoScale * (userZoom || 1)));
+  const visW = baseW * scale;
+  const visH = baseH * scale;
+  const cx = W / 2;
+  const cy = H / 2;
+  const rx = Math.max(40, (W / 2) - (visW / 2) - 8);
+  const ry = Math.max(40, (H / 2) - (visH / 2) - 10);
+  return { scale, cx, cy, rx, ry };
+};
+
+window.initCircleZoomControls = function(storageKey, onZoomChange) {
+  let zoom = 1;
+  try {
+    const saved = parseFloat(localStorage.getItem(storageKey));
+    if (Number.isFinite(saved) && saved >= 0.5 && saved <= 1.5) zoom = saved;
+  } catch (e) {}
+
+  const outBtn = document.getElementById('circleZoomOutBtn');
+  const resetBtn = document.getElementById('circleZoomResetBtn');
+  const inBtn = document.getElementById('circleZoomInBtn');
+
+  const updateLabel = () => {
+    if (resetBtn) resetBtn.textContent = `${Math.round(zoom * 100)}%`;
+  };
+  const setZoom = (next) => {
+    zoom = Math.max(0.5, Math.min(1.5, Math.round(next * 100) / 100));
+    try { localStorage.setItem(storageKey, String(zoom)); } catch (e) {}
+    updateLabel();
+    if (typeof onZoomChange === 'function') onZoomChange(zoom);
+  };
+
+  if (outBtn) outBtn.addEventListener('click', () => setZoom(zoom - 0.1));
+  if (inBtn) inBtn.addEventListener('click', () => setZoom(zoom + 0.1));
+  if (resetBtn) resetBtn.addEventListener('click', () => setZoom(1));
+  updateLabel();
+
+  return {
+    getZoom: () => zoom,
+    setZoom
+  };
+};
+
 // Scroll focused inputs/textareas into view when on-screen keyboard opens
 (function() {
   const scrollFocusedIntoView = (el) => {
