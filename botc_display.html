@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="vendor/gridstack.min.css">
   <script src="vendor/gridstack-all.js"></script>
   <!-- Shared Static Rules, Scripts, and Night Order Data -->
-  <script src="botc_data.js?v=23"></script>
+  <script src="botc_data.js?v=24"></script>
   <script src="botc_almanac.js?v=4"></script>
   <style>
     body {
@@ -72,10 +72,10 @@
       </button>
 
       <!-- Unified Global Script Selector -->
-      <div id="scriptSelectorWrap" class="flex items-center gap-1.5 bg-stone-900 border border-rose-900/60 rounded-lg px-2 py-1 shadow">
-        <span class="text-xs">📜</span>
-        <label for="globalScriptSelect" class="text-[10px] font-bold uppercase text-stone-300 hidden sm:inline">Script:</label>
-        <select id="globalScriptSelect" class="bg-stone-950 border border-stone-700 text-stone-100 text-xs rounded px-1.5 py-0.5 focus:outline-none focus:border-rose-500 font-semibold shadow cursor-pointer">
+      <div id="scriptSelectorWrap" class="flex items-center gap-1.5 bg-stone-900 border border-rose-900/60 rounded-lg px-2 py-1 shadow order-last sm:order-none w-full sm:w-auto max-w-full min-w-0">
+        <span class="text-xs shrink-0">📜</span>
+        <label for="globalScriptSelect" class="text-[10px] font-bold uppercase text-stone-300 shrink-0">Script:</label>
+        <select id="globalScriptSelect" class="bg-stone-950 border border-stone-700 text-stone-100 text-xs rounded px-1.5 py-0.5 focus:outline-none focus:border-rose-500 font-semibold shadow cursor-pointer min-w-0 flex-1 sm:flex-initial sm:w-auto max-w-full">
           <option value="tb">Trouble Brewing</option>
           <option value="bmr">Bad Moon Rising</option>
           <option value="snv">Sects &amp; Violets</option>
@@ -102,6 +102,10 @@
       <button id="lockLayoutBtn" title="Layout locked — tap to unlock dragging &amp; resizing" class="px-2.5 py-1 rounded-lg bg-amber-950/60 hover:bg-stone-800 text-amber-300 border border-amber-600/80 text-xs font-semibold transition active:scale-95 flex items-center gap-1 shadow">
         <span data-lock-icon>🔒</span>
         <span data-lock-text class="hidden sm:inline">Locked</span>
+      </button>
+      <button type="button" data-theme-toggle title="Switch to Light Parchment mode (e-ink friendly)" class="px-2.5 py-1 rounded-lg bg-stone-900 hover:bg-stone-800 text-stone-300 border border-stone-700/80 text-xs font-semibold transition active:scale-95 flex items-center gap-1 shadow">
+        <span data-theme-icon>📜</span>
+        <span data-theme-text class="hidden sm:inline">Parchment</span>
       </button>
       <button id="resetGameBtn" class="px-2.5 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900/80 text-rose-300 border border-rose-800/60 text-xs font-semibold transition active:scale-95 flex items-center gap-1.5 shadow">
         <span>🔄</span>

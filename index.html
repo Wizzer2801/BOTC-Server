@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Blood on the Clocktower - Town Square Portal</title>
   <script src="vendor/tailwindcss.js"></script>
+  <script src="botc_data.js?v=24"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -33,6 +34,10 @@
 
   <!-- Main Portal Card -->
   <main class="w-full max-w-3xl bg-stone-900/90 border border-stone-800 rounded-2xl p-6 sm:p-8 shadow-2xl text-center relative my-6">
+    <button type="button" data-theme-toggle class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-stone-950 hover:bg-stone-800 text-stone-300 border border-stone-700/80 text-xs font-semibold transition active:scale-95 flex items-center gap-1 shadow">
+      <span data-theme-icon>📜</span>
+      <span data-theme-text class="hidden sm:inline">Parchment</span>
+    </button>
     <!-- Top Decorative Crest -->
     <div class="mx-auto mb-4 w-14 h-14 rounded-2xl bg-rose-950/90 border border-rose-700/70 flex items-center justify-center text-2xl shadow-lg shadow-rose-950/50">
       🩸
@@ -196,15 +201,15 @@
             <span>📦</span>
             <span>Self-Hosted Application Bundle</span>
           </div>
-          <button id="openDownloadModalBtn" type="button" class="w-full text-left group p-3.5 rounded-xl bg-gradient-to-r from-sky-950/60 via-stone-950/90 to-indigo-950/60 hover:from-sky-900/60 hover:to-indigo-900/60 border border-sky-800/70 hover:border-sky-500 transition flex items-center justify-between shadow-md active:scale-[0.99] cursor-pointer">
-            <div class="flex items-center gap-3 min-w-0">
-              <span class="text-xl">📦</span>
+          <button id="openDownloadModalBtn" type="button" class="w-full text-left group p-3.5 rounded-xl bg-gradient-to-r from-sky-950/60 via-stone-950/90 to-indigo-950/60 hover:from-sky-900/60 hover:to-indigo-900/60 border border-sky-800/70 hover:border-sky-500 transition flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-md active:scale-[0.99] cursor-pointer">
+            <div class="flex items-start sm:items-center gap-3 min-w-0">
+              <span class="text-xl shrink-0">📦</span>
               <div class="min-w-0">
-                <div class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-sky-300 transition-colors truncate">Download BOTC-App (.zip) &amp; System Requirements</div>
-                <div class="text-[10px] text-stone-300">Complete offline &amp; online web package with PHP sync &amp; bundled vendor libraries</div>
+                <div class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-sky-300 transition-colors leading-snug">Download BOTC-App (.zip) &amp; System Requirements</div>
+                <div class="text-[10px] text-stone-300 mt-0.5 leading-relaxed">Complete offline &amp; online web package with PHP sync &amp; bundled vendor libraries</div>
               </div>
             </div>
-            <span class="text-sky-400 group-hover:text-sky-200 group-hover:translate-x-1 transition-all text-xs font-bold ml-2 whitespace-nowrap">View &amp; Download →</span>
+            <span class="text-sky-400 group-hover:text-sky-200 group-hover:translate-x-1 transition-all text-xs font-bold shrink-0 self-end sm:self-auto whitespace-nowrap">View &amp; Download →</span>
           </button>
         </div>
       </div>

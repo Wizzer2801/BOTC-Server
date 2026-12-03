@@ -1643,7 +1643,7 @@ window.initBotcDashboard = function(opts = {}) {
     storageKey = 'botc_dashboard_layout_v1',
     pageKey = '',
     column = 12,
-    columnOpts = { breakpoints: [{ w: 768, c: 1 }] },
+    columnOpts = { layout: 'moveScale', breakpoints: [{ w: 960, c: 1 }, { w: 1200, c: 2 }] },
     circleSelector = '#stageViewport',
     onCircleResize = null,
     resetBtnId = 'resetLayoutBtn',
@@ -1667,6 +1667,28 @@ window.initBotcDashboard = function(opts = {}) {
         overflow: hidden;
         inset: 0 !important;
         touch-action: pan-y;
+      }
+      .grid-stack.gs-1 {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0.75rem !important;
+        height: auto !important;
+      }
+      .grid-stack.gs-1 > .grid-stack-item {
+        position: relative !important;
+        top: auto !important;
+        left: auto !important;
+        width: 100% !important;
+        height: auto !important;
+      }
+      .grid-stack.gs-1 > .grid-stack-item > .grid-stack-item-content {
+        position: relative !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      .grid-stack.gs-1 #stageViewport,
+      .grid-stack.gs-1 #phoneCircleViewport {
+        min-height: 360px;
       }
       .botc-drag-handle { cursor: grab; user-select: none; touch-action: none; }
       .botc-drag-handle:active { cursor: grabbing; }
@@ -1911,6 +1933,12 @@ window.initBotcDashboard = function(opts = {}) {
     lockBtn.addEventListener('click', () => applyLockState(!isLocked, true));
   }
 
+  window.addEventListener('orientationchange', () => {
+    setTimeout(() => {
+      if (typeof onCircleResize === 'function') onCircleResize();
+    }, 180);
+  });
+
   return grid;
 };
 
@@ -2011,4 +2039,181 @@ window.botcRoomAuth = (function() {
   }
 
   return { getToken, setToken, syncUrl, promptUnlock };
+})();
+
+// Shared Parchment Light / Dark Theme Toggle (E-Ink & Daylight Friendly)
+window.botcTheme = (function() {
+  const THEME_KEY = 'botc_theme_v1';
+
+  function injectStyles() {
+    if (document.getElementById('botc-parchment-theme-css')) return;
+    const style = document.createElement('style');
+    style.id = 'botc-parchment-theme-css';
+    style.textContent = `
+      html.botc-parchment,
+      html.botc-parchment body {
+        background-color: #f4ebd9 !important;
+        color: #1c1917 !important;
+      }
+      html.botc-parchment .glow-backdrop,
+      html.botc-parchment [class*="bg-[radial-gradient"] {
+        opacity: 0.12 !important;
+      }
+      html.botc-parchment [class*="bg-stone-950"] {
+        background-color: #efe4ce !important;
+      }
+      html.botc-parchment [class*="bg-stone-900"] {
+        background-color: #fbf6ec !important;
+      }
+      html.botc-parchment [class*="bg-stone-800"] {
+        background-color: #e8dac0 !important;
+      }
+      html.botc-parchment [class*="border-stone-800"],
+      html.botc-parchment [class*="border-stone-700"] {
+        border-color: #c2ae8a !important;
+      }
+      html.botc-parchment .text-white,
+      html.botc-parchment [class*="text-stone-100"],
+      html.botc-parchment [class*="text-stone-200"] {
+        color: #1c1917 !important;
+      }
+      html.botc-parchment [class*="text-stone-300"] {
+        color: #292524 !important;
+      }
+      html.botc-parchment [class*="text-stone-400"],
+      html.botc-parchment [class*="text-stone-500"] {
+        color: #57534e !important;
+      }
+      html.botc-parchment input,
+      html.botc-parchment select,
+      html.botc-parchment textarea {
+        background-color: #fffdf8 !important;
+        color: #1c1917 !important;
+        border-color: #a89474 !important;
+      }
+      html.botc-parchment [class*="bg-rose-950"],
+      html.botc-parchment [class*="bg-red-950"],
+      html.botc-parchment [class*="bg-rose-900"] {
+        background-color: #fde8ea !important;
+        border-color: #be123c !important;
+      }
+      html.botc-parchment [class*="text-rose-100"],
+      html.botc-parchment [class*="text-rose-200"],
+      html.botc-parchment [class*="text-rose-300"],
+      html.botc-parchment [class*="text-rose-400"],
+      html.botc-parchment [class*="text-red-100"],
+      html.botc-parchment [class*="text-red-300"] {
+        color: #881337 !important;
+      }
+      html.botc-parchment [class*="bg-purple-950"],
+      html.botc-parchment [class*="bg-purple-900"] {
+        background-color: #f3e8ff !important;
+        border-color: #7e22ce !important;
+      }
+      html.botc-parchment [class*="text-purple-100"],
+      html.botc-parchment [class*="text-purple-200"],
+      html.botc-parchment [class*="text-purple-300"],
+      html.botc-parchment [class*="text-purple-400"] {
+        color: #581c87 !important;
+      }
+      html.botc-parchment [class*="bg-indigo-950"],
+      html.botc-parchment [class*="bg-indigo-900"] {
+        background-color: #e0e7ff !important;
+        border-color: #4338ca !important;
+      }
+      html.botc-parchment [class*="text-indigo-100"],
+      html.botc-parchment [class*="text-indigo-200"],
+      html.botc-parchment [class*="text-indigo-300"],
+      html.botc-parchment [class*="text-indigo-400"] {
+        color: #312e81 !important;
+      }
+      html.botc-parchment [class*="bg-emerald-950"],
+      html.botc-parchment [class*="bg-emerald-900"],
+      html.botc-parchment [class*="bg-emerald-800"] {
+        background-color: #dcfce7 !important;
+        border-color: #15803d !important;
+      }
+      html.botc-parchment [class*="text-emerald-100"],
+      html.botc-parchment [class*="text-emerald-200"],
+      html.botc-parchment [class*="text-emerald-300"],
+      html.botc-parchment [class*="text-emerald-400"] {
+        color: #14532d !important;
+      }
+      html.botc-parchment [class*="bg-amber-950"],
+      html.botc-parchment [class*="bg-amber-900"] {
+        background-color: #fef3c7 !important;
+        border-color: #b45309 !important;
+      }
+      html.botc-parchment [class*="text-amber-100"],
+      html.botc-parchment [class*="text-amber-200"],
+      html.botc-parchment [class*="text-amber-300"],
+      html.botc-parchment [class*="text-amber-400"] {
+        color: #78350f !important;
+      }
+      html.botc-parchment [class*="bg-sky-950"],
+      html.botc-parchment [class*="bg-blue-950"],
+      html.botc-parchment [class*="bg-cyan-950"] {
+        background-color: #e0f2fe !important;
+        border-color: #0369a1 !important;
+      }
+      html.botc-parchment [class*="text-sky-200"],
+      html.botc-parchment [class*="text-sky-300"],
+      html.botc-parchment [class*="text-blue-200"],
+      html.botc-parchment [class*="text-blue-300"],
+      html.botc-parchment [class*="text-cyan-200"],
+      html.botc-parchment [class*="text-cyan-300"] {
+        color: #0c4a6e !important;
+      }
+      html.botc-parchment [class*="bg-gradient-to-r"] {
+        background-image: none !important;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function isParchment() {
+    try { return localStorage.getItem(THEME_KEY) === 'parchment'; } catch (e) { return false; }
+  }
+
+  function updateButtons(parchment) {
+    document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
+      const iconEl = btn.querySelector('[data-theme-icon]');
+      const textEl = btn.querySelector('[data-theme-text]');
+      if (iconEl) iconEl.textContent = parchment ? '🌙' : '📜';
+      else btn.textContent = parchment ? '🌙' : '📜';
+      if (textEl) textEl.textContent = parchment ? 'Dark' : 'Parchment';
+      btn.title = parchment ? 'Switch back to Dark mode' : 'Switch to Light Parchment mode (e-ink friendly)';
+    });
+  }
+
+  function apply(mode) {
+    injectStyles();
+    const parchment = mode ? (mode === 'parchment') : isParchment();
+    document.documentElement.classList.toggle('botc-parchment', parchment);
+    updateButtons(parchment);
+  }
+
+  function toggle() {
+    const next = isParchment() ? 'dark' : 'parchment';
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    apply(next);
+  }
+
+  function bindAll() {
+    apply();
+    document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
+      if (btn.dataset.themeBound) return;
+      btn.dataset.themeBound = '1';
+      btn.addEventListener('click', toggle);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    apply();
+    document.addEventListener('DOMContentLoaded', bindAll);
+  } else {
+    bindAll();
+  }
+
+  return { apply, toggle, isParchment };
 })();
