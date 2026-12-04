@@ -3673,6 +3673,7 @@
         globalScriptSelect.addEventListener('change', (e) => {
           state.script = e.target.value;
           populateShowCardRoleDropdown();
+          updateCalculations();
           renderDemonBluffs();
           renderRoster();
           renderNightOrder();

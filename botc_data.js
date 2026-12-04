@@ -2188,8 +2188,16 @@ window.botcTheme = (function() {
       }
       html.botc-parchment [class*="text-amber-100"],
       html.botc-parchment [class*="text-amber-200"],
+      html.botc-parchment [class*="bg-yellow-950"] {
+        background-color: #fef3c7 !important;
+        border-color: #b45309 !important;
+      }
+      html.botc-parchment [class*="text-amber-100"],
+      html.botc-parchment [class*="text-amber-200"],
       html.botc-parchment [class*="text-amber-300"],
       html.botc-parchment [class*="text-amber-400"],
+      html.botc-parchment [class*="text-yellow-100"],
+      html.botc-parchment [class*="text-yellow-200"],
       html.botc-parchment [class*="text-yellow-300"] {
         color: #78350f !important;
       }
