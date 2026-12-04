@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Storyteller Grimoire Manual | Blood on the Clocktower</title>
   <script src="vendor/tailwindcss.js"></script>
+  <script src="botc_data.js?v=25"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -82,6 +83,10 @@
     </div>
 
     <div class="flex items-center gap-2 flex-wrap">
+      <button type="button" data-theme-toggle title="Switch to Light Parchment mode (e-ink friendly)" class="px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-stone-200 border border-stone-700 text-xs font-bold transition active:scale-95 flex items-center gap-1.5 shadow">
+        <span data-theme-icon>📜</span>
+        <span data-theme-text>Parchment</span>
+      </button>
       <a href="botc_guide.html" class="px-3.5 py-2 rounded-xl bg-amber-950/90 hover:bg-amber-900 text-amber-100 border border-amber-700 text-xs font-bold transition active:scale-95 flex items-center gap-1.5 shadow">
         <span>✨</span>
         <span>Features &amp; Changes</span>
@@ -205,7 +210,7 @@
               <div class="flex items-start gap-2.5"><span class="legend-num">2</span><div><strong class="text-amber-200">🔒 Password Checkbox (Optional):</strong> Check this box to pop up the password tile and lock the room so uninvited players cannot view or join without the password. Shows <strong>🔒 Protected</strong> once active.</div></div>
               <div class="flex items-start gap-2.5"><span class="legend-num">3</span><div><strong class="text-stone-100">🎲 New &amp; Copy Link:</strong> Click <strong>🎲 New</strong> to generate a fresh random room code, or <strong>Copy</strong> to copy the direct shareable portal URL (<code>?room=...</code>) for your players.</div></div>
               <div class="flex items-start gap-2.5"><span class="legend-num">4</span><div><strong class="text-emerald-300">Live Active Rooms (10-Min Auto-Purge):</strong> Shows all games currently active on the server across any network—marked <strong>🔒</strong> if password-protected or <strong>🔓</strong> if open, along with connected player/phone counts. Refreshes live every 15s (full page refresh every 10m), and inactive rooms expire automatically after 10 minutes.</div></div>
-              <div class="flex items-start gap-2.5"><span class="legend-num">5</span><div><strong class="text-rose-300">Primary Launchers:</strong> Open <strong>📺 Main Display</strong> (TV/shared screen), <strong>📱 Player Phone</strong> (personal companion), or <strong>📖 Storyteller Grimoire</strong> (full secret control) directly in the selected room.</div></div>
+              <div class="flex items-start gap-2.5"><span class="legend-num">5</span><div><strong class="text-rose-300">Primary Launchers, Theme &amp; Android APK:</strong> Open <strong>📺 Main Display</strong> (TV/shared screen), <strong>📱 Player Phone</strong> (personal companion), or <strong>📖 Storyteller Grimoire</strong> (full secret control) directly in the selected room. Use the top-right <strong>📜 / 🌙</strong> toggle to switch between Dark and Light Parchment modes, or grab the standalone <strong>Android App (BOTC-Server.apk)</strong> in the download section below.</div></div>
             </div>
           </div>
         </div>
@@ -362,8 +367,8 @@
 
         <div class="lg:col-span-6 space-y-2.5 text-xs">
           <div class="p-3.5 rounded-xl bg-stone-950/80 border border-stone-800 space-y-2.5">
-            <div class="flex items-start gap-2.5"><span class="legend-num">1</span><div><strong class="text-purple-300">Grimoire Circle / Characters Switch:</strong> Toggle between the Town Square circle of seats and the full character reference sheet for the current script.</div></div>
-            <div class="flex items-start gap-2.5"><span class="legend-num">2</span><div><strong class="text-purple-200">Storyteller (Top of Grimoire):</strong> Marks the Storyteller's physical seat at the top of the circle; Seat 1 sits immediately to your left clockwise.</div></div>
+            <div class="flex items-start gap-2.5"><span class="legend-num">1</span><div><strong class="text-purple-300">Circle Zoom (<code>➖ / 100% / ➕</code>) &amp; Grimoire Circle / Characters Switch:</strong> Zoom seat cards in or out (<code>50%–150%</code>, auto-scaled for 5–15+ players), or toggle between the Town Square circle and the full character reference sheet.</div></div>
+            <div class="flex items-start gap-2.5"><span class="legend-num">2</span><div><strong class="text-purple-200">Top of Circle (Storyteller Position):</strong> The opening at the top center marks the Storyteller's seat; Seat 1 sits immediately to your left clockwise.</div></div>
             <div class="flex items-start gap-2.5"><span class="legend-num">3</span><div><strong class="text-amber-300">+🏷️ Reminder Token Button:</strong> Opens the token picker for that seat (<em>🧪 Poisoned</em>, <em>🍺 Drunk</em>, <em>🛡️ Protected</em>, <em>🎭 Mad</em>, <em>🧙‍♀️ Cursed</em>, <em>🎯 Red Herring</em>, or custom text).</div></div>
             <div class="flex items-start gap-2.5"><span class="legend-num">4</span><div><strong class="text-rose-300">Secret Role &amp; Alignment Pill:</strong> Click to manually assign or edit a seat's role, alignment (Good/Evil), or <em>Drunk/Marionette/Pixie</em> believed role.</div></div>
             <div class="flex items-start gap-2.5"><span class="legend-num">5</span><div><strong class="text-emerald-300">❤️ Alive &amp; 👻 Vote Toggles:</strong> Tap <strong>Alive</strong> to cycle <em>Alive → Executed → Night Kill</em> (night-killing <em>Banshee</em> auto-attaches <code>📢 Banshee: Has Ability</code>); tap <strong>Vote</strong> to mark a dead player's ghost vote as spent or restored. During <strong>3. Noms</strong> with an active nomination, dead/Banshee seats also show Storyteller vote override buttons (<strong>✋ Vote</strong> / <strong>🕊️ Vote 2x</strong>).</div></div>
@@ -633,8 +638,8 @@
 
         <div class="lg:col-span-6 space-y-2.5 text-xs">
           <div class="p-3.5 rounded-xl bg-stone-950/80 border border-stone-800 space-y-2.5">
-            <div class="flex items-start gap-2.5"><span class="legend-num">1</span><div><strong class="text-rose-300">Town Circle / Characters Switch:</strong> Toggle between the live Town Circle and the public script character sheet for players to read abilities on the big screen.</div></div>
-            <div class="flex items-start gap-2.5"><span class="legend-num">2</span><div><strong class="text-indigo-300">Storyteller Facing Town:</strong> Anchors Seat 1 clockwise from the Storyteller's left so the TV matches the physical room.</div></div>
+            <div class="flex items-start gap-2.5"><span class="legend-num">1</span><div><strong class="text-rose-300">Circle Zoom (<code>➖ / 100% / ➕</code>) &amp; Town Circle / Characters Switch:</strong> Zoom seat cards in or out (<code>50%–150%</code>, auto-scaled for larger games), or toggle between the live Town Circle and the public script character sheet.</div></div>
+            <div class="flex items-start gap-2.5"><span class="legend-num">2</span><div><strong class="text-indigo-300">Top of Circle (Storyteller Position):</strong> Seat 1 starts clockwise from the Storyteller's left at the top opening so the TV matches the physical room.</div></div>
             <div class="flex items-start gap-2.5"><span class="legend-num">3</span><div><strong class="text-emerald-300">Public Seat Card:</strong> Shows each player's claimed name, alive/dead status, and ghost vote token—never secret roles unless the Storyteller presses <em>Reveal</em>.</div></div>
             <div class="flex items-start gap-2.5"><span class="legend-num">4</span><div><strong class="text-amber-300">Center Voting Card (<code>Clear Block</code>):</strong> During <em>3. Noms</em>, displays who is nominated, who nominated them, live vote tallies, <em>On The Block</em> leader, <em>Riot</em> prompts, and <em>Boomdandy</em> countdowns.</div></div>
           </div>

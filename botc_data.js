@@ -2144,8 +2144,14 @@ window.botcTheme = (function() {
       html.botc-parchment [class*="text-rose-300"],
       html.botc-parchment [class*="text-rose-400"],
       html.botc-parchment [class*="text-red-100"],
-      html.botc-parchment [class*="text-red-300"] {
+      html.botc-parchment [class*="text-red-200"],
+      html.botc-parchment [class*="text-red-300"],
+      html.botc-parchment [class*="text-red-400"] {
         color: #881337 !important;
+      }
+      html.botc-parchment [class*="bg-red-900"] {
+        background-color: #fde8ea !important;
+        border-color: #be123c !important;
       }
       html.botc-parchment [class*="bg-purple-950"],
       html.botc-parchment [class*="bg-purple-900"] {
@@ -2171,24 +2177,23 @@ window.botcTheme = (function() {
       }
       html.botc-parchment [class*="bg-emerald-950"],
       html.botc-parchment [class*="bg-emerald-900"],
-      html.botc-parchment [class*="bg-emerald-800"] {
+      html.botc-parchment [class*="bg-emerald-800"],
+      html.botc-parchment [class*="bg-teal-950"] {
         background-color: #dcfce7 !important;
         border-color: #15803d !important;
       }
       html.botc-parchment [class*="text-emerald-100"],
       html.botc-parchment [class*="text-emerald-200"],
       html.botc-parchment [class*="text-emerald-300"],
-      html.botc-parchment [class*="text-emerald-400"] {
+      html.botc-parchment [class*="text-emerald-400"],
+      html.botc-parchment [class*="text-teal-200"],
+      html.botc-parchment [class*="text-teal-300"] {
         color: #14532d !important;
       }
       html.botc-parchment [class*="bg-amber-950"],
-      html.botc-parchment [class*="bg-amber-900"] {
-        background-color: #fef3c7 !important;
-        border-color: #b45309 !important;
-      }
-      html.botc-parchment [class*="text-amber-100"],
-      html.botc-parchment [class*="text-amber-200"],
-      html.botc-parchment [class*="bg-yellow-950"] {
+      html.botc-parchment [class*="bg-amber-900"],
+      html.botc-parchment [class*="bg-yellow-950"],
+      html.botc-parchment [class*="bg-orange-950"] {
         background-color: #fef3c7 !important;
         border-color: #b45309 !important;
       }
@@ -2198,7 +2203,9 @@ window.botcTheme = (function() {
       html.botc-parchment [class*="text-amber-400"],
       html.botc-parchment [class*="text-yellow-100"],
       html.botc-parchment [class*="text-yellow-200"],
-      html.botc-parchment [class*="text-yellow-300"] {
+      html.botc-parchment [class*="text-yellow-300"],
+      html.botc-parchment [class*="text-orange-200"],
+      html.botc-parchment [class*="text-orange-300"] {
         color: #78350f !important;
       }
       html.botc-parchment [class*="bg-sky-950"],
@@ -2207,13 +2214,30 @@ window.botcTheme = (function() {
         background-color: #e0f2fe !important;
         border-color: #0369a1 !important;
       }
+      html.botc-parchment [class*="text-sky-100"],
       html.botc-parchment [class*="text-sky-200"],
       html.botc-parchment [class*="text-sky-300"],
+      html.botc-parchment [class*="text-sky-400"],
+      html.botc-parchment [class*="text-blue-100"],
       html.botc-parchment [class*="text-blue-200"],
       html.botc-parchment [class*="text-blue-300"],
+      html.botc-parchment [class*="text-blue-400"],
+      html.botc-parchment [class*="text-cyan-100"],
       html.botc-parchment [class*="text-cyan-200"],
-      html.botc-parchment [class*="text-cyan-300"] {
+      html.botc-parchment [class*="text-cyan-300"],
+      html.botc-parchment [class*="text-cyan-400"] {
         color: #0c4a6e !important;
+      }
+      html.botc-parchment .almanac-list li,
+      html.botc-parchment .almanac-prose p {
+        color: #292524 !important;
+      }
+      html.botc-parchment .almanac-prose strong {
+        color: #78350f !important;
+      }
+      html.botc-parchment .almanac-prose i,
+      html.botc-parchment .almanac-prose em {
+        color: #57534e !important;
       }
       html.botc-parchment [class*="bg-gradient-to-r"] {
         background-image: none !important;
