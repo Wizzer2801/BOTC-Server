@@ -17,9 +17,6 @@ No external SDKs are required on Windows 10/11 (uses the built-in .NET Framework
 powershell -ExecutionPolicy Bypass -File win_exe\build_exe.ps1
 ```
 
-## Code Signing Policy
-Free code signing provided by [SignPath.io](https://signpath.io), using a certificate by [SignPath Foundation](https://signpath.org).
-
 ## Privacy Policy
 This program does not transfer any information to other networked systems unless specifically requested by the user (e.g., connecting players/displays over your local network or an explicitly configured sync endpoint). All game state in `BOTC-Server.exe` stays in memory on your machine and is discarded when the server stops.
 
