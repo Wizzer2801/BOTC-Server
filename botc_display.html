@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noai, noimageai">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BOTC-Display - Blood on the Clocktower</title>
   <script src="vendor/tailwindcss.js"></script>
@@ -46,7 +47,7 @@
 <body class="bg-stone-950 text-stone-200 min-h-screen xl:h-screen xl:overflow-hidden flex flex-col p-2.5 sm:p-4 selection:bg-rose-900 selection:text-white">
 
   <!-- TOP APP BAR -->
-  <header class="flex items-center justify-between pb-2 border-b border-stone-800/80 mb-2 flex-shrink-0">
+  <header class="flex items-center justify-between pb-2 border-b border-stone-800/80 mb-2 flex-shrink-0 flex-wrap gap-2">
     <div class="flex items-center gap-2.5">
       <a id="portalHomeLink" href="index.html" title="Return to Portal Index" class="w-8 h-8 rounded-lg bg-rose-950/80 hover:bg-rose-900 border border-rose-700/60 hover:border-rose-500 flex items-center justify-center text-rose-400 font-bold shadow-inner transition active:scale-95">
         🩸
@@ -63,7 +64,7 @@
     </div>
 
     <!-- Quick Utilities & Global Script Selector -->
-    <div class="flex items-center gap-2 flex-wrap">
+    <div class="flex items-center gap-2 flex-wrap w-full sm:w-auto">
       <!-- Direct Link / Connect Phones Button -->
       <button id="shareRoomBtn" class="px-2.5 py-1 rounded-lg bg-indigo-950 hover:bg-indigo-900 text-indigo-300 border border-indigo-700/80 text-xs font-semibold transition active:scale-95 flex items-center gap-1.5 shadow">
         <span>📱</span>

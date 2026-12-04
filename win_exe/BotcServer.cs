@@ -1,12 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.IO;
 using System.IO.Compression;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
@@ -40,42 +42,205 @@ namespace BotcStandaloneServer
         }
     }
 
+    internal static class UiDraw
+    {
+        public static GraphicsPath RoundedRect(Rectangle bounds, int radius)
+        {
+            int d = radius * 2;
+            var path = new GraphicsPath();
+            if (radius <= 0) { path.AddRectangle(bounds); return path; }
+            path.AddArc(bounds.X, bounds.Y, d, d, 180, 90);
+            path.AddArc(bounds.Right - d, bounds.Y, d, d, 270, 90);
+            path.AddArc(bounds.Right - d, bounds.Bottom - d, d, d, 0, 90);
+            path.AddArc(bounds.X, bounds.Bottom - d, d, d, 90, 90);
+            path.CloseFigure();
+            return path;
+        }
+    }
+
+    internal sealed class RoundedCard : Panel
+    {
+        public int CornerRadius = 14;
+        public Color FillColor = Color.FromArgb(28, 25, 23);
+        public Color BorderColor = Color.FromArgb(56, 51, 48);
+
+        public RoundedCard()
+        {
+            DoubleBuffered = true;
+            BackColor = Color.Transparent;
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            var rect = new Rectangle(0, 0, Width - 1, Height - 1);
+            using (var path = UiDraw.RoundedRect(rect, CornerRadius))
+            using (var brush = new SolidBrush(FillColor))
+            using (var pen = new Pen(BorderColor, 1.2f))
+            {
+                e.Graphics.FillPath(brush, path);
+                e.Graphics.DrawPath(pen, path);
+            }
+            base.OnPaint(e);
+        }
+    }
+
+    internal sealed class RoundedPillButton : Button
+    {
+        public int CornerRadius = 12;
+        public Color PillBackColor = Color.FromArgb(159, 18, 57);
+        public Color PillHoverColor = Color.FromArgb(190, 18, 60);
+        public Color PillBorderColor = Color.FromArgb(225, 29, 72);
+        private bool _hover;
+
+        public RoundedPillButton()
+        {
+            FlatStyle = FlatStyle.Flat;
+            FlatAppearance.BorderSize = 0;
+            BackColor = Color.Transparent;
+            ForeColor = Color.White;
+            Cursor = Cursors.Hand;
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
+        }
+
+        protected override void OnMouseEnter(EventArgs e) { _hover = true; Invalidate(); base.OnMouseEnter(e); }
+        protected override void OnMouseLeave(EventArgs e) { _hover = false; Invalidate(); base.OnMouseLeave(e); }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            var parentBg = Parent != null ? Parent.BackColor : Color.FromArgb(18, 16, 15);
+            if (parentBg == Color.Transparent && Parent is RoundedCard) parentBg = ((RoundedCard)Parent).FillColor;
+            using (var bgBrush = new SolidBrush(parentBg))
+            {
+                e.Graphics.FillRectangle(bgBrush, ClientRectangle);
+            }
+            var rect = new Rectangle(1, 1, Width - 3, Height - 3);
+            using (var path = UiDraw.RoundedRect(rect, CornerRadius))
+            using (var fill = new SolidBrush(_hover ? PillHoverColor : PillBackColor))
+            using (var pen = new Pen(PillBorderColor, 1.2f))
+            {
+                e.Graphics.FillPath(fill, path);
+                e.Graphics.DrawPath(pen, path);
+            }
+            TextRenderer.DrawText(
+                e.Graphics,
+                Text,
+                Font,
+                ClientRectangle,
+                ForeColor,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis
+            );
+        }
+    }
+
+    internal sealed class ThemeToggleControl : Control
+    {
+        private bool _isParchment;
+        public event EventHandler Toggled;
+
+        public bool IsParchment
+        {
+            get { return _isParchment; }
+            set { _isParchment = value; Invalidate(); }
+        }
+
+        public ThemeToggleControl()
+        {
+            Size = new Size(216, 30);
+            Cursor = Cursors.Hand;
+            DoubleBuffered = true;
+            BackColor = Color.FromArgb(28, 25, 23);
+        }
+
+        protected override void OnClick(EventArgs e)
+        {
+            _isParchment = !_isParchment;
+            Invalidate();
+            if (Toggled != null) Toggled(this, EventArgs.Empty);
+            base.OnClick(e);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            var labelRect = new Rectangle(0, 0, Width - 52, Height);
+            string label = _isParchment ? "Default Theme: Parchment" : "Default Theme: Dark";
+            TextRenderer.DrawText(e.Graphics, label, Font, labelRect, Color.FromArgb(231, 229, 228), TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
+
+            var trackRect = new Rectangle(Width - 46, 4, 44, 22);
+            Color trackColor = _isParchment ? Color.FromArgb(217, 119, 6) : Color.FromArgb(68, 64, 60);
+            using (var trackPath = UiDraw.RoundedRect(trackRect, 11))
+            using (var trackBrush = new SolidBrush(trackColor))
+            {
+                e.Graphics.FillPath(trackBrush, trackPath);
+            }
+
+            int knobX = _isParchment ? trackRect.Right - 19 : trackRect.Left + 3;
+            var knobRect = new Rectangle(knobX, trackRect.Top + 3, 16, 16);
+            using (var knobBrush = new SolidBrush(Color.FromArgb(250, 245, 235)))
+            {
+                e.Graphics.FillEllipse(knobBrush, knobRect);
+            }
+        }
+    }
+
     internal sealed class ServerWindow : Form
     {
+        [DllImport("user32.dll", CharSet = CharSet.Auto)]
+        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+        private const int WM_SETICON = 0x0080;
+
         private readonly BotcHttpServer _server;
         private readonly Label _roomsLabel;
         private readonly System.Windows.Forms.Timer _uiTimer;
         private readonly NotifyIcon _trayIcon;
+        private readonly ThemeToggleControl _themeToggle;
         private readonly string _localUrl;
         private readonly string _lanUrl;
+        private readonly string _themePrefPath;
         private bool _trayTipShown;
 
         public ServerWindow(BotcHttpServer server)
         {
             _server = server;
-            Text = "Blood on the Clocktower - Server Status";
-            FormBorderStyle = FormBorderStyle.FixedDialog;
+            _themePrefPath = Path.Combine(Path.GetTempPath(), "botc_exe_theme.txt");
+
+            Text = "Blood on the Clocktower - Standalone Server";
+            FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
-            ClientSize = new Size(470, 250);
-            BackColor = Color.FromArgb(24, 21, 20);
+            ClientSize = new Size(570, 445);
+            BackColor = Color.FromArgb(18, 16, 15);
             ForeColor = Color.FromArgb(231, 229, 228);
             Font = new Font("Segoe UI", 9.5f);
 
             Icon appIcon = null;
             try { appIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
-            if (appIcon != null) Icon = appIcon;
+            if (appIcon != null)
+            {
+                Icon = appIcon;
+                HandleCreated += delegate
+                {
+                    try
+                    {
+                        SendMessage(Handle, WM_SETICON, (IntPtr)0, appIcon.Handle);
+                        SendMessage(Handle, WM_SETICON, (IntPtr)1, appIcon.Handle);
+                    }
+                    catch { }
+                };
+            }
 
             _localUrl = "http://localhost:" + _server.Port + "/";
             string lanIp = BotcHttpServer.GetLocalLanIp();
             _lanUrl = "http://" + (string.IsNullOrEmpty(lanIp) ? "localhost" : lanIp) + ":" + _server.Port + "/";
 
             var trayMenu = new ContextMenuStrip();
-            trayMenu.Items.Add("Open App Window", null, delegate { LaunchAppWindow(_localUrl); });
+            trayMenu.Items.Add("Open Town Square Portal", null, delegate { LaunchAppWindow(GetPortalUrl()); });
             trayMenu.Items.Add("Copy Wi-Fi URL", null, delegate { try { Clipboard.SetText(_lanUrl); } catch { } });
             trayMenu.Items.Add("Restore Status Window", null, delegate { RestoreFromTray(); });
             trayMenu.Items.Add(new ToolStripSeparator());
-            trayMenu.Items.Add("Stop Server & Exit", null, delegate { Close(); });
+            trayMenu.Items.Add("Stop/Exit Server", null, delegate { Close(); });
 
             _trayIcon = new NotifyIcon
             {
@@ -86,98 +251,241 @@ namespace BotcStandaloneServer
             };
             _trayIcon.DoubleClick += delegate { RestoreFromTray(); };
 
+            // Header
+            var headerBadge = new PictureBox
+            {
+                Size = new Size(38, 38),
+                Location = new Point(22, 18),
+                SizeMode = PictureBoxSizeMode.Zoom,
+                Image = appIcon != null ? appIcon.ToBitmap() : null
+            };
+            Controls.Add(headerBadge);
+
             var title = new Label
             {
-                Text = "Blood on the Clocktower - Standalone Server",
-                Font = new Font("Segoe UI", 11.5f, FontStyle.Bold),
-                ForeColor = Color.FromArgb(251, 191, 36),
-                Location = new Point(18, 16),
+                Text = "BLOOD ON THE CLOCKTOWER",
+                Font = new Font("Georgia", 13.5f, FontStyle.Bold),
+                ForeColor = Color.FromArgb(253, 230, 138),
+                Location = new Point(68, 16),
                 AutoSize = true
             };
             Controls.Add(title);
 
             var sub = new Label
             {
-                Text = "Running in memory. Minimize to send to System Tray; Close to stop.",
+                Text = "Standalone Local Server  •  Minimize to send to System Tray",
+                Font = new Font("Segoe UI", 9f),
                 ForeColor = Color.FromArgb(168, 162, 158),
-                Location = new Point(18, 44),
+                Location = new Point(70, 41),
                 AutoSize = true
             };
             Controls.Add(sub);
 
-            var localLbl = new Label
+            // Card 1: Server Status & Addresses
+            var statusCard = new RoundedCard
+            {
+                Location = new Point(22, 74),
+                Size = new Size(526, 136),
+                FillColor = Color.FromArgb(28, 25, 23),
+                BorderColor = Color.FromArgb(76, 29, 36)
+            };
+            Controls.Add(statusCard);
+
+            statusCard.Controls.Add(new Label
+            {
+                Text = "SERVER STATUS & ADDRESSES",
+                UseMnemonic = false,
+                Font = new Font("Segoe UI", 8f, FontStyle.Bold),
+                ForeColor = Color.FromArgb(251, 191, 36),
+                Location = new Point(16, 12),
+                AutoSize = true,
+                BackColor = Color.FromArgb(28, 25, 23)
+            });
+
+            statusCard.Controls.Add(new Label
             {
                 Text = "This PC:  " + _localUrl,
-                Location = new Point(18, 82),
-                AutoSize = true
-            };
-            Controls.Add(localLbl);
+                ForeColor = Color.FromArgb(214, 211, 209),
+                Location = new Point(16, 36),
+                AutoSize = true,
+                BackColor = Color.FromArgb(28, 25, 23)
+            });
 
-            var lanLbl = new Label
+            var lanPill = new RoundedCard
+            {
+                Location = new Point(16, 62),
+                Size = new Size(396, 34),
+                CornerRadius = 10,
+                FillColor = Color.FromArgb(16, 42, 34),
+                BorderColor = Color.FromArgb(4, 120, 87)
+            };
+            lanPill.Controls.Add(new Label
             {
                 Text = "Wi-Fi / Phones:  " + _lanUrl,
                 Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(110, 231, 183),
-                Location = new Point(18, 108),
-                AutoSize = true
+                Location = new Point(12, 7),
+                AutoSize = true,
+                BackColor = Color.FromArgb(16, 42, 34)
+            });
+            statusCard.Controls.Add(lanPill);
+
+            var copyBtn = new RoundedPillButton
+            {
+                Text = "Copy",
+                Location = new Point(422, 62),
+                Size = new Size(88, 34),
+                CornerRadius = 10,
+                Font = new Font("Segoe UI", 9f, FontStyle.Bold),
+                PillBackColor = Color.FromArgb(48, 43, 40),
+                PillHoverColor = Color.FromArgb(68, 62, 58),
+                PillBorderColor = Color.FromArgb(95, 88, 82)
             };
-            Controls.Add(lanLbl);
+            copyBtn.Click += delegate
+            {
+                try
+                {
+                    Clipboard.SetText(_lanUrl);
+                    copyBtn.Text = "Copied!";
+                    var resetTimer = new System.Windows.Forms.Timer { Interval = 1400 };
+                    resetTimer.Tick += delegate
+                    {
+                        resetTimer.Stop();
+                        resetTimer.Dispose();
+                        copyBtn.Text = "Copy";
+                    };
+                    resetTimer.Start();
+                }
+                catch { }
+            };
+            statusCard.Controls.Add(copyBtn);
 
             _roomsLabel = new Label
             {
-                Text = "Active Rooms: 0   |   Loaded Assets: " + _server.AssetCount,
-                ForeColor = Color.FromArgb(214, 211, 209),
-                Location = new Point(18, 140),
-                AutoSize = true
+                Text = "● Server Running   |   Active Rooms: 0   |   Assets Indexed: " + _server.AssetCount,
+                Font = new Font("Segoe UI", 8.5f),
+                ForeColor = Color.FromArgb(168, 162, 158),
+                Location = new Point(16, 106),
+                AutoSize = true,
+                BackColor = Color.FromArgb(28, 25, 23)
             };
-            Controls.Add(_roomsLabel);
+            statusCard.Controls.Add(_roomsLabel);
 
-            var openBtn = new Button
+            // Middle Row: Left = Quick Options, Right = How to Host (3 Steps)
+            var optionsCard = new RoundedCard
             {
-                Text = "Open App Window",
-                Location = new Point(18, 185),
-                Size = new Size(135, 34),
-                BackColor = Color.FromArgb(159, 18, 57),
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat
+                Location = new Point(22, 224),
+                Size = new Size(254, 144),
+                FillColor = Color.FromArgb(28, 25, 23),
+                BorderColor = Color.FromArgb(56, 51, 48)
             };
-            openBtn.FlatAppearance.BorderSize = 0;
-            openBtn.Click += delegate { LaunchAppWindow(_localUrl); };
+            Controls.Add(optionsCard);
+
+            optionsCard.Controls.Add(new Label
+            {
+                Text = "QUICK OPTIONS",
+                Font = new Font("Segoe UI", 8f, FontStyle.Bold),
+                ForeColor = Color.FromArgb(251, 191, 36),
+                Location = new Point(16, 12),
+                AutoSize = true,
+                BackColor = Color.FromArgb(28, 25, 23)
+            });
+
+            bool savedParchment = false;
+            try
+            {
+                if (File.Exists(_themePrefPath))
+                {
+                    savedParchment = File.ReadAllText(_themePrefPath).Trim().Equals("parchment", StringComparison.OrdinalIgnoreCase);
+                }
+            }
+            catch { }
+
+            _themeToggle = new ThemeToggleControl
+            {
+                Location = new Point(16, 42),
+                Font = new Font("Segoe UI", 9f, FontStyle.Bold),
+                IsParchment = savedParchment
+            };
+            _themeToggle.Toggled += delegate
+            {
+                try { File.WriteAllText(_themePrefPath, _themeToggle.IsParchment ? "parchment" : "dark"); } catch { }
+            };
+            optionsCard.Controls.Add(_themeToggle);
+
+            optionsCard.Controls.Add(new Label
+            {
+                Text = "Choose the theme applied when\nlaunching the Town Square Portal.",
+                Font = new Font("Segoe UI", 8.5f),
+                ForeColor = Color.FromArgb(168, 162, 158),
+                Location = new Point(16, 84),
+                Size = new Size(222, 42),
+                BackColor = Color.FromArgb(28, 25, 23)
+            });
+
+            var guideCard = new RoundedCard
+            {
+                Location = new Point(290, 224),
+                Size = new Size(258, 144),
+                FillColor = Color.FromArgb(28, 25, 23),
+                BorderColor = Color.FromArgb(56, 51, 48)
+            };
+            Controls.Add(guideCard);
+
+            guideCard.Controls.Add(new Label
+            {
+                Text = "HOW TO HOST (3 STEPS)",
+                Font = new Font("Segoe UI", 8f, FontStyle.Bold),
+                ForeColor = Color.FromArgb(147, 197, 253),
+                Location = new Point(16, 12),
+                AutoSize = true,
+                BackColor = Color.FromArgb(28, 25, 23)
+            });
+
+            guideCard.Controls.Add(new Label
+            {
+                Text = "1. Connect PC & phones to same Wi-Fi\n2. Click Open Town Square Portal below\n3. Share the Wi-Fi URL or QR code",
+                UseMnemonic = false,
+                Font = new Font("Segoe UI", 8.75f),
+                ForeColor = Color.FromArgb(214, 211, 209),
+                Location = new Point(16, 38),
+                Size = new Size(228, 86),
+                BackColor = Color.FromArgb(28, 25, 23)
+            });
+
+            // Bottom Action Bar
+            var openBtn = new RoundedPillButton
+            {
+                Text = "Open Town Square Portal →",
+                Location = new Point(22, 384),
+                Size = new Size(340, 42),
+                CornerRadius = 12,
+                Font = new Font("Segoe UI", 10f, FontStyle.Bold),
+                PillBackColor = Color.FromArgb(159, 18, 57),
+                PillHoverColor = Color.FromArgb(190, 18, 60),
+                PillBorderColor = Color.FromArgb(225, 29, 72)
+            };
+            openBtn.Click += delegate { LaunchAppWindow(GetPortalUrl()); };
             Controls.Add(openBtn);
 
-            var copyBtn = new Button
+            var stopBtn = new RoundedPillButton
             {
-                Text = "Copy Wi-Fi URL",
-                Location = new Point(165, 185),
-                Size = new Size(135, 34),
-                BackColor = Color.FromArgb(41, 37, 36),
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat
+                Text = "Stop/Exit Server",
+                Location = new Point(376, 384),
+                Size = new Size(172, 42),
+                CornerRadius = 12,
+                Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
+                PillBackColor = Color.FromArgb(52, 47, 45),
+                PillHoverColor = Color.FromArgb(74, 67, 64),
+                PillBorderColor = Color.FromArgb(95, 88, 82)
             };
-            copyBtn.FlatAppearance.BorderColor = Color.FromArgb(87, 83, 78);
-            copyBtn.Click += delegate
-            {
-                try { Clipboard.SetText(_lanUrl); } catch { }
-            };
-            Controls.Add(copyBtn);
-
-            var stopBtn = new Button
-            {
-                Text = "Stop Server",
-                Location = new Point(312, 185),
-                Size = new Size(135, 34),
-                BackColor = Color.FromArgb(68, 64, 60),
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat
-            };
-            stopBtn.FlatAppearance.BorderSize = 0;
             stopBtn.Click += delegate { Close(); };
             Controls.Add(stopBtn);
 
             _uiTimer = new System.Windows.Forms.Timer { Interval = 2000 };
             _uiTimer.Tick += delegate
             {
-                _roomsLabel.Text = "Active Rooms: " + _server.GetActiveRoomCount() + "   |   Loaded Assets: " + _server.AssetCount;
+                _roomsLabel.Text = "● Server Running   |   Active Rooms: " + _server.GetActiveRoomCount() + "   |   Assets Indexed: " + _server.AssetCount;
             };
             _uiTimer.Start();
 
@@ -185,6 +493,7 @@ namespace BotcStandaloneServer
             {
                 if (WindowState == FormWindowState.Minimized)
                 {
+                    _uiTimer.Stop();
                     ShowInTaskbar = false;
                     Hide();
                     if (!_trayTipShown)
@@ -194,11 +503,12 @@ namespace BotcStandaloneServer
                     }
                 }
             };
+        }
 
-            Shown += delegate
-            {
-                LaunchAppWindow(_localUrl);
-            };
+        private string GetPortalUrl()
+        {
+            string mode = (_themeToggle != null && _themeToggle.IsParchment) ? "parchment" : "dark";
+            return _localUrl + "index.html?theme=" + mode;
         }
 
         private void RestoreFromTray()
@@ -206,6 +516,7 @@ namespace BotcStandaloneServer
             Show();
             ShowInTaskbar = true;
             WindowState = FormWindowState.Normal;
+            if (_uiTimer != null) _uiTimer.Start();
             Activate();
         }
 
@@ -269,23 +580,25 @@ namespace BotcStandaloneServer
     internal sealed class BotcHttpServer
     {
         private const long ActiveTtlMs = 600000;
-        private readonly Dictionary<string, byte[]> _assets = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, string> _zipEntries = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, byte[]> _hotCache = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, RoomRecord> _rooms = new Dictionary<string, RoomRecord>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, LayoutRecord> _layouts = new Dictionary<string, LayoutRecord>(StringComparer.OrdinalIgnoreCase);
         private readonly object _syncLock = new object();
+        private readonly object _zipLock = new object();
         private TcpListener _listener;
         private Thread _acceptThread;
         private volatile bool _running;
 
         public int Port { get; private set; }
-        public int AssetCount { get { return _assets.Count; } }
+        public int AssetCount { get { return _zipEntries.Count; } }
 
         public BotcHttpServer()
         {
-            LoadEmbeddedZip();
+            IndexEmbeddedZip();
         }
 
-        private void LoadEmbeddedZip()
+        private void IndexEmbeddedZip()
         {
             var asm = Assembly.GetExecutingAssembly();
             using (var stream = asm.GetManifestResourceStream("BOTC-App.zip"))
@@ -297,14 +610,45 @@ namespace BotcStandaloneServer
                     {
                         if (string.IsNullOrEmpty(entry.Name)) continue;
                         string key = entry.FullName.Replace('\\', '/').TrimStart('/');
+                        _zipEntries[key] = entry.FullName;
+                    }
+                }
+            }
+        }
+
+        private bool TryGetAsset(string path, out byte[] data)
+        {
+            lock (_zipLock)
+            {
+                if (_hotCache.TryGetValue(path, out data)) return true;
+                string entryName;
+                if (!_zipEntries.TryGetValue(path, out entryName))
+                {
+                    data = null;
+                    return false;
+                }
+                var asm = Assembly.GetExecutingAssembly();
+                using (var stream = asm.GetManifestResourceStream("BOTC-App.zip"))
+                {
+                    if (stream == null) { data = null; return false; }
+                    using (var archive = new ZipArchive(stream, ZipArchiveMode.Read))
+                    {
+                        var entry = archive.GetEntry(entryName);
+                        if (entry == null) { data = null; return false; }
+                        int cap = entry.Length > 0 && entry.Length < int.MaxValue ? (int)entry.Length : 4096;
                         using (var es = entry.Open())
-                        using (var ms = new MemoryStream())
+                        using (var ms = new MemoryStream(cap))
                         {
                             es.CopyTo(ms);
-                            _assets[key] = ms.ToArray();
+                            data = ms.ToArray();
                         }
                     }
                 }
+                if (data.Length <= 262144 && (path.EndsWith(".html", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".js", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".css", StringComparison.OrdinalIgnoreCase)))
+                {
+                    _hotCache[path] = data;
+                }
+                return true;
             }
         }
 
@@ -398,7 +742,7 @@ namespace BotcStandaloneServer
                         }
 
                         byte[] assetBytes;
-                        if (_assets.TryGetValue(path, out assetBytes))
+                        if (TryGetAsset(path, out assetBytes))
                         {
                             string mime = GetMimeType(path);
                             string cache = (path.EndsWith(".webp", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".png", StringComparison.OrdinalIgnoreCase) || path.StartsWith("vendor/", StringComparison.OrdinalIgnoreCase))

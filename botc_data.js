@@ -2214,7 +2214,19 @@ window.botcTheme = (function() {
     document.head.appendChild(style);
   }
 
+  let queryThemeApplied = false;
   function isParchment() {
+    if (!queryThemeApplied) {
+      queryThemeApplied = true;
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const q = params.get('theme');
+        if (q === 'parchment' || q === 'dark') {
+          localStorage.setItem(THEME_KEY, q);
+          return q === 'parchment';
+        }
+      } catch (e) {}
+    }
     try { return localStorage.getItem(THEME_KEY) === 'parchment'; } catch (e) { return false; }
   }
 
@@ -2237,7 +2249,8 @@ window.botcTheme = (function() {
   }
 
   function toggle() {
-    const next = isParchment() ? 'dark' : 'parchment';
+    const currentlyParchment = document.documentElement.classList.contains('botc-parchment');
+    const next = currentlyParchment ? 'dark' : 'parchment';
     try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
     apply(next);
   }
