@@ -2381,3 +2381,20 @@ window.initCircleZoomControls = function(storageKey, onZoomChange) {
     });
   }
 })();
+
+// Global Community Disclaimer Footer (All Pages)
+(function() {
+  const injectDisclaimer = () => {
+    if (!document.body || document.getElementById('botcFanDisclaimer')) return;
+    const footer = document.createElement('footer');
+    footer.id = 'botcFanDisclaimer';
+    footer.className = 'w-full text-center text-[10px] leading-snug text-stone-500 py-1.5 px-3 mt-2 border-t border-stone-800/60 flex-shrink-0';
+    footer.textContent = 'Unofficial community-made fan tool. Not affiliated with, endorsed by, or associated with The Pandemonium Institute. Blood on the Clocktower is a trademark of Steven Medway and The Pandemonium Institute.';
+    document.body.appendChild(footer);
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', injectDisclaimer);
+  } else {
+    injectDisclaimer();
+  }
+})();
