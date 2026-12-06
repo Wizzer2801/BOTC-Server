@@ -472,9 +472,9 @@
       </div>
 
       <!-- 5. Combined Notes & Whispers (Option A Tabbed Tile) -->
-      <div class="grid-stack-item" gs-id="tile-notes-whispers" gs-x="5" gs-y="40" gs-w="7" gs-h="8" gs-min-w="4" gs-min-h="6">
-        <div class="grid-stack-item-content bg-stone-900/90 border border-stone-800 rounded-xl p-2.5 shadow-xl flex flex-col">
-          <div class="botc-drag-handle flex items-center justify-between gap-2 mb-1.5 flex-shrink-0">
+      <div class="grid-stack-item" gs-id="tile-notes-whispers" gs-x="5" gs-y="40" gs-w="7" gs-h="8" gs-min-w="2" gs-min-h="4">
+        <div class="grid-stack-item-content bg-stone-900/90 border border-stone-800 rounded-xl p-2.5 shadow-xl flex flex-col min-w-0 min-h-0">
+          <div class="botc-drag-handle flex flex-wrap items-center justify-between gap-1.5 mb-1.5 flex-shrink-0">
             <span class="cinzel text-[11px] font-bold text-amber-300 flex items-center gap-1.5">
               <span>💬</span> NOTES &amp; WHISPERS
             </span>
@@ -484,7 +484,7 @@
             </div>
           </div>
 
-          <div class="flex items-center gap-1.5 border-b border-stone-800 pb-1.5 mb-1.5 flex-shrink-0">
+          <div class="flex flex-wrap items-center gap-1 border-b border-stone-800 pb-1.5 mb-1.5 flex-shrink-0">
             <button type="button" data-nw-tab="private" class="nw-tab px-2.5 py-1 rounded-t-lg border-b-2 border-amber-400 bg-stone-800/70 text-amber-200 text-[11px] font-bold transition flex items-center gap-1">
               <span>🔒</span><span>Private</span><span id="nwBadgePrivate" class="hidden text-amber-300 font-black">*</span>
             </button>
@@ -505,11 +505,11 @@
           </div>
 
           <div id="nwPanelWhispers" class="hidden flex-grow flex-col min-h-0">
-            <div id="grimoireWhispersLog" class="w-full flex-grow overflow-y-auto bg-stone-950/90 border border-stone-800 rounded-lg p-2 text-xs space-y-1.5 min-h-[60px] mb-1.5">
+            <div id="grimoireWhispersLog" class="w-full flex-grow overflow-y-auto bg-stone-950/90 border border-stone-800 rounded-lg p-2 text-xs space-y-1.5 min-h-0 mb-1.5">
               <div class="text-stone-500 italic">No whispers yet.</div>
             </div>
-            <div class="flex items-center gap-1.5 flex-shrink-0">
-              <select id="grimoireWhisperRecipient" class="bg-stone-950 border border-stone-700 rounded-lg px-2 py-1 text-[11px] font-semibold text-stone-200 focus:outline-none focus:border-indigo-500 max-w-[130px]"></select>
+            <div class="flex items-center gap-1.5 flex-shrink-0 min-w-0">
+              <select id="grimoireWhisperRecipient" class="bg-stone-950 border border-stone-700 rounded-lg px-2 py-1 text-[11px] font-semibold text-stone-200 focus:outline-none focus:border-indigo-500 max-w-[115px] min-w-0"></select>
               <input id="grimoireWhisperInput" type="text" maxlength="280" placeholder="Whisper as Storyteller..." class="flex-grow min-w-0 bg-stone-950 border border-stone-700 rounded-lg px-2 py-1 text-xs text-stone-100 placeholder-stone-500 focus:outline-none focus:border-indigo-500">
               <button id="grimoireWhisperSendBtn" class="px-2.5 py-1 rounded-lg bg-indigo-800 hover:bg-indigo-700 text-white text-xs font-bold transition flex-shrink-0">Send</button>
             </div>
