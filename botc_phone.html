@@ -351,6 +351,27 @@
   </section>
   </div>
 
+  <!-- PRIVATE WHISPERS (Seat-to-Seat & Storyteller) -->
+  <div class="grid-stack-item" gs-id="phone-tile-whispers" gs-x="0" gs-y="45" gs-w="12" gs-h="9" gs-min-w="6" gs-min-h="6">
+  <section id="phoneWhispersSection" class="grid-stack-item-content bg-stone-900/90 border border-indigo-900/60 rounded-2xl p-3 shadow-xl flex flex-col">
+    <div class="botc-drag-handle flex items-center justify-between pb-1.5 border-b border-stone-800/80 mb-2 flex-shrink-0">
+      <div class="flex items-center gap-1.5">
+        <span class="text-xs">💬</span>
+        <h3 class="cinzel text-xs font-bold text-indigo-300 tracking-wide">Private Whispers</h3>
+      </div>
+      <span id="phoneWhispersStatusBadge" class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-emerald-950/70 border border-emerald-800/60 text-emerald-300">Open</span>
+    </div>
+    <div id="phoneWhispersLog" class="flex-grow overflow-y-auto bg-stone-950/70 border border-stone-800/80 rounded-xl p-2 text-xs space-y-1.5 min-h-[70px] mb-2">
+      <div class="text-stone-500 italic">No private whispers yet.</div>
+    </div>
+    <div id="phoneWhispersComposer" class="flex items-center gap-1.5 flex-shrink-0">
+      <select id="phoneWhisperRecipient" class="bg-stone-950 border border-stone-700 rounded-lg px-2 py-1.5 text-[11px] font-semibold text-stone-200 focus:outline-none focus:border-indigo-500 max-w-[125px]"></select>
+      <input id="phoneWhisperInput" type="text" maxlength="280" placeholder="Whisper..." class="flex-grow min-w-0 bg-stone-950 border border-stone-700 rounded-lg px-2.5 py-1.5 text-xs text-stone-100 placeholder-stone-500 focus:outline-none focus:border-indigo-500">
+      <button id="phoneWhisperSendBtn" class="bg-indigo-800 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-xs px-3 py-1.5 rounded-lg transition-colors flex-shrink-0">Send</button>
+    </div>
+  </section>
+  </div>
+
   </div>
 
   <!-- 3 FOR 3 POPUP MODAL -->
@@ -468,6 +489,8 @@
         isRunning: false,
         durations: [5, 4, 3]
       },
+      whispersEnabled: true,
+      whispers: [],
       players: []
     };
 
@@ -651,6 +674,14 @@
             if (data.grimoireSecret && typeof data.grimoireSecret === 'object') {
               state.grimoireSecret = data.grimoireSecret;
             }
+            if (Array.isArray(data.whispers)) {
+              const nextWhispersSig = JSON.stringify(data.whispers);
+              if (nextWhispersSig !== lastWhispersSig) {
+                lastWhispersSig = nextWhispersSig;
+                state.whispers = data.whispers;
+                renderPhoneWhispers(true);
+              }
+            }
             if (typeof data.version === 'number') {
               if (data.version < lastServerSyncVersion) {
                 lastServerSyncVersion = 0;
@@ -796,7 +827,7 @@
       const prevSecs = state.timer ? state.timer.secondsLeft : 300;
       const getNonTimerSig = (s) => JSON.stringify([
         s.playerCount, s.isDay, s.dayNumber, s.script, !!s.seatsLocked, !!s.travelersEnabled,
-        s.fabled || [], !!s.grimoireRevealed, s.notes || '', s.nomination || null,
+        s.whispersEnabled !== false, s.fabled || [], !!s.grimoireRevealed, s.notes || '', s.nomination || null,
         s.boomdandy || null, s.players || [], s.timer ? s.timer.stageIndex : 0
       ]);
       const prevSig = getNonTimerSig(state);
@@ -807,6 +838,7 @@
       state.script = incoming.script ?? state.script;
       if (incoming.seatsLocked !== undefined) state.seatsLocked = !!incoming.seatsLocked;
       if (incoming.travelersEnabled !== undefined) state.travelersEnabled = !!incoming.travelersEnabled;
+      if (incoming.whispersEnabled !== undefined) state.whispersEnabled = !!incoming.whispersEnabled;
       if (Array.isArray(incoming.travelerSeatIds)) state.travelerSeatIds = incoming.travelerSeatIds;
       if (incoming.organGrinderAlive !== undefined) state.organGrinderAlive = !!incoming.organGrinderAlive;
       if (Array.isArray(incoming.fabled)) state.fabled = incoming.fabled;
@@ -1064,8 +1096,189 @@
       populateClaimedSeatSelect();
       renderPhoneFabledBar();
       renderPhonePublicNotes();
+      renderPhoneWhispers();
       renderNominationUI();
     }
+
+    let lastWhispersSig = '';
+
+    function getWhisperSeatLabel(seatNum) {
+      const n = parseInt(seatNum, 10);
+      if (n === 0) return 'Storyteller';
+      const p = (state.players || []).find(pl => parseInt(pl.id, 10) === n);
+      if (p && p.name && p.name !== `Seat ${n}`) {
+        return `Seat ${n} (${p.name})`;
+      }
+      return `Seat ${n}`;
+    }
+
+    function renderPhoneWhispers(scrollToBottom = false) {
+      const logEl = document.getElementById('phoneWhispersLog');
+      const selectEl = document.getElementById('phoneWhisperRecipient');
+      const inputEl = document.getElementById('phoneWhisperInput');
+      const sendBtn = document.getElementById('phoneWhisperSendBtn');
+      const badgeEl = document.getElementById('phoneWhispersStatusBadge');
+      if (!logEl || !selectEl) return;
+
+      const myId = parseInt(state.mySeatId, 10) || 1;
+      const enabled = state.whispersEnabled !== false;
+
+      if (badgeEl) {
+        badgeEl.textContent = enabled ? 'Open' : 'Paused by ST';
+        badgeEl.className = enabled
+          ? 'text-[9px] font-semibold px-1.5 py-0.5 rounded bg-emerald-950/70 border border-emerald-800/60 text-emerald-300'
+          : 'text-[9px] font-semibold px-1.5 py-0.5 rounded bg-rose-950/70 border border-rose-800/60 text-rose-300';
+      }
+      if (inputEl) {
+        inputEl.disabled = !enabled;
+        inputEl.placeholder = enabled ? 'Whisper...' : 'Whispers paused by Storyteller';
+      }
+      if (selectEl) selectEl.disabled = !enabled;
+      if (sendBtn) sendBtn.disabled = !enabled;
+
+      const prevVal = selectEl.value;
+      const desiredOptions = [{ value: '0', label: 'Storyteller' }];
+      const count = Math.max(1, parseInt(state.playerCount, 10) || 8);
+      for (let i = 1; i <= count; i++) {
+        if (i === myId) continue;
+        desiredOptions.push({ value: String(i), label: getWhisperSeatLabel(i) });
+      }
+      const sig = JSON.stringify(desiredOptions);
+      if (selectEl.dataset.optionsSig !== sig) {
+        selectEl.dataset.optionsSig = sig;
+        selectEl.innerHTML = '';
+        desiredOptions.forEach(opt => {
+          const el = document.createElement('option');
+          el.value = opt.value;
+          el.textContent = opt.label;
+          selectEl.appendChild(el);
+        });
+        if (prevVal && desiredOptions.some(o => o.value === prevVal)) {
+          selectEl.value = prevVal;
+        }
+      }
+
+      const mine = (Array.isArray(state.whispers) ? state.whispers : []).filter(
+        w => w && (parseInt(w.fromSeat, 10) === myId || parseInt(w.toSeat, 10) === myId)
+      );
+
+      logEl.innerHTML = '';
+      if (!mine.length) {
+        const empty = document.createElement('div');
+        empty.className = 'text-stone-500 italic';
+        empty.textContent = 'No private whispers yet.';
+        logEl.appendChild(empty);
+        return;
+      }
+
+      mine.forEach(w => {
+        const fromId = parseInt(w.fromSeat, 10);
+        const toId = parseInt(w.toSeat, 10);
+        const isOutgoing = fromId === myId;
+        const row = document.createElement('div');
+        row.className = isOutgoing
+          ? 'bg-indigo-950/40 border border-indigo-900/50 rounded-lg px-2 py-1'
+          : 'bg-stone-900/90 border border-emerald-900/50 rounded-lg px-2 py-1';
+
+        const header = document.createElement('div');
+        header.className = 'flex items-center justify-between gap-2 text-[10px] mb-0.5';
+
+        const who = document.createElement('span');
+        who.className = isOutgoing ? 'font-bold text-indigo-300' : 'font-bold text-emerald-300';
+        who.textContent = isOutgoing
+          ? `To ${getWhisperSeatLabel(toId)}`
+          : `From ${getWhisperSeatLabel(fromId)}`;
+
+        const time = document.createElement('span');
+        time.className = 'text-stone-500';
+        if (w.ts) {
+          const d = new Date(Number(w.ts));
+          time.textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        header.appendChild(who);
+        header.appendChild(time);
+
+        const msg = document.createElement('div');
+        msg.className = 'text-stone-100 text-xs break-words whitespace-pre-wrap';
+        msg.textContent = String(w.text || '');
+
+        row.appendChild(header);
+        row.appendChild(msg);
+        logEl.appendChild(row);
+      });
+
+      if (scrollToBottom) {
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+    }
+
+    function sendPhoneWhisper() {
+      if (state.whispersEnabled === false) {
+        showToast('Whispers are paused by the Storyteller', '🔒');
+        return;
+      }
+      const selectEl = document.getElementById('phoneWhisperRecipient');
+      const inputEl = document.getElementById('phoneWhisperInput');
+      const sendBtn = document.getElementById('phoneWhisperSendBtn');
+      if (!selectEl || !inputEl) return;
+
+      const myId = parseInt(state.mySeatId, 10) || 1;
+      const toSeat = parseInt(selectEl.value, 10);
+      const text = inputEl.value.trim();
+      if (isNaN(toSeat) || toSeat === myId || !text) return;
+
+      if (sendBtn) sendBtn.disabled = true;
+      const url = window.botcRoomAuth
+        ? window.botcRoomAuth.syncUrl(state.roomId || 'town-square-1', true)
+        : `botc_sync.php?room=${encodeURIComponent(state.roomId || 'town-square-1')}`;
+
+      fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'whisper',
+          senderId: phoneClientId,
+          fromSeat: myId,
+          toSeat: toSeat,
+          text: text
+        })
+      })
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          if (data && data.ok && data.whisper) {
+            inputEl.value = '';
+            if (!Array.isArray(state.whispers)) state.whispers = [];
+            if (!state.whispers.some(w => w && w.id === data.whisper.id)) {
+              state.whispers.push(data.whisper);
+              lastWhispersSig = JSON.stringify(state.whispers);
+            }
+            renderPhoneWhispers(true);
+          } else if (data && data.error) {
+            showToast(data.error, '⚠️');
+          }
+        })
+        .catch(() => {
+          showToast('Unable to send whisper', '⚠️');
+        })
+        .finally(() => {
+          if (sendBtn) sendBtn.disabled = (state.whispersEnabled === false);
+        });
+    }
+
+    (function bindPhoneWhisperControls() {
+      const sendBtn = document.getElementById('phoneWhisperSendBtn');
+      const inputEl = document.getElementById('phoneWhisperInput');
+      if (sendBtn) sendBtn.addEventListener('click', sendPhoneWhisper);
+      if (inputEl) {
+        inputEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendPhoneWhisper();
+          }
+        });
+      }
+    })();
 
     function renderPhonePublicNotes() {
       const bodyEl = document.getElementById('phonePublicNotesBody');
@@ -2472,7 +2685,25 @@
       const closeThreeForThreeTopBtn = document.getElementById('closeThreeForThreeTopBtn');
       const rerollThreeForThreeBtn = document.getElementById('rerollThreeForThreeBtn');
       const selectThreeForThreeBtn = document.getElementById('selectThreeForThreeBtn');
-      let cachedThreeForThree = { key: '', items: [] };
+      const THREE_FOR_THREE_STORAGE_KEY = 'botc_phone_3for3_v1';
+      function loadCachedThreeForThree() {
+        try {
+          const raw = localStorage.getItem(THREE_FOR_THREE_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed.key === 'string' && Array.isArray(parsed.items)) {
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        return { key: '', items: [] };
+      }
+      function saveCachedThreeForThree(obj) {
+        try {
+          localStorage.setItem(THREE_FOR_THREE_STORAGE_KEY, JSON.stringify(obj));
+        } catch (e) {}
+      }
+      let cachedThreeForThree = loadCachedThreeForThree();
       let isSelectingThreeForThree = false;
       let manualThreeSelection = [];
 
@@ -2584,6 +2815,7 @@
 
         const shuffled = shuffleArray(selected);
         cachedThreeForThree = { key: cacheKey, items: shuffled };
+        saveCachedThreeForThree(cachedThreeForThree);
         return { items: shuffled, hasAssigned: !!(roleInfo && roleInfo.role) };
       }
 
@@ -2702,7 +2934,8 @@
         const scriptKey = state.script || 'tb';
         const roleInfo = getMyAssignedRoleInfo();
         const bluffsKey = (roleInfo && Array.isArray(roleInfo.bluffs)) ? roleInfo.bluffs.join(',') : '';
-        const cacheKey = `${state.roomId}_${myId}_${scriptKey}_${roleInfo ? roleInfo.role : 'none'}_${bluffsKey}`;
+        const madKey = (roleInfo && roleInfo.madRole) ? roleInfo.madRole : '';
+        const cacheKey = `${state.roomId}_${myId}_${scriptKey}_${roleInfo ? roleInfo.role : 'none'}_${madKey}_${bluffsKey}`;
 
         if (!isSelectingThreeForThree) {
           isSelectingThreeForThree = true;
@@ -2714,6 +2947,7 @@
             return;
           }
           cachedThreeForThree = { key: cacheKey, items: [...manualThreeSelection] };
+          saveCachedThreeForThree(cachedThreeForThree);
           renderThreeForThreeModal(false);
         }
       }

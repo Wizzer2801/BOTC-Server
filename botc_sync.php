@@ -136,7 +136,8 @@ function defaultRoomData() {
         'authToken' => '',
         'state' => null,
         'grimoireSecret' => null,
-        'heartbeats' => []
+        'heartbeats' => [],
+        'whispers' => []
     ];
 }
 
@@ -161,6 +162,9 @@ if (!is_array($data)) {
 }
 if (!isset($data['heartbeats']) || !is_array($data['heartbeats'])) {
     $data['heartbeats'] = [];
+}
+if (!isset($data['whispers']) || !is_array($data['whispers'])) {
+    $data['whispers'] = [];
 }
 
 $nowMs = round(microtime(true) * 1000);
@@ -251,6 +255,9 @@ if ($method === 'POST' && is_array($input)) {
             } elseif (isset($payload['seatRoles']) && is_array($payload['seatRoles']) && count($payload['seatRoles']) === 0) {
                 $data['grimoireSecret'] = ['seats' => new stdClass(), 'bluffs' => ['', '', ''], 'privateNotes' => ''];
             }
+            if (!empty($input['clearWhispers']) || !empty($payload['clearWhispers'])) {
+                $data['whispers'] = [];
+            }
             $data['version'] = (isset($data['version']) ? (int)$data['version'] : 0) + 1;
             $data['updatedAt'] = $nowMs;
             $data['lastSeenAt'] = $nowMs;
@@ -316,6 +323,43 @@ if ($method === 'POST' && is_array($input)) {
             ];
             $data['lastSeenAt'] = $nowMs;
             $shouldWrite = true;
+        } elseif ($type === 'whisper') {
+            $fromSeat = isset($input['fromSeat']) ? (int)$input['fromSeat'] : -1;
+            $toSeat = isset($input['toSeat']) ? (int)$input['toSeat'] : -1;
+            $text = isset($input['text']) ? trim((string)$input['text']) : '';
+            $whispersEnabled = !is_array($data['state']) || !array_key_exists('whispersEnabled', $data['state']) || (bool)$data['state']['whispersEnabled'];
+            if ($fromSeat > 0 && !$whispersEnabled) {
+                $customResponse = ['ok' => false, 'error' => 'Whispers are currently disabled by the Storyteller'];
+            } elseif ($fromSeat >= 0 && $toSeat >= 0 && $fromSeat !== $toSeat && $text !== '') {
+                $text = function_exists('mb_substr') ? mb_substr($text, 0, 280, 'UTF-8') : substr($text, 0, 280);
+                $entry = [
+                    'id' => bin2hex(random_bytes(8)),
+                    'fromSeat' => $fromSeat,
+                    'toSeat' => $toSeat,
+                    'text' => $text,
+                    'ts' => $nowMs
+                ];
+                $data['whispers'][] = $entry;
+                if (count($data['whispers']) > 100) {
+                    $data['whispers'] = array_slice($data['whispers'], -100);
+                }
+                $data['version'] = (isset($data['version']) ? (int)$data['version'] : 0) + 1;
+                $data['updatedAt'] = $nowMs;
+                $data['lastSeenAt'] = $nowMs;
+                $data['senderId'] = $senderId;
+                $shouldWrite = true;
+                $customResponse = ['ok' => true, 'whisper' => $entry];
+            } else {
+                $customResponse = ['ok' => false, 'error' => 'Invalid whisper payload'];
+            }
+        } elseif ($type === 'clear_whispers') {
+            $data['whispers'] = [];
+            $data['version'] = (isset($data['version']) ? (int)$data['version'] : 0) + 1;
+            $data['updatedAt'] = $nowMs;
+            $data['lastSeenAt'] = $nowMs;
+            $data['senderId'] = $senderId;
+            $shouldWrite = true;
+            $customResponse = ['ok' => true];
         }
 }
 
@@ -358,7 +402,8 @@ if (!$isAuthorized) {
         'senderId' => '',
         'state' => null,
         'grimoireSecret' => null,
-        'heartbeats' => []
+        'heartbeats' => [],
+        'whispers' => []
     ]);
     exit;
 }
@@ -372,5 +417,6 @@ echo json_encode([
     'senderId' => isset($data['senderId']) ? $data['senderId'] : '',
     'state' => $data['state'],
     'grimoireSecret' => $data['grimoireSecret'],
-    'heartbeats' => $data['heartbeats']
+    'heartbeats' => $data['heartbeats'],
+    'whispers' => $data['whispers']
 ]);

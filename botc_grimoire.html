@@ -497,6 +497,29 @@
         </div>
       </div>
 
+      <!-- 7. Private Whispers (Storyteller & Seat-to-Seat) -->
+      <div class="grid-stack-item" gs-id="tile-whispers" gs-x="8" gs-y="47" gs-w="4" gs-h="9" gs-min-w="3" gs-min-h="6">
+        <div class="grid-stack-item-content bg-stone-900/90 border border-indigo-900/60 rounded-xl p-2.5 shadow-xl flex flex-col">
+          <div class="botc-drag-handle flex items-center justify-between gap-1.5 mb-1.5 flex-shrink-0">
+            <span class="cinzel text-[11px] font-bold text-indigo-300 flex items-center gap-1">
+              <span>💬</span> WHISPERS
+            </span>
+            <div class="flex items-center gap-1.5">
+              <button id="toggleWhispersBtn" class="px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-700/70 text-emerald-300 text-[10px] font-bold hover:bg-emerald-900/80 transition">Allow Whispers: ON</button>
+              <button id="clearWhispersBtn" class="text-[9px] text-stone-500 hover:text-rose-400 font-semibold">Clear</button>
+            </div>
+          </div>
+          <div id="grimoireWhispersLog" class="w-full flex-grow overflow-y-auto bg-stone-950/90 border border-stone-800 rounded-lg p-2 text-xs space-y-1.5 min-h-[70px] mb-1.5">
+            <div class="text-stone-500 italic">No whispers yet.</div>
+          </div>
+          <div class="flex items-center gap-1.5 flex-shrink-0">
+            <select id="grimoireWhisperRecipient" class="bg-stone-950 border border-stone-700 rounded-lg px-2 py-1 text-[11px] font-semibold text-stone-200 focus:outline-none focus:border-indigo-500 max-w-[125px]"></select>
+            <input id="grimoireWhisperInput" type="text" maxlength="280" placeholder="Whisper as Storyteller..." class="flex-grow min-w-0 bg-stone-950 border border-stone-700 rounded-lg px-2 py-1 text-xs text-stone-100 placeholder-stone-500 focus:outline-none focus:border-indigo-500">
+            <button id="grimoireWhisperSendBtn" class="px-2.5 py-1 rounded-lg bg-indigo-800 hover:bg-indigo-700 text-white text-xs font-bold transition flex-shrink-0">Send</button>
+          </div>
+        </div>
+      </div>
+
     </div>
   </main>
 
@@ -855,6 +878,8 @@
       grimoireOwnerToken: '',
       spyGrimoireSnapshot: null,
       travelersEnabled: false,
+      whispersEnabled: true,
+      whispers: [],
       fabled: [],
       grimoireRevealed: false,
       bellPingAt: 0,
@@ -1050,6 +1075,15 @@
           if (addedPhone) renderRoster();
         }
 
+        if (Array.isArray(data.whispers)) {
+          const nextSig = JSON.stringify(data.whispers);
+          if (nextSig !== lastGrimoireWhispersSig) {
+            lastGrimoireWhispersSig = nextSig;
+            state.whispers = data.whispers;
+            renderGrimoireWhispers(true);
+          }
+        }
+
         if (typeof data.version === 'number' && data.version > lastServerSyncVersion) {
           lastServerSyncVersion = data.version;
           if (data.senderId && data.senderId !== grimoireClientId && data.state && (Date.now() - lastLocalActionAt > 1800)) {
@@ -1180,6 +1214,7 @@
         grimoireOwnerToken: state.grimoireOwnerToken || '',
         spyGrimoireSnapshot: state.spyGrimoireSnapshot || null,
         travelersEnabled: !!state.travelersEnabled,
+        whispersEnabled: state.whispersEnabled !== false,
         travelerSeatIds: pubFlags.travelerSeatIds,
         organGrinderAlive: pubFlags.organGrinderAlive,
         fabled: Array.isArray(state.fabled) ? state.fabled : [],
@@ -1305,6 +1340,10 @@
         return;
       }
       if (incoming.travelersEnabled !== undefined) state.travelersEnabled = !!incoming.travelersEnabled;
+      if (incoming.whispersEnabled !== undefined) {
+        state.whispersEnabled = !!incoming.whispersEnabled;
+        renderGrimoireWhispers();
+      }
       if (Array.isArray(incoming.fabled)) state.fabled = incoming.fabled;
       if (incoming.grimoireRevealed !== undefined) state.grimoireRevealed = !!incoming.grimoireRevealed;
       if (incoming.nomination !== undefined) {
@@ -1496,6 +1535,7 @@
               grimoireOwnerToken: state.grimoireOwnerToken || '',
               spyGrimoireSnapshot: state.spyGrimoireSnapshot || null,
               travelersEnabled: !!state.travelersEnabled,
+        whispersEnabled: state.whispersEnabled !== false,
               travelerSeatIds: pubFlags.travelerSeatIds,
               organGrinderAlive: pubFlags.organGrinderAlive,
               fabled: Array.isArray(state.fabled) ? state.fabled : [],
@@ -2158,6 +2198,7 @@
 
     // --- Render Secret Grimoire Stage ---
     function renderRoster() {
+      renderGrimoireWhispers();
       const container = document.getElementById('playerRosterContainer');
       const emblem = document.getElementById('centerEmblem');
       const stageHeading = document.getElementById('stageTitleHeading');
@@ -4110,6 +4151,9 @@
         state.grimoireOwnerToken = '';
         state.spyGrimoireSnapshot = null;
         state.travelersEnabled = false;
+        state.whispersEnabled = true;
+        state.whispers = [];
+        lastGrimoireWhispersSig = '[]';
         state.fabled = [];
         state.grimoireRevealed = false;
         updateGrimoireLockUI();
@@ -4146,6 +4190,15 @@
         renderDemonBluffs();
         renderRoster();
         renderNightOrder();
+        renderGrimoireWhispers();
+        if (window.location.protocol !== 'file:') {
+          const clrUrl = window.botcRoomAuth ? window.botcRoomAuth.syncUrl(state.roomId || 'town-square-1', true) : `botc_sync.php?room=${encodeURIComponent(state.roomId || 'town-square-1')}`;
+          fetch(clrUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ type: 'clear_whispers', senderId: grimoireClientId })
+          }).catch(() => {});
+        }
         showToast('Full Reset: Seat names wiped & script reset to Trouble Brewing', '🔄');
       });
 
@@ -4546,6 +4599,7 @@
       renderDemonBluffs();
       renderRoster();
       renderNightOrder();
+      renderGrimoireWhispers();
       initMqttSync();
       window._grimoireCircleZoom = window.initCircleZoomControls?.('botc_grimoire_circle_zoom', () => {
         if (state.layoutMode === 'circle') renderRoster();
@@ -4559,6 +4613,196 @@
         onLockChange: (locked) => showToast(locked ? 'Layout locked' : 'Layout unlocked — drag headers or edges to adjust', locked ? '🔒' : '🔓')
       });
     };
+
+    let lastGrimoireWhispersSig = '';
+
+    function getGrimoireWhisperSeatLabel(seatNum) {
+      const n = parseInt(seatNum, 10);
+      if (n === 0) return 'Storyteller';
+      const p = (state.players || []).find(pl => parseInt(pl.id, 10) === n);
+      if (p && p.name && p.name !== `Seat ${n}`) {
+        return `Seat ${n} (${p.name})`;
+      }
+      return `Seat ${n}`;
+    }
+
+    function renderGrimoireWhispers(scrollToBottom = false) {
+      const logEl = document.getElementById('grimoireWhispersLog');
+      const selectEl = document.getElementById('grimoireWhisperRecipient');
+      const toggleBtn = document.getElementById('toggleWhispersBtn');
+      if (!logEl || !selectEl) return;
+
+      const enabled = state.whispersEnabled !== false;
+      if (toggleBtn) {
+        toggleBtn.textContent = enabled ? 'Allow Whispers: ON' : 'Allow Whispers: OFF';
+        toggleBtn.className = enabled
+          ? 'px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-700/70 text-emerald-300 text-[10px] font-bold hover:bg-emerald-900/80 transition'
+          : 'px-2 py-0.5 rounded bg-rose-950/80 border border-rose-700/70 text-rose-300 text-[10px] font-bold hover:bg-rose-900/80 transition';
+      }
+
+      const prevVal = selectEl.value;
+      const desiredOptions = [];
+      const count = Math.max(1, parseInt(state.playerCount, 10) || 8);
+      for (let i = 1; i <= count; i++) {
+        desiredOptions.push({ value: String(i), label: getGrimoireWhisperSeatLabel(i) });
+      }
+      const sig = JSON.stringify(desiredOptions);
+      if (selectEl.dataset.optionsSig !== sig) {
+        selectEl.dataset.optionsSig = sig;
+        selectEl.innerHTML = '';
+        desiredOptions.forEach(opt => {
+          const el = document.createElement('option');
+          el.value = opt.value;
+          el.textContent = opt.label;
+          selectEl.appendChild(el);
+        });
+        if (prevVal && desiredOptions.some(o => o.value === prevVal)) {
+          selectEl.value = prevVal;
+        }
+      }
+
+      const list = Array.isArray(state.whispers) ? state.whispers : [];
+      logEl.innerHTML = '';
+      if (!list.length) {
+        const empty = document.createElement('div');
+        empty.className = 'text-stone-500 italic';
+        empty.textContent = 'No whispers yet.';
+        logEl.appendChild(empty);
+        return;
+      }
+
+      list.forEach(w => {
+        if (!w) return;
+        const fromId = parseInt(w.fromSeat, 10);
+        const toId = parseInt(w.toSeat, 10);
+        const involvesST = fromId === 0 || toId === 0;
+        const row = document.createElement('div');
+        row.className = involvesST
+          ? 'bg-indigo-950/40 border border-indigo-800/60 rounded-lg px-2 py-1'
+          : 'bg-stone-900/90 border border-stone-800 rounded-lg px-2 py-1';
+
+        const header = document.createElement('div');
+        header.className = 'flex items-center justify-between gap-2 text-[10px] mb-0.5';
+
+        const who = document.createElement('span');
+        who.className = involvesST ? 'font-bold text-indigo-300' : 'font-bold text-amber-300';
+        who.textContent = `${getGrimoireWhisperSeatLabel(fromId)} → ${getGrimoireWhisperSeatLabel(toId)}`;
+
+        const time = document.createElement('span');
+        time.className = 'text-stone-500';
+        if (w.ts) {
+          const d = new Date(Number(w.ts));
+          time.textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        header.appendChild(who);
+        header.appendChild(time);
+
+        const msg = document.createElement('div');
+        msg.className = 'text-stone-100 text-xs break-words whitespace-pre-wrap';
+        msg.textContent = String(w.text || '');
+
+        row.appendChild(header);
+        row.appendChild(msg);
+        logEl.appendChild(row);
+      });
+
+      if (scrollToBottom) {
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+    }
+
+    function sendGrimoireWhisper() {
+      const selectEl = document.getElementById('grimoireWhisperRecipient');
+      const inputEl = document.getElementById('grimoireWhisperInput');
+      const sendBtn = document.getElementById('grimoireWhisperSendBtn');
+      if (!selectEl || !inputEl) return;
+
+      const toSeat = parseInt(selectEl.value, 10);
+      const text = inputEl.value.trim();
+      if (isNaN(toSeat) || toSeat <= 0 || !text) return;
+
+      if (sendBtn) sendBtn.disabled = true;
+      const url = window.botcRoomAuth
+        ? window.botcRoomAuth.syncUrl(state.roomId || 'town-square-1', true)
+        : `botc_sync.php?room=${encodeURIComponent(state.roomId || 'town-square-1')}`;
+
+      fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'whisper',
+          senderId: grimoireClientId,
+          fromSeat: 0,
+          toSeat: toSeat,
+          text: text
+        })
+      })
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          if (data && data.ok && data.whisper) {
+            inputEl.value = '';
+            if (!Array.isArray(state.whispers)) state.whispers = [];
+            if (!state.whispers.some(w => w && w.id === data.whisper.id)) {
+              state.whispers.push(data.whisper);
+              lastGrimoireWhispersSig = JSON.stringify(state.whispers);
+            }
+            renderGrimoireWhispers(true);
+          } else if (data && data.error) {
+            showToast(data.error, '⚠️');
+          }
+        })
+        .catch(() => {
+          showToast('Unable to send whisper', '⚠️');
+        })
+        .finally(() => {
+          if (sendBtn) sendBtn.disabled = false;
+        });
+    }
+
+    (function bindGrimoireWhisperControls() {
+      const toggleBtn = document.getElementById('toggleWhispersBtn');
+      const clearBtn = document.getElementById('clearWhispersBtn');
+      const sendBtn = document.getElementById('grimoireWhisperSendBtn');
+      const inputEl = document.getElementById('grimoireWhisperInput');
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+          state.whispersEnabled = !(state.whispersEnabled !== false);
+          renderGrimoireWhispers();
+          saveState();
+          broadcastGameStateToDevices();
+          showToast(state.whispersEnabled ? 'Player whispers enabled' : 'Player whispers paused', '💬');
+        });
+      }
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          state.whispers = [];
+          lastGrimoireWhispersSig = '[]';
+          renderGrimoireWhispers();
+          if (window.location.protocol !== 'file:') {
+            const clrUrl = window.botcRoomAuth
+              ? window.botcRoomAuth.syncUrl(state.roomId || 'town-square-1', true)
+              : `botc_sync.php?room=${encodeURIComponent(state.roomId || 'town-square-1')}`;
+            fetch(clrUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ type: 'clear_whispers', senderId: grimoireClientId })
+            }).catch(() => {});
+          }
+          showToast('Whispers cleared', '🧹');
+        });
+      }
+      if (sendBtn) sendBtn.addEventListener('click', sendGrimoireWhisper);
+      if (inputEl) {
+        inputEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendGrimoireWhisper();
+          }
+        });
+      }
+    })();
   </script>
 </body>
 </html>
