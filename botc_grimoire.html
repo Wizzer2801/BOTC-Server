@@ -471,51 +471,48 @@
       </div>
       </div>
 
-      <!-- 5. Secret Grimoire Notes -->
-      <div class="grid-stack-item" gs-id="tile-secret-notes" gs-x="5" gs-y="40" gs-w="3" gs-h="7" gs-min-w="2" gs-min-h="5">
-        <div class="grid-stack-item-content bg-stone-900/90 border border-purple-900/60 rounded-xl p-2.5 shadow-xl">
-          <div class="botc-drag-handle flex items-center justify-between mb-1 flex-shrink-0">
-            <span class="cinzel text-[11px] font-bold text-purple-300 flex items-center gap-1">
-              <span>🔒</span> SECRET GRIMOIRE NOTES (Private)
+      <!-- 5. Combined Notes & Whispers (Option A Tabbed Tile) -->
+      <div class="grid-stack-item" gs-id="tile-notes-whispers" gs-x="5" gs-y="40" gs-w="7" gs-h="8" gs-min-w="4" gs-min-h="6">
+        <div class="grid-stack-item-content bg-stone-900/90 border border-stone-800 rounded-xl p-2.5 shadow-xl flex flex-col">
+          <div class="botc-drag-handle flex items-center justify-between gap-2 mb-1.5 flex-shrink-0">
+            <span class="cinzel text-[11px] font-bold text-amber-300 flex items-center gap-1.5">
+              <span>💬</span> NOTES &amp; WHISPERS
             </span>
-            <button id="clearPrivateNotesBtn" class="text-[9px] text-stone-500 hover:text-rose-400 font-semibold">Clear</button>
-          </div>
-          <textarea id="privateGrimoireNotes" placeholder="Private Storyteller notes (Fortune Teller Red Herring, Savant truths/lies, Amnesiac ability, etc.) — NOT sent to Display..." class="w-full flex-grow bg-stone-950/90 border border-stone-800 rounded-lg p-2 text-xs text-stone-200 focus:outline-none focus:border-purple-600 resize-none"></textarea>
-        </div>
-      </div>
-
-      <!-- 6. Public Display Notes -->
-      <div class="grid-stack-item" gs-id="tile-public-notes" gs-x="8" gs-y="40" gs-w="4" gs-h="7" gs-min-w="2" gs-min-h="5">
-        <div class="grid-stack-item-content bg-stone-900/90 border border-stone-800 rounded-xl p-2.5 shadow-xl">
-          <div class="botc-drag-handle flex items-center justify-between mb-1 flex-shrink-0">
-            <span class="cinzel text-[11px] font-bold text-amber-300 flex items-center gap-1">
-              <span>📺</span> PUBLIC DISPLAY NOTES (Synced)
-            </span>
-            <button id="clearPublicNotesBtn" class="text-[9px] text-stone-500 hover:text-rose-400 font-semibold">Clear</button>
-          </div>
-          <textarea id="storytellerNotes" placeholder="Public Town Square announcements or nomination notes synced to BOTC-Display..." class="w-full flex-grow bg-stone-950/90 border border-stone-800 rounded-lg p-2 text-xs text-stone-200 focus:outline-none focus:border-amber-600 resize-none"></textarea>
-        </div>
-      </div>
-
-      <!-- 7. Private Whispers (Storyteller & Seat-to-Seat) -->
-      <div class="grid-stack-item" gs-id="tile-whispers" gs-x="8" gs-y="47" gs-w="4" gs-h="9" gs-min-w="3" gs-min-h="6">
-        <div class="grid-stack-item-content bg-stone-900/90 border border-indigo-900/60 rounded-xl p-2.5 shadow-xl flex flex-col">
-          <div class="botc-drag-handle flex items-center justify-between gap-1.5 mb-1.5 flex-shrink-0">
-            <span class="cinzel text-[11px] font-bold text-indigo-300 flex items-center gap-1">
-              <span>💬</span> WHISPERS
-            </span>
-            <div class="flex items-center gap-1.5">
+            <div class="flex items-center gap-2">
               <button id="toggleWhispersBtn" class="px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-700/70 text-emerald-300 text-[10px] font-bold hover:bg-emerald-900/80 transition">Allow Whispers: ON</button>
-              <button id="clearWhispersBtn" class="text-[9px] text-stone-500 hover:text-rose-400 font-semibold">Clear</button>
+              <button id="clearNotesWhispersBtn" class="text-[10px] text-stone-400 hover:text-rose-400 font-semibold">Clear</button>
             </div>
           </div>
-          <div id="grimoireWhispersLog" class="w-full flex-grow overflow-y-auto bg-stone-950/90 border border-stone-800 rounded-lg p-2 text-xs space-y-1.5 min-h-[70px] mb-1.5">
-            <div class="text-stone-500 italic">No whispers yet.</div>
+
+          <div class="flex items-center gap-1.5 border-b border-stone-800 pb-1.5 mb-1.5 flex-shrink-0">
+            <button type="button" data-nw-tab="private" class="nw-tab px-2.5 py-1 rounded-t-lg border-b-2 border-amber-400 bg-stone-800/70 text-amber-200 text-[11px] font-bold transition flex items-center gap-1">
+              <span>🔒</span><span>Private</span><span id="nwBadgePrivate" class="hidden text-amber-300 font-black">*</span>
+            </button>
+            <button type="button" data-nw-tab="public" class="nw-tab px-2.5 py-1 rounded-t-lg border-b-2 border-transparent text-stone-400 hover:text-stone-200 text-[11px] font-bold transition flex items-center gap-1">
+              <span>📺</span><span>Public</span><span id="nwBadgePublic" class="hidden text-amber-300 font-black">*</span>
+            </button>
+            <button type="button" data-nw-tab="whispers" class="nw-tab px-2.5 py-1 rounded-t-lg border-b-2 border-transparent text-stone-400 hover:text-stone-200 text-[11px] font-bold transition flex items-center gap-1">
+              <span>💬</span><span>Whispers</span><span id="nwBadgeWhispers" class="hidden text-amber-300 font-black">*</span>
+            </button>
           </div>
-          <div class="flex items-center gap-1.5 flex-shrink-0">
-            <select id="grimoireWhisperRecipient" class="bg-stone-950 border border-stone-700 rounded-lg px-2 py-1 text-[11px] font-semibold text-stone-200 focus:outline-none focus:border-indigo-500 max-w-[125px]"></select>
-            <input id="grimoireWhisperInput" type="text" maxlength="280" placeholder="Whisper as Storyteller..." class="flex-grow min-w-0 bg-stone-950 border border-stone-700 rounded-lg px-2 py-1 text-xs text-stone-100 placeholder-stone-500 focus:outline-none focus:border-indigo-500">
-            <button id="grimoireWhisperSendBtn" class="px-2.5 py-1 rounded-lg bg-indigo-800 hover:bg-indigo-700 text-white text-xs font-bold transition flex-shrink-0">Send</button>
+
+          <div id="nwPanelPrivate" class="flex-grow flex flex-col min-h-0">
+            <textarea id="privateGrimoireNotes" placeholder="Private Storyteller notes (Fortune Teller Red Herring, Savant truths/lies, Amnesiac ability, auto-logged kills &amp; votes) — NOT sent to Display..." class="w-full flex-grow bg-stone-950/90 border border-stone-800 rounded-lg p-2 text-xs text-stone-200 focus:outline-none focus:border-amber-600 resize-none"></textarea>
+          </div>
+
+          <div id="nwPanelPublic" class="hidden flex-grow flex-col min-h-0">
+            <textarea id="storytellerNotes" placeholder="Public Town Square announcements or nomination notes synced to BOTC-Display and Player Phones..." class="w-full flex-grow bg-stone-950/90 border border-stone-800 rounded-lg p-2 text-xs text-stone-200 focus:outline-none focus:border-amber-600 resize-none"></textarea>
+          </div>
+
+          <div id="nwPanelWhispers" class="hidden flex-grow flex-col min-h-0">
+            <div id="grimoireWhispersLog" class="w-full flex-grow overflow-y-auto bg-stone-950/90 border border-stone-800 rounded-lg p-2 text-xs space-y-1.5 min-h-[60px] mb-1.5">
+              <div class="text-stone-500 italic">No whispers yet.</div>
+            </div>
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+              <select id="grimoireWhisperRecipient" class="bg-stone-950 border border-stone-700 rounded-lg px-2 py-1 text-[11px] font-semibold text-stone-200 focus:outline-none focus:border-indigo-500 max-w-[130px]"></select>
+              <input id="grimoireWhisperInput" type="text" maxlength="280" placeholder="Whisper as Storyteller..." class="flex-grow min-w-0 bg-stone-950 border border-stone-700 rounded-lg px-2 py-1 text-xs text-stone-100 placeholder-stone-500 focus:outline-none focus:border-indigo-500">
+              <button id="grimoireWhisperSendBtn" class="px-2.5 py-1 rounded-lg bg-indigo-800 hover:bg-indigo-700 text-white text-xs font-bold transition flex-shrink-0">Send</button>
+            </div>
           </div>
         </div>
       </div>
@@ -1078,9 +1075,13 @@
         if (Array.isArray(data.whispers)) {
           const nextSig = JSON.stringify(data.whispers);
           if (nextSig !== lastGrimoireWhispersSig) {
+            const hadPrev = lastGrimoireWhispersSig !== '';
             lastGrimoireWhispersSig = nextSig;
             state.whispers = data.whispers;
             renderGrimoireWhispers(true);
+            if (hadPrev && data.whispers.length > 0 && typeof markNotesWhispersTabUpdated === 'function') {
+              markNotesWhispersTabUpdated('whispers');
+            }
           }
         }
 
@@ -1466,10 +1467,14 @@
         }
       }
       if (incoming.notes !== undefined) {
+        const prevPub = state.notes || '';
         state.notes = incoming.notes;
         const notesArea = document.getElementById('storytellerNotes');
         if (notesArea && document.activeElement !== notesArea) {
           notesArea.value = state.notes;
+        }
+        if (state.notes !== prevPub && String(state.notes).trim() !== '' && typeof markNotesWhispersTabUpdated === 'function') {
+          markNotesWhispersTabUpdated('public');
         }
       }
 
@@ -1588,7 +1593,16 @@
       state.seatRoles = map;
     }
 
+    let lastObservedPrivNotes = '';
     function saveSecretGrimoire() {
+      const nextPriv = String(grimoireSecret.privateNotes || '');
+      if (nextPriv !== lastObservedPrivNotes) {
+        const privEl = document.getElementById('privateGrimoireNotes');
+        if (nextPriv.trim() !== '' && (!privEl || document.activeElement !== privEl) && typeof markNotesWhispersTabUpdated === 'function') {
+          markNotesWhispersTabUpdated('private');
+        }
+        lastObservedPrivNotes = nextPriv;
+      }
       try {
         localStorage.setItem(GRIMOIRE_SECRET_KEY + '_' + state.roomId, JSON.stringify(grimoireSecret));
       } catch (e) {}
@@ -4276,16 +4290,11 @@
         });
       }
 
-      // Notes
+      // Notes & Whispers Tabbed Tile
       const privNotes = document.getElementById('privateGrimoireNotes');
       privNotes.value = grimoireSecret.privateNotes || '';
       privNotes.addEventListener('input', (e) => {
         grimoireSecret.privateNotes = e.target.value;
-        saveSecretGrimoire();
-      });
-      document.getElementById('clearPrivateNotesBtn').addEventListener('click', () => {
-        grimoireSecret.privateNotes = '';
-        privNotes.value = '';
         saveSecretGrimoire();
       });
 
@@ -4295,10 +4304,32 @@
         state.notes = e.target.value;
         saveState();
       });
-      document.getElementById('clearPublicNotesBtn').addEventListener('click', () => {
-        state.notes = '';
-        pubNotes.value = '';
-        saveState();
+
+      document.getElementById('clearNotesWhispersBtn')?.addEventListener('click', () => {
+        if (activeNotesWhispersTab === 'private') {
+          grimoireSecret.privateNotes = '';
+          privNotes.value = '';
+          saveSecretGrimoire();
+        } else if (activeNotesWhispersTab === 'public') {
+          state.notes = '';
+          pubNotes.value = '';
+          saveState();
+        } else if (activeNotesWhispersTab === 'whispers') {
+          state.whispers = [];
+          lastGrimoireWhispersSig = '[]';
+          renderGrimoireWhispers();
+          if (window.location.protocol !== 'file:') {
+            const clrUrl = window.botcRoomAuth
+              ? window.botcRoomAuth.syncUrl(state.roomId || 'town-square-1', true)
+              : `botc_sync.php?room=${encodeURIComponent(state.roomId || 'town-square-1')}`;
+            fetch(clrUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ type: 'clear_whispers', senderId: grimoireClientId })
+            }).catch(() => {});
+          }
+          showToast('Whispers cleared', '🧹');
+        }
       });
 
       // Role Modal Listeners
@@ -4605,7 +4636,7 @@
         if (state.layoutMode === 'circle') renderRoster();
       });
       window.initBotcDashboard?.({
-        storageKey: 'botc_grimoire_layout_v5',
+        storageKey: 'botc_grimoire_layout_v6',
         pageKey: 'grimoire',
         circleSelector: '#grimoireStageViewport',
         onCircleResize: () => { if (state.layoutMode === 'circle') renderRoster(); },
@@ -4762,7 +4793,6 @@
 
     (function bindGrimoireWhisperControls() {
       const toggleBtn = document.getElementById('toggleWhispersBtn');
-      const clearBtn = document.getElementById('clearWhispersBtn');
       const sendBtn = document.getElementById('grimoireWhisperSendBtn');
       const inputEl = document.getElementById('grimoireWhisperInput');
 
@@ -4775,24 +4805,6 @@
           showToast(state.whispersEnabled ? 'Player whispers enabled' : 'Player whispers paused', '💬');
         });
       }
-      if (clearBtn) {
-        clearBtn.addEventListener('click', () => {
-          state.whispers = [];
-          lastGrimoireWhispersSig = '[]';
-          renderGrimoireWhispers();
-          if (window.location.protocol !== 'file:') {
-            const clrUrl = window.botcRoomAuth
-              ? window.botcRoomAuth.syncUrl(state.roomId || 'town-square-1', true)
-              : `botc_sync.php?room=${encodeURIComponent(state.roomId || 'town-square-1')}`;
-            fetch(clrUrl, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ type: 'clear_whispers', senderId: grimoireClientId })
-            }).catch(() => {});
-          }
-          showToast('Whispers cleared', '🧹');
-        });
-      }
       if (sendBtn) sendBtn.addEventListener('click', sendGrimoireWhisper);
       if (inputEl) {
         inputEl.addEventListener('keydown', (e) => {
@@ -4803,6 +4815,65 @@
         });
       }
     })();
+
+    let activeNotesWhispersTab = 'private';
+    const nwDirty = { private: false, public: false, whispers: false };
+
+    function renderNotesWhispersTabs() {
+      const panels = {
+        private: document.getElementById('nwPanelPrivate'),
+        public: document.getElementById('nwPanelPublic'),
+        whispers: document.getElementById('nwPanelWhispers')
+      };
+      const badges = {
+        private: document.getElementById('nwBadgePrivate'),
+        public: document.getElementById('nwBadgePublic'),
+        whispers: document.getElementById('nwBadgeWhispers')
+      };
+
+      Object.keys(panels).forEach(k => {
+        if (!panels[k]) return;
+        const active = k === activeNotesWhispersTab;
+        panels[k].classList.toggle('hidden', !active);
+        panels[k].classList.toggle('flex', active);
+      });
+
+      document.querySelectorAll('[data-nw-tab]').forEach(btn => {
+        const k = btn.getAttribute('data-nw-tab');
+        const active = k === activeNotesWhispersTab;
+        const dirty = !!nwDirty[k];
+        if (badges[k]) badges[k].classList.toggle('hidden', !dirty);
+        if (active) {
+          btn.className = 'nw-tab px-2.5 py-1 rounded-t-lg border-b-2 border-amber-400 bg-stone-800/70 text-amber-200 text-[11px] font-bold transition flex items-center gap-1';
+        } else if (dirty) {
+          btn.className = 'nw-tab px-2.5 py-1 rounded-t-lg border-b-2 border-amber-500/70 bg-amber-950/35 text-amber-300 text-[11px] font-bold transition flex items-center gap-1';
+        } else {
+          btn.className = 'nw-tab px-2.5 py-1 rounded-t-lg border-b-2 border-transparent text-stone-400 hover:text-stone-200 text-[11px] font-bold transition flex items-center gap-1';
+        }
+      });
+    }
+
+    function switchNotesWhispersTab(tab) {
+      if (!tab) return;
+      activeNotesWhispersTab = tab;
+      nwDirty[tab] = false;
+      renderNotesWhispersTabs();
+      if (tab === 'whispers') {
+        renderGrimoireWhispers(true);
+      }
+    }
+
+    function markNotesWhispersTabUpdated(tab) {
+      if (!tab || activeNotesWhispersTab === tab) return;
+      nwDirty[tab] = true;
+      renderNotesWhispersTabs();
+    }
+
+    document.querySelectorAll('[data-nw-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        switchNotesWhispersTab(btn.getAttribute('data-nw-tab'));
+      });
+    });
   </script>
 </body>
 </html>

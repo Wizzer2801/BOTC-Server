@@ -123,7 +123,7 @@
           <li><a href="#sec-phase-exec" class="hover:text-purple-200 hover:underline">2. Phase Timer &amp; Execution</a></li>
           <li><a href="#sec-nightorder" class="hover:text-purple-200 hover:underline">3. Night Order Checklist</a></li>
           <li><a href="#sec-circle" class="hover:text-purple-200 hover:underline">4. Secret Grimoire Circle</a></li>
-          <li><a href="#sec-notes" class="hover:text-purple-200 hover:underline">5. Private &amp; Public Notes</a></li>
+          <li><a href="#sec-notes" class="hover:text-purple-200 hover:underline">5. Notes &amp; Whispers (Tabbed)</a></li>
           <li><a href="#sec-nightcard" class="hover:text-purple-200 hover:underline">5b. Night Info Card &amp; Show Demon</a></li>
         </ul>
       </div>
@@ -134,6 +134,7 @@
           <li><a href="#sec-phone-top" class="hover:text-emerald-200 hover:underline">6. Header, Census &amp; Seat Controls</a></li>
           <li><a href="#sec-phone-noms" class="hover:text-emerald-200 hover:underline">7. Town Circle, Noms &amp; Voting</a></li>
           <li><a href="#sec-phone-notes" class="hover:text-emerald-200 hover:underline">8. Night Order &amp; Player Notes</a></li>
+          <li><a href="#sec-phone-whispers" class="hover:text-emerald-200 hover:underline">8b. Private Whispers (Seat-to-Seat)</a></li>
         </ul>
       </div>
 
@@ -384,25 +385,28 @@
       </div>
     </section>
 
-    <!-- SECTION 5: PRIVATE & PUBLIC NOTES -->
+    <!-- SECTION 5: COMBINED NOTES & WHISPERS (TABBED TILE) -->
     <section id="sec-notes" class="bg-stone-900/75 border border-emerald-900/50 rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
       <div class="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-stone-800/80">
         <div>
-          <span class="text-[10px] font-black uppercase tracking-widest text-emerald-400">Grimoire Tiles 5 &amp; 6</span>
-          <h2 class="cinzel text-lg sm:text-xl font-bold text-stone-100">Private Grimoire Notes &amp; Public Display Notes</h2>
+          <span class="text-[10px] font-black uppercase tracking-widest text-emerald-400">Grimoire Tile 5</span>
+          <h2 class="cinzel text-lg sm:text-xl font-bold text-stone-100">Notes &amp; Whispers (Tabbed Tile)</h2>
         </div>
-        <span class="text-[11px] text-stone-400">Secret Storyteller Scratchpad vs Synced Town Notes</span>
+        <span class="text-[11px] text-stone-400">Private ST Notes, Public Display Notes &amp; Live Room Whispers</span>
       </div>
 
       <div class="grid lg:grid-cols-12 gap-6 items-start">
-        <div class="lg:col-span-6 callout-frame relative rounded-xl overflow-hidden border border-emerald-800/60 shadow-2xl bg-stone-950" data-callouts='[[1,40,8,31,8],[2,38,53,29,53]]'>
-          <img src="manual_img/grimoire_notes.png?v=2" alt="Grimoire Private and Public Notes tiles with callout pins" class="w-full h-auto block">
+        <div class="lg:col-span-6 callout-frame relative rounded-xl overflow-hidden border border-emerald-800/60 shadow-2xl bg-stone-950" data-callouts='[[1,8,28,8,12],[2,19,28,24,12],[3,32,28,40,12],[4,85,13,72,13],[5,50,62,30,62]]'>
+          <img src="manual_img/grimoire_notes.png?v=3" alt="Grimoire combined Notes and Whispers tabbed tile with callout pins" class="w-full h-auto block">
         </div>
 
         <div class="lg:col-span-6 space-y-2.5 text-xs">
           <div class="p-3.5 rounded-xl bg-stone-950/80 border border-stone-800 space-y-2.5">
-            <div class="flex items-start gap-2.5"><span class="legend-num">1</span><div><strong class="text-amber-300">🔒 Secret Grimoire Notes (Private):</strong> Stored locally for the Storyteller only—never sent to the Main Display or Player Phones. Automatically logs nominations, votes, executions (<strong>🪓</strong>), night kills (<strong>💀</strong>), Day 3+ <em>Riot</em> chain kills (<strong>🔥</strong>), and <em>Witch</em> curse deaths (<strong>🧙‍♀️</strong>), alongside your own notes for <em>Savant</em> clues, <em>Amnesiac</em> abilities, or <em>Fortune Teller</em> red herrings.</div></div>
-            <div class="flex items-start gap-2.5"><span class="legend-num">2</span><div><strong class="text-sky-300">📺 Public Display Notes (Synced):</strong> Broadcasts live to the Main Display and all Player Phones—ideal for public announcements, Fabled reminders, or house rules.</div></div>
+            <div class="flex items-start gap-2.5"><span class="legend-num">1</span><div><strong class="text-amber-300">🔒 Private Tab (with <code>*</code> Update Glow):</strong> Storyteller-only scratchpad—never sent to the Main Display or Player Phones. Automatically logs nominations, votes, executions (<strong>🪓</strong>), and night kills (<strong>💀</strong>). Whenever an event logs while you are on another tab, the tab lights up with an amber <strong><code>*</code></strong>.</div></div>
+            <div class="flex items-start gap-2.5"><span class="legend-num">2</span><div><strong class="text-sky-300">📺 Public Tab:</strong> Broadcasts live to the Main Display and all Player Phones—ideal for public announcements, Fabled reminders, or house rules.</div></div>
+            <div class="flex items-start gap-2.5"><span class="legend-num">3</span><div><strong class="text-indigo-300">💬 Whispers Tab:</strong> Shows all room whispers (<em>Storyteller ↔ Seat</em> and <em>Seat ↔ Seat</em>) with timestamps—never shown on the Main Display. New incoming whispers highlight the tab with an amber <strong><code>*</code></strong> when another tab is open.</div></div>
+            <div class="flex items-start gap-2.5"><span class="legend-num">4</span><div><strong class="text-emerald-300">Allow Whispers: ON / OFF &amp; Clear:</strong> Master toggle synced live to all Player Phones (pause whispers during Night or Nominations while still allowing Storyteller whispers). <strong>Clear</strong> wipes whichever tab is currently active.</div></div>
+            <div class="flex items-start gap-2.5"><span class="legend-num">5</span><div><strong class="text-indigo-200">Whisper Feed &amp; Storyteller Composer:</strong> Select any seat (<code>Seat 1..N</code>) and press <strong>Enter</strong> or tap <strong>Send</strong> to deliver a private Storyteller whisper straight to that player's phone.</div></div>
           </div>
         </div>
       </div>
@@ -538,8 +542,36 @@
           <div class="p-3.5 rounded-xl bg-stone-950/80 border border-stone-800 space-y-2.5">
             <div class="flex items-start gap-2.5"><span class="legend-num">1</span><div><strong class="text-indigo-300">First Night / Other Nights Tabs:</strong> Browse the full wake order for the active script to deduce which roles act earlier or later at night.</div></div>
             <div class="flex items-start gap-2.5"><span class="legend-num">2</span><div><strong class="text-stone-100">Search Wake Order:</strong> Type a character name or keyword to filter the night order list instantly.</div></div>
-            <div class="flex items-start gap-2.5"><span class="legend-num">3</span><div><strong class="text-blue-300">📝 Player Notes (Private, Device-Only):</strong> Auto-saved locally in your phone's browser—never shared with the Storyteller or other players. Tap <strong>🎲 3 for 3</strong> or <strong>🎭 Character</strong> to insert formatted claim templates in one tap.</div></div>
+            <div class="flex items-start gap-2.5"><span class="legend-num">3</span><div><strong class="text-blue-300">📝 Player Notes (Private, Device-Only):</strong> Auto-saved locally in your phone's browser—never shared with the Storyteller or other players. Tap <strong>🎲 3 for 3</strong> or <strong>🎭 Character</strong> to insert formatted claim templates in one tap (your <strong>3 for 3</strong> selection persists across modal closes and page refreshes until you click <em>Reroll</em> or switch seat/room/script/role).</div></div>
             <div class="flex items-start gap-2.5"><span class="legend-num">4</span><div><strong class="text-amber-300">📋 Public Storyteller Notes (Synced):</strong> Read-only box showing public announcements, Fabled rules, or reminders pushed by the Storyteller.</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 8B: PHONE PRIVATE WHISPERS -->
+    <section id="sec-phone-whispers" class="bg-stone-900/75 border border-indigo-900/50 rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
+      <div class="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-stone-800/80">
+        <div>
+          <span class="text-[10px] font-black uppercase tracking-widest text-indigo-400">Phone Section 4</span>
+          <h3 class="cinzel text-lg sm:text-xl font-bold text-stone-100">Private Whispers (Seat-to-Seat &amp; Storyteller)</h3>
+        </div>
+        <span class="text-[11px] text-stone-400">Private Filtered Messaging Underneath Public Notes</span>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-5 flex justify-center">
+          <div class="callout-frame relative rounded-2xl overflow-hidden border border-indigo-800/60 shadow-2xl bg-stone-950 max-w-[340px] w-full" data-callouts='[[1,90,12,75,12],[2,48,45,28,45],[3,16,86,16,75],[4,68,86,68,75]]'>
+            <img src="manual_img/phone_whispers.png?v=1" alt="Player Phone Private Whispers tile with callout pins" class="w-full h-auto block">
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-2.5 text-xs">
+          <div class="p-3.5 rounded-xl bg-stone-950/80 border border-stone-800 space-y-2.5">
+            <div class="flex items-start gap-2.5"><span class="legend-num">1</span><div><strong class="text-emerald-300">Whisper Status Badge (<code>Open</code> / <code>Paused by ST</code>):</strong> Shows whether the Storyteller currently allows player whispers. When paused, the input and Send button lock automatically.</div></div>
+            <div class="flex items-start gap-2.5"><span class="legend-num">2</span><div><strong class="text-indigo-300">Private Whisper Log:</strong> Displays only whispers sent <strong>to</strong> or <strong>from</strong> your claimed seat (plus private Storyteller messages to you). Whispers between other seats remain hidden from your phone and never appear on the Main Display.</div></div>
+            <div class="flex items-start gap-2.5"><span class="legend-num">3</span><div><strong class="text-stone-100">Recipient Selector:</strong> Pick <strong>Storyteller</strong> or any other seat (<code>Seat 1..N</code>) to message privately.</div></div>
+            <div class="flex items-start gap-2.5"><span class="legend-num">4</span><div><strong class="text-indigo-200">Whisper Input &amp; Send:</strong> Type a short private note (up to 280 characters) and press <strong>Enter</strong> or tap <strong>Send</strong> to deliver it live on the next room sync.</div></div>
           </div>
         </div>
       </div>
