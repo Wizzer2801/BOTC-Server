@@ -936,8 +936,7 @@
       { label: "🧟 Undead", color: "bg-emerald-950 text-emerald-300 border-emerald-700" },
       { label: "😱 Fear", color: "bg-rose-950 text-rose-300 border-rose-700" },
       { label: "🧪 Xaan Poisoned", color: "bg-purple-950 text-purple-300 border-purple-700" },
-      { label: "☠️ Died Today", color: "bg-rose-950 text-rose-300 border-rose-700" },
-      { label: "😇 Good Twin", color: "bg-sky-950 text-sky-300 border-sky-700" }
+      { label: "☠️ Died Today", color: "bg-rose-950 text-rose-300 border-rose-700" }
     ];
 
     let boomdandyInterval = null;
@@ -4173,7 +4172,7 @@
               roleToastShown = true;
             }
           } else {
-            const isGoodTwin = execSec && Array.isArray(execSec.tokens) && execSec.tokens.some(t => /\bgood\s*twin\b/i.test(String(t)));
+            const isGoodTwin = execSec && execSec.role !== 'Evil Twin' && execSec.alignment !== 'evil' && Array.isArray(execSec.tokens) && execSec.tokens.some(t => /twin/i.test(String(t)));
             if (isGoodTwin && isRoleAlive('Evil Twin')) {
               showToast(withHereticCheck(`👥 Evil Twin Alert: Good Twin (#${executedPlayer.id} ${executedPlayer.name}) was executed while Evil Twin is alive — Evil Wins!`), '👥');
               roleToastShown = true;
