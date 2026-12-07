@@ -11,29 +11,72 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    body > * {
+      min-width: 0;
+      max-width: 100%;
+    }
     body {
       font-family: 'Inter', sans-serif;
     }
     .cinzel {
       font-family: 'Cinzel', serif;
     }
+    .callout-frame {
+      min-width: 0;
+      max-width: 100%;
+    }
+    header > div,
+    nav > div,
+    main > div,
+    section > div,
+    .manual-part section > div.grid > div,
+    .manual-part > div:first-child {
+      min-width: 0;
+      max-width: 100%;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    h1, h2, h3, code {
+      overflow-wrap: anywhere;
+    }
     .callout-pin {
       position: absolute;
       transform: translate(-50%, -50%);
-      width: 21px;
-      height: 21px;
+      width: 16px;
+      height: 16px;
       border-radius: 9999px;
       background: linear-gradient(135deg, #e11d48, #9f1239);
       border: 1.5px solid #fef3c7;
       color: #ffffff;
       font-weight: 900;
-      font-size: 10px;
+      font-size: 8.5px;
       display: flex;
       align-items: center;
       justify-content: center;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.9), 0 0 0 1.5px rgba(225, 29, 72, 0.5);
       z-index: 20;
       pointer-events: none;
+    }
+    @media (min-width: 640px) {
+      .callout-frame {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .manual-part section > div.grid > div,
+    .manual-part > div:first-child {
+      min-width: 0;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .callout-pin {
+        width: 21px;
+        height: 21px;
+        font-size: 10px;
+      }
     }
     .callout-dot {
       position: absolute;
@@ -62,7 +105,7 @@
     }
   </style>
 </head>
-<body class="bg-stone-950 text-stone-200 min-h-screen flex flex-col p-4 sm:p-6 selection:bg-rose-900 selection:text-white">
+<body class="bg-stone-950 text-stone-200 min-h-screen flex flex-col p-4 sm:p-6 overflow-x-hidden selection:bg-rose-900 selection:text-white">
 
   <!-- TOP HEADER -->
   <header class="max-w-6xl w-full mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-stone-800/80 mb-5">
@@ -179,7 +222,7 @@
     </div>
   </nav>
 
-  <main class="max-w-6xl w-full mx-auto space-y-8 flex-grow">
+  <main class="max-w-6xl w-full min-w-0 mx-auto space-y-8 flex-grow">
 
     <!-- PART 1: PORTAL INDEX & ROOM MANAGEMENT -->
     <div class="manual-part space-y-8" data-part="1">
@@ -201,8 +244,8 @@
         </div>
 
         <div class="grid lg:grid-cols-12 gap-6 items-start">
-          <div class="lg:col-span-6 callout-frame relative rounded-xl overflow-hidden border border-sky-800/60 shadow-2xl bg-stone-950" data-callouts='[[1,42,15,42,4],[2,66,15,66,4],[3,82,15,82,4],[4,41,35,55,35],[5,50,68,50,86]]'>
-            <img src="manual_img/index_rooms.png?v=4" alt="Portal Index Game Room bar, Active Rooms pills, and Launch buttons with callout pins" class="w-full h-auto block">
+          <div class="lg:col-span-6 callout-frame relative rounded-xl overflow-hidden border border-sky-800/60 shadow-2xl bg-stone-950" data-callouts='[[1,42,4,42,16],[2,66,4,66,16],[3,84,4,84,16],[4,56,35,40,35],[5,50,88,50,68]]'>
+            <img src="manual_img/index_rooms.png?v=5" alt="Portal Index Game Room bar, Active Rooms pills, and Launch buttons with callout pins" class="w-full h-auto block">
           </div>
 
           <div class="lg:col-span-6 space-y-2.5 text-xs">
@@ -268,8 +311,13 @@
       </div>
 
       <div class="grid lg:grid-cols-12 gap-6 items-start">
-        <div class="lg:col-span-6 callout-frame relative rounded-xl overflow-hidden border border-purple-800/60 shadow-2xl bg-stone-950" data-callouts='[[1,11,16,11,23],[2,25,16,25,23],[3,45,16,45,23],[4,75,16,75,23],[5,15,28,46,28],[6,21,28,51,28],[7,28,28,56,28],[8,35,28,61,28],[9,19,35,46,35],[10,33,35,52,35],[11,12,56,46,56],[12,34,72,46,72]]'>
-          <img src="manual_img/grimoire_header_census.png?v=4" alt="Grimoire Top Header and Bag & Census Tile with callout pins" class="w-full h-auto block">
+        <div class="lg:col-span-6 space-y-4">
+          <div class="callout-frame relative rounded-xl overflow-hidden border border-purple-800/60 shadow-2xl bg-stone-950" data-callouts='[[1,10,26,10,72],[2,25,26,25,72],[3,45,26,45,72],[4,76,26,76,72]]'>
+            <img src="manual_img/grimoire_header.png?v=5" alt="Grimoire Top Header bar with callout pins" class="w-full h-auto block">
+          </div>
+          <div class="callout-frame relative rounded-xl overflow-hidden border border-purple-800/60 shadow-2xl bg-stone-950" data-callouts='[[5,35,4,35,11],[6,49,4,49,11],[7,66,4,66,11],[8,86,4,86,11],[9,48,30,48,22],[10,84,41,84,30],[11,25,44,25,58],[12,50,72,74,72]]'>
+            <img src="manual_img/grimoire_census.png?v=5" alt="Grimoire Bag and Census tile with callout pins" class="w-full h-auto block">
+          </div>
         </div>
 
         <div class="lg:col-span-6 space-y-2.5 text-xs">
@@ -307,8 +355,8 @@
       </div>
 
       <div class="grid lg:grid-cols-12 gap-6 items-start">
-        <div class="lg:col-span-6 callout-frame relative rounded-xl overflow-hidden border border-amber-800/60 shadow-2xl bg-stone-950" data-callouts='[[1,25,11,25,4],[2,63,14,63,5],[3,85,14,85,5],[4,50,44,50,35],[5,15,55,28,55],[6,12,74,24,74]]'>
-          <img src="manual_img/grimoire_phase_exec.png?v=4" alt="Grimoire Phase Timer and Execution tiles with callout pins" class="w-full h-auto block">
+        <div class="lg:col-span-6 callout-frame relative rounded-xl overflow-hidden border border-amber-800/60 shadow-2xl bg-stone-950" data-callouts='[[1,25,4,25,11],[2,61,5,61,14],[3,84,5,84,14],[4,50,34,50,44],[5,28,54,14,54],[6,30,72,15,72]]'>
+          <img src="manual_img/grimoire_phase_exec.png?v=5" alt="Grimoire Phase Timer and Execution tiles with callout pins" class="w-full h-auto block">
         </div>
 
         <div class="lg:col-span-6 space-y-2.5 text-xs">
@@ -335,8 +383,8 @@
       </div>
 
       <div class="grid lg:grid-cols-12 gap-6 items-start">
-        <div class="lg:col-span-6 callout-frame relative rounded-xl overflow-hidden border border-indigo-800/60 shadow-2xl bg-stone-950" data-callouts='[[1,46,8,46,3],[2,72,8,72,3],[3,95,8,95,3],[4,32,42,20,42],[5,70,58,82,58]]'>
-          <img src="manual_img/grimoire_nightorder.png?v=4" alt="Grimoire Night Order Checklist tile with callout pins" class="w-full h-auto block">
+        <div class="lg:col-span-6 callout-frame relative rounded-xl overflow-hidden border border-indigo-800/60 shadow-2xl bg-stone-950" data-callouts='[[1,47,3,47,8],[2,74,3,74,8],[3,95,3,95,8],[4,16,42,32,42],[5,84,51,67,51]]'>
+          <img src="manual_img/grimoire_nightorder.png?v=5" alt="Grimoire Night Order Checklist tile with callout pins" class="w-full h-auto block">
         </div>
 
         <div class="lg:col-span-6 space-y-2.5 text-xs">
@@ -362,8 +410,8 @@
       </div>
 
       <div class="grid lg:grid-cols-12 gap-6 items-start">
-        <div class="lg:col-span-6 callout-frame relative rounded-xl overflow-hidden border border-rose-800/60 shadow-2xl bg-stone-950" data-callouts='[[1,16,8,28,8],[2,50,12,50,5],[3,36,17,44,17],[4,26,21,16,21],[5,26,25,26,31]]'>
-          <img src="manual_img/grimoire_circle.png?v=4" alt="Secret Grimoire Circle tile with callout pins" class="w-full h-auto block">
+        <div class="lg:col-span-6 callout-frame relative rounded-xl overflow-hidden border border-rose-800/60 shadow-2xl bg-stone-950" data-callouts='[[1,26,9,14,9],[2,50,5,50,14],[3,46,17,36,17],[4,14,21,28,21],[5,28,32,28,25]]'>
+          <img src="manual_img/grimoire_circle.png?v=5" alt="Secret Grimoire Circle tile with callout pins" class="w-full h-auto block">
         </div>
 
         <div class="lg:col-span-6 space-y-2.5 text-xs">
@@ -396,8 +444,8 @@
       </div>
 
       <div class="grid lg:grid-cols-12 gap-6 items-start">
-        <div class="lg:col-span-6 callout-frame relative rounded-xl overflow-hidden border border-emerald-800/60 shadow-2xl bg-stone-950" data-callouts='[[1,7,34,7,16],[2,17,34,20,16],[3,28,34,34,16],[4,85,14,70,14],[5,45,65,25,65]]'>
-          <img src="manual_img/grimoire_notes.png?v=4" alt="Grimoire combined Notes and Whispers tabbed tile with callout pins" class="w-full h-auto block">
+        <div class="lg:col-span-6 callout-frame relative rounded-xl overflow-hidden border border-emerald-800/60 shadow-2xl bg-stone-950" data-callouts='[[1,7,15,7,34],[2,22,15,18,34],[3,36,15,30,34],[4,68,14,85,14],[5,25,65,45,65]]'>
+          <img src="manual_img/grimoire_notes.png?v=5" alt="Grimoire combined Notes and Whispers tabbed tile with callout pins" class="w-full h-auto block">
         </div>
 
         <div class="lg:col-span-6 space-y-2.5 text-xs">
@@ -473,8 +521,8 @@
 
       <div class="grid lg:grid-cols-12 gap-6 items-start">
         <div class="lg:col-span-5 flex justify-center">
-          <div class="callout-frame relative rounded-2xl overflow-hidden border border-emerald-800/60 shadow-2xl bg-stone-950 max-w-[340px] w-full" data-callouts='[[1,46,6,46,14],[2,84,6,84,14],[3,62,24,62,31],[4,50,41,50,47],[5,82,57,64,57],[6,70,75,70,66],[7,30,90,30,82]]'>
-            <img src="manual_img/phone_top_seat.png?v=5" alt="Player Phone top header, census, and seat controls with callout pins" class="w-full h-auto block">
+          <div class="callout-frame relative rounded-2xl overflow-hidden border border-emerald-800/60 shadow-2xl bg-stone-950 max-w-[340px] w-full" data-callouts='[[1,46,15,46,7],[2,84,15,84,7],[3,62,31,62,23],[4,50,48,50,41],[5,65,57,84,57],[6,70,65,70,74],[7,28,81,28,90]]'>
+            <img src="manual_img/phone_top_seat.png?v=6" alt="Player Phone top header, census, and seat controls with callout pins" class="w-full h-auto block">
           </div>
         </div>
 
@@ -504,8 +552,8 @@
 
       <div class="grid lg:grid-cols-12 gap-6 items-start">
         <div class="lg:col-span-5 flex justify-center">
-          <div class="callout-frame relative rounded-2xl overflow-hidden border border-rose-800/60 shadow-2xl bg-stone-950 max-w-[340px] w-full" data-callouts='[[1,50,53,50,45],[2,50,7,50,14],[3,86,18,72,18],[4,35,34,22,34],[5,50,61,50,70]]'>
-            <img src="manual_img/phone_noms_circle.png?v=5" alt="Player Phone Town Square circle during Nominations with callout pins" class="w-full h-auto block">
+          <div class="callout-frame relative rounded-2xl overflow-hidden border border-rose-800/60 shadow-2xl bg-stone-950 max-w-[340px] w-full" data-callouts='[[1,50,44,50,53],[2,50,14,50,7],[3,70,18,86,18],[4,18,34,34,34],[5,50,70,50,60]]'>
+            <img src="manual_img/phone_noms_circle.png?v=6" alt="Player Phone Town Square circle during Nominations with callout pins" class="w-full h-auto block">
           </div>
         </div>
 
@@ -533,8 +581,8 @@
 
       <div class="grid lg:grid-cols-12 gap-6 items-start">
         <div class="lg:col-span-5 flex justify-center">
-          <div class="callout-frame relative rounded-2xl overflow-hidden border border-indigo-800/60 shadow-2xl bg-stone-950 max-w-[340px] w-full" data-callouts='[[1,78,13,78,7],[2,50,20,50,26],[3,68,67,50,67],[4,30,74,42,74]]'>
-            <img src="manual_img/phone_notes_night.png?v=5" alt="Player Phone Night Order tab and Player Notes with callout pins" class="w-full h-auto block">
+          <div class="callout-frame relative rounded-2xl overflow-hidden border border-indigo-800/60 shadow-2xl bg-stone-950 max-w-[340px] w-full" data-callouts='[[1,78,6,78,13],[2,50,26,50,20],[3,50,68,68,68],[4,44,75,30,75]]'>
+            <img src="manual_img/phone_notes_night.png?v=6" alt="Player Phone Night Order tab and Player Notes with callout pins" class="w-full h-auto block">
           </div>
         </div>
 
@@ -561,8 +609,8 @@
 
       <div class="grid lg:grid-cols-12 gap-6 items-start">
         <div class="lg:col-span-5 flex justify-center">
-          <div class="callout-frame relative rounded-2xl overflow-hidden border border-indigo-800/60 shadow-2xl bg-stone-950 max-w-[340px] w-full" data-callouts='[[1,35,10,48,10],[2,72,10,72,18],[3,41,25,56,25],[4,50,78,50,64]]'>
-            <img src="manual_img/phone_whispers.png?v=5" alt="Player Phone combined Notes and Whispers tabbed tile with callout pins" class="w-full h-auto block">
+          <div class="callout-frame relative rounded-2xl overflow-hidden border border-indigo-800/60 shadow-2xl bg-stone-950 max-w-[340px] w-full" data-callouts='[[1,48,10,35,10],[2,72,20,72,10],[3,58,24,42,24],[4,50,62,50,79]]'>
+            <img src="manual_img/phone_whispers.png?v=6" alt="Player Phone combined Notes and Whispers tabbed tile with callout pins" class="w-full h-auto block">
           </div>
         </div>
 
@@ -602,11 +650,11 @@
 
       <div class="grid lg:grid-cols-12 gap-6 items-start">
         <div class="lg:col-span-6 space-y-4">
-          <div class="callout-frame relative rounded-xl overflow-hidden border border-rose-800/60 shadow-2xl bg-stone-950" data-callouts='[[1,12,72,12,35],[2,38,72,38,35],[3,70,72,70,35]]'>
-            <img src="manual_img/display_header.png?v=4" alt="Main Display top bar with callout pins" class="w-full h-auto block">
+          <div class="callout-frame relative rounded-xl overflow-hidden border border-rose-800/60 shadow-2xl bg-stone-950" data-callouts='[[1,12,26,12,72],[2,38,26,38,72],[3,70,26,70,72]]'>
+            <img src="manual_img/display_header.png?v=5" alt="Main Display top bar with callout pins" class="w-full h-auto block">
           </div>
-          <div class="callout-frame relative rounded-xl overflow-hidden border border-rose-800/60 shadow-2xl bg-stone-950" data-callouts='[[4,64,16,64,30],[5,86,40,70,40],[6,50,76,50,60]]'>
-            <img src="manual_img/display_census.png?v=4" alt="Main Display Town Census tile with callout pins" class="w-full h-auto block">
+          <div class="callout-frame relative rounded-xl overflow-hidden border border-rose-800/60 shadow-2xl bg-stone-950" data-callouts='[[4,64,30,64,16],[5,68,40,86,40],[6,50,58,50,76]]'>
+            <img src="manual_img/display_census.png?v=5" alt="Main Display Town Census tile with callout pins" class="w-full h-auto block">
           </div>
         </div>
 
@@ -639,8 +687,8 @@
       </div>
 
       <div class="grid lg:grid-cols-12 gap-6 items-start">
-        <div class="lg:col-span-6 callout-frame relative rounded-xl overflow-hidden border border-indigo-800/60 shadow-2xl bg-stone-950" data-callouts='[[1,82,7,70,7],[2,50,16,50,11],[3,50,60,30,60]]'>
-          <img src="manual_img/display_nightorder.png?v=4" alt="Main Display Night Order tile with callout pins" class="w-full h-auto block">
+        <div class="lg:col-span-6 callout-frame relative rounded-xl overflow-hidden border border-indigo-800/60 shadow-2xl bg-stone-950" data-callouts='[[1,68,7,82,7],[2,50,11,50,16],[3,28,60,50,60]]'>
+          <img src="manual_img/display_nightorder.png?v=5" alt="Main Display Night Order tile with callout pins" class="w-full h-auto block">
         </div>
 
         <div class="lg:col-span-6 space-y-2.5 text-xs">
@@ -664,8 +712,8 @@
       </div>
 
       <div class="grid lg:grid-cols-12 gap-6 items-start">
-        <div class="lg:col-span-6 callout-frame relative rounded-xl overflow-hidden border border-rose-800/60 shadow-2xl bg-stone-950" data-callouts='[[1,76,6,64,6],[2,50,14,50,8],[3,34,19,22,19],[4,50,52,50,44]]'>
-          <img src="manual_img/display_circle.png?v=4" alt="Main Display Town Circle tile with callout pins" class="w-full h-auto block">
+        <div class="lg:col-span-6 callout-frame relative rounded-xl overflow-hidden border border-rose-800/60 shadow-2xl bg-stone-950" data-callouts='[[1,62,6,76,6],[2,50,8,50,14],[3,20,19,34,19],[4,50,44,50,52]]'>
+          <img src="manual_img/display_circle.png?v=5" alt="Main Display Town Circle tile with callout pins" class="w-full h-auto block">
         </div>
 
         <div class="lg:col-span-6 space-y-2.5 text-xs">
@@ -690,8 +738,8 @@
       </div>
 
       <div class="grid lg:grid-cols-12 gap-6 items-start">
-        <div class="lg:col-span-6 callout-frame relative rounded-xl overflow-hidden border border-amber-800/60 shadow-2xl bg-stone-950" data-callouts='[[1,76,12,76,4],[2,50,35,50,27],[3,16,44,30,44],[4,50,64,50,56],[5,30,84,18,84]]'>
-          <img src="manual_img/display_phase_exec.png?v=4" alt="Main Display Day Phase, Execution, and Notes tiles with callout pins" class="w-full h-auto block">
+        <div class="lg:col-span-6 callout-frame relative rounded-xl overflow-hidden border border-amber-800/60 shadow-2xl bg-stone-950" data-callouts='[[1,76,4,76,12],[2,50,27,50,35],[3,30,44,16,44],[4,50,56,50,64],[5,18,84,30,84]]'>
+          <img src="manual_img/display_phase_exec.png?v=5" alt="Main Display Day Phase, Execution, and Notes tiles with callout pins" class="w-full h-auto block">
         </div>
 
         <div class="lg:col-span-6 space-y-2.5 text-xs">
