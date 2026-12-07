@@ -22,8 +22,9 @@ $zip = [System.IO.Compression.ZipFile]::Open($tempZip, [System.IO.Compression.Zi
 try {
   $files = Get-ChildItem -Path $root -Recurse -File | Where-Object {
     $_.FullName -ne $zipPath -and
+    $_.Extension -ne '.apk' -and
     $_.FullName -notlike "$outDir\*" -and
-    $_.FullName -notmatch '\\\.git(\\|$)|\\\.github\\' -and
+    $_.FullName -notmatch '\\version 1\.0(\\|$)|\\\.git(\\|$)|\\\.github\\' -and
     $_.Name -ne '.gitignore' -and
     $_.Name -ne 'Rulebook.pdf' -and
     $_.Name -notmatch '^\.botc_' -and

@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="vendor/gridstack.min.css">
   <script src="vendor/gridstack-all.js"></script>
   <!-- Shared Static Rules, Scripts, and Night Order Data -->
-  <script src="botc_data.js?v=25"></script>
+  <script src="botc_data.js?v=29"></script>
   <style>
     body {
       font-family: 'Inter', sans-serif;
@@ -96,36 +96,36 @@
       </div>
       <!-- Timer Display (Reflected from Projector) -->
       <div class="text-right flex-shrink-0">
-        <div id="timerDisplay" class="cinzel text-base font-black text-amber-400 leading-none">05:00</div>
-        <div id="timerStageLabel" class="text-[8px] uppercase tracking-wider text-stone-400 font-bold">Day</div>
+        <div id="timerDisplay" class="cinzel text-2xl font-black text-amber-300 leading-none tracking-wider">05:00</div>
+        <div id="timerStageLabel" class="cinzel text-[9px] uppercase tracking-widest text-amber-400/90 font-bold mt-0.5">Day</div>
       </div>
     </div>
 
     <!-- Compact Town Census Role Breakdown -->
-    <div class="grid grid-cols-4 gap-1.5 text-center mt-2 pt-2 border-t border-stone-800/80">
-      <div class="bg-stone-950/70 border border-blue-900/60 rounded-lg px-1 py-1">
-        <div class="flex items-center justify-center gap-0.5 text-[8px] font-bold uppercase text-blue-400">
-          <span>🛡️</span><span class="truncate">Townsfolk</span>
+    <div class="grid grid-cols-4 gap-1.5 text-center mt-2 pt-2 border-t border-amber-900/30">
+      <div class="botc-census-box rounded-lg">
+        <div class="flex items-center justify-center gap-0.5 px-1 py-0.5 bg-blue-950/60 border-b border-blue-900/40 text-[8px] font-bold uppercase text-blue-300 min-w-0">
+          <span class="flex-shrink-0">🛡️</span><span class="truncate">Townsfolk</span>
         </div>
-        <div id="censusTownsfolk" class="cinzel text-base sm:text-lg font-black text-blue-300 leading-tight mt-0.5">5</div>
+        <div id="censusTownsfolk" class="cinzel text-lg sm:text-xl font-black text-blue-200 leading-tight py-1">5</div>
       </div>
-      <div class="bg-stone-950/70 border border-cyan-900/60 rounded-lg px-1 py-1">
-        <div class="flex items-center justify-center gap-0.5 text-[8px] font-bold uppercase text-cyan-400">
-          <span>🎭</span><span class="truncate">Outsiders</span>
+      <div class="botc-census-box rounded-lg">
+        <div class="flex items-center justify-center gap-0.5 px-1 py-0.5 bg-cyan-950/60 border-b border-cyan-900/40 text-[8px] font-bold uppercase text-cyan-300 min-w-0">
+          <span class="flex-shrink-0">🎭</span><span class="truncate">Outsiders</span>
         </div>
-        <div id="censusOutsider" class="cinzel text-base sm:text-lg font-black text-cyan-300 leading-tight mt-0.5">1</div>
+        <div id="censusOutsider" class="cinzel text-lg sm:text-xl font-black text-cyan-200 leading-tight py-1">1</div>
       </div>
-      <div class="bg-stone-950/70 border border-amber-900/60 rounded-lg px-1 py-1">
-        <div class="flex items-center justify-center gap-0.5 text-[8px] font-bold uppercase text-amber-400">
-          <span>🗡️</span><span class="truncate">Minions</span>
+      <div class="botc-census-box rounded-lg">
+        <div class="flex items-center justify-center gap-0.5 px-1 py-0.5 bg-amber-950/60 border-b border-amber-900/40 text-[8px] font-bold uppercase text-amber-300 min-w-0">
+          <span class="flex-shrink-0">🗡️</span><span class="truncate">Minions</span>
         </div>
-        <div id="censusMinion" class="cinzel text-base sm:text-lg font-black text-amber-300 leading-tight mt-0.5">1</div>
+        <div id="censusMinion" class="cinzel text-lg sm:text-xl font-black text-amber-200 leading-tight py-1">1</div>
       </div>
-      <div class="bg-stone-950/70 border border-rose-900/60 rounded-lg px-1 py-1">
-        <div class="flex items-center justify-center gap-0.5 text-[8px] font-bold uppercase text-rose-400">
-          <span>👹</span><span class="truncate">Demons</span>
+      <div class="botc-census-box rounded-lg">
+        <div class="flex items-center justify-center gap-0.5 px-1 py-0.5 bg-rose-950/60 border-b border-rose-900/40 text-[8px] font-bold uppercase text-rose-300 min-w-0">
+          <span class="flex-shrink-0">👹</span><span class="truncate">Demons</span>
         </div>
-        <div id="censusDemon" class="cinzel text-base sm:text-lg font-black text-rose-300 leading-tight mt-0.5">1</div>
+        <div id="censusDemon" class="cinzel text-lg sm:text-xl font-black text-rose-200 leading-tight py-1">1</div>
       </div>
     </div>
 
@@ -145,7 +145,7 @@
       </div>
       <div class="flex items-center gap-1">
         <label id="claimedSeatLabel" for="claimedSeatSelect" class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Claim Seat:</label>
-        <select id="claimedSeatSelect" class="bg-stone-950 border border-rose-700 text-rose-300 text-xs rounded-lg px-2 py-1 font-bold focus:outline-none">
+        <select id="claimedSeatSelect" class="botc-recessed bg-stone-950 border border-amber-800/70 text-amber-200 text-xs rounded-lg px-2 py-1 font-bold focus:outline-none">
           <!-- Populated dynamically -->
         </select>
       </div>
@@ -157,8 +157,8 @@
       <div>
         <label class="block text-[10px] uppercase font-bold text-stone-400 mb-1">My Display Name / Role Claim</label>
         <div class="flex items-center gap-1.5">
-          <input type="text" id="mySeatNameInput" placeholder="Enter your name" class="flex-grow bg-stone-900/90 border border-stone-700 rounded-xl px-3 py-2 text-sm font-bold text-stone-100 focus:outline-none focus:border-rose-500">
-          <button id="saveNameBtn" class="px-3 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold transition active:scale-95">Save</button>
+          <input type="text" id="mySeatNameInput" placeholder="Enter your name" class="botc-recessed flex-grow bg-stone-900/90 border border-stone-700 rounded-xl px-3 py-2 text-sm font-bold text-stone-100 focus:outline-none focus:border-amber-500">
+          <button id="saveNameBtn" class="botc-brass-btn px-3 py-2 rounded-xl text-xs font-bold transition active:scale-95">Save</button>
         </div>
       </div>
 
@@ -205,7 +205,7 @@
   <!-- 3. MOBILE TAB SWITCHER: SEATING CHART vs NIGHT ORDER vs CHARACTERS -->
   <div class="botc-drag-handle flex items-center bg-stone-900 p-1 rounded-xl border border-stone-800 mb-2 text-xs font-bold text-center flex-shrink-0">
     <span class="px-1.5 text-stone-500 text-xs select-none" title="Drag to move tile">⋮⋮</span>
-    <button id="tabSeatsBtn" class="flex-1 py-1.5 rounded-lg bg-rose-950 text-rose-200 border border-rose-800/60 shadow transition">
+    <button id="tabSeatsBtn" class="flex-1 py-1.5 rounded-lg bg-amber-900/45 text-amber-100 border border-amber-600/70 shadow transition">
       🪑 Seating Chart
     </button>
     <button id="tabNightBtn" class="flex-1 py-1.5 rounded-lg text-stone-400 hover:text-stone-200 transition">
@@ -240,6 +240,7 @@
 
     <!-- Circle Stage on Mobile -->
     <div id="phoneCircleViewport" class="relative w-full flex-grow min-h-[220px] rounded-xl bg-stone-950/60 border border-stone-900/80 overflow-hidden mb-1">
+      <div class="botc-astrolabe-ring"></div>
       <div id="phoneCircleCenterEmblem" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none opacity-15">
         <svg class="w-20 h-20 text-rose-700" viewBox="0 0 100 100" fill="currentColor">
           <path d="M50 5 L85 30 L85 85 L15 85 L15 30 Z" stroke="currentColor" stroke-width="2" fill="none"/>
@@ -254,7 +255,7 @@
       </div>
       <!-- On The Block Center Card (Shown in middle of circle during Noms when a seat is nominated) -->
       <div id="phoneOnTheBlockCard" class="hidden absolute inset-0 z-20 flex items-center justify-center pointer-events-none p-2">
-        <div class="pointer-events-auto w-[154px] rounded-2xl bg-stone-950/95 border-2 border-rose-600/90 shadow-2xl p-2 text-center space-y-1">
+        <div class="pointer-events-auto botc-nom-plaque w-[154px] rounded-2xl p-2 text-center space-y-1">
           <div id="phoneOnBlockLeaderBanner" class="hidden text-[8px] font-black uppercase tracking-wide rounded-lg px-1.5 py-0.5 border">
           </div>
           <div class="text-[8px] font-black uppercase tracking-widest text-rose-300 bg-rose-950/80 border border-rose-700/70 rounded-full px-2 py-0.5 inline-block">
@@ -335,33 +336,33 @@
 
     <div class="flex flex-wrap items-center gap-1 border-b border-stone-800 pb-1.5 mb-1.5 flex-shrink-0">
       <button type="button" data-phone-nw-tab="private" class="px-2.5 py-1 rounded-t-lg border-b-2 border-amber-400 bg-stone-800/70 text-amber-200 text-[11px] font-bold transition flex items-center gap-1">
-        <span>📝</span><span>My Notes</span><span id="phoneNwBadgePrivate" class="hidden text-amber-300 font-black">*</span>
+        <span>📝</span><span>My Notes</span><span id="phoneNwBadgePrivate" class="hidden px-1 py-0.2 rounded-full bg-amber-400 text-stone-950 text-[9px] font-black leading-none">*</span>
       </button>
       <button type="button" data-phone-nw-tab="public" class="px-2.5 py-1 rounded-t-lg border-b-2 border-transparent text-stone-400 hover:text-stone-200 text-[11px] font-bold transition flex items-center gap-1">
-        <span>📋</span><span>Public</span><span id="phoneNwBadgePublic" class="hidden text-amber-300 font-black">*</span>
+        <span>📋</span><span>Public</span><span id="phoneNwBadgePublic" class="hidden px-1 py-0.2 rounded-full bg-amber-400 text-stone-950 text-[9px] font-black leading-none">*</span>
       </button>
       <button type="button" data-phone-nw-tab="whispers" class="px-2.5 py-1 rounded-t-lg border-b-2 border-transparent text-stone-400 hover:text-stone-200 text-[11px] font-bold transition flex items-center gap-1">
-        <span>💬</span><span>Whispers</span><span id="phoneNwBadgeWhispers" class="hidden text-amber-300 font-black">*</span>
+        <span>💬</span><span>Whispers</span><span id="phoneNwBadgeWhispers" class="hidden px-1 py-0.2 rounded-full bg-amber-400 text-stone-950 text-[9px] font-black leading-none">*</span>
       </button>
     </div>
 
     <div id="phoneNwPanelPrivate" class="flex-grow flex flex-col min-h-0">
-      <textarea id="playerNotesInput" placeholder="Keep private notes, claims, bluffs, or night info here (auto-saved)..." class="w-full flex-grow bg-stone-950/70 border border-stone-800/80 rounded-xl p-2.5 text-stone-100 placeholder-stone-600 text-xs sm:text-sm focus:outline-none focus:border-rose-600/80 resize-none font-sans leading-relaxed tracking-wide min-h-0"></textarea>
+      <textarea id="playerNotesInput" placeholder="Keep private notes, claims, bluffs, or night info here (auto-saved)..." class="botc-recessed w-full flex-grow bg-stone-950/70 border border-stone-800/80 rounded-xl p-2.5 text-stone-100 placeholder-stone-600 text-xs sm:text-sm focus:outline-none focus:border-amber-600/80 resize-none font-sans leading-relaxed tracking-wide min-h-0"></textarea>
     </div>
 
     <div id="phoneNwPanelPublic" class="hidden flex-grow flex-col min-h-0">
-      <div id="phonePublicNotesBody" class="flex-grow overflow-y-auto bg-stone-950/70 border border-stone-800/80 rounded-xl p-2.5 text-stone-200 text-xs whitespace-pre-wrap leading-relaxed min-h-0">
+      <div id="phonePublicNotesBody" class="botc-recessed flex-grow overflow-y-auto bg-stone-950/70 border border-stone-800/80 rounded-xl p-2.5 text-stone-200 text-xs whitespace-pre-wrap leading-relaxed min-h-0">
         <span class="text-stone-500 italic">No public Storyteller notes yet.</span>
       </div>
     </div>
 
     <div id="phoneNwPanelWhispers" class="hidden flex-grow flex-col min-h-0">
-      <div id="phoneWhispersLog" class="flex-grow overflow-y-auto bg-stone-950/70 border border-stone-800/80 rounded-xl p-2 text-xs space-y-1.5 min-h-0 mb-2">
+      <div id="phoneWhispersLog" class="botc-recessed flex-grow overflow-y-auto bg-stone-950/70 border border-stone-800/80 rounded-xl p-2 text-xs space-y-1.5 min-h-0 mb-2">
         <div class="text-stone-500 italic">No private whispers yet.</div>
       </div>
       <div id="phoneWhispersComposer" class="flex items-center gap-1.5 flex-shrink-0 min-w-0">
-        <select id="phoneWhisperRecipient" class="bg-stone-950 border border-stone-700 rounded-lg px-2 py-1.5 text-[11px] font-semibold text-stone-200 focus:outline-none focus:border-indigo-500 max-w-[125px] min-w-0"></select>
-        <input id="phoneWhisperInput" type="text" maxlength="280" placeholder="Whisper..." class="flex-grow min-w-0 bg-stone-950 border border-stone-700 rounded-lg px-2.5 py-1.5 text-xs text-stone-100 placeholder-stone-500 focus:outline-none focus:border-indigo-500">
+        <select id="phoneWhisperRecipient" class="botc-recessed bg-stone-950 border border-stone-700 rounded-lg px-2 py-1.5 text-[11px] font-semibold text-stone-200 focus:outline-none focus:border-amber-500 max-w-[125px] min-w-0"></select>
+        <input id="phoneWhisperInput" type="text" maxlength="280" placeholder="Whisper..." class="botc-recessed flex-grow min-w-0 bg-stone-950 border border-stone-700 rounded-lg px-2.5 py-1.5 text-xs text-stone-100 placeholder-stone-500 focus:outline-none focus:border-amber-500">
         <button id="phoneWhisperSendBtn" class="bg-indigo-800 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-xs px-3 py-1.5 rounded-lg transition-colors flex-shrink-0">Send</button>
       </div>
     </div>
@@ -678,8 +679,10 @@
                 state.whispers = data.whispers;
                 const myId = parseInt(state.mySeatId, 10) || 1;
                 const mine = data.whispers.filter(w => w && (parseInt(w.fromSeat, 10) === myId || parseInt(w.toSeat, 10) === myId));
-                const latestMineId = mine.length ? mine[mine.length - 1].id : '';
-                if (hadPrev && latestMineId && latestMineId !== lastNotifiedMyWhisperId && typeof markPhoneNwTabUpdated === 'function') {
+                const latestMine = mine.length ? mine[mine.length - 1] : null;
+                const latestMineId = latestMine ? latestMine.id : '';
+                const isRecentIncoming = !!(latestMine && parseInt(latestMine.toSeat, 10) === myId && (Date.now() - Number(latestMine.ts || 0)) < 300000);
+                if (latestMineId && latestMineId !== lastNotifiedMyWhisperId && (hadPrev || isRecentIncoming) && typeof markPhoneNwTabUpdated === 'function') {
                   markPhoneNwTabUpdated('whispers');
                 }
                 lastNotifiedMyWhisperId = latestMineId;
@@ -1316,7 +1319,7 @@
         if (active) {
           btn.className = 'px-2.5 py-1 rounded-t-lg border-b-2 border-amber-400 bg-stone-800/70 text-amber-200 text-[11px] font-bold transition flex items-center gap-1';
         } else if (dirty) {
-          btn.className = 'px-2.5 py-1 rounded-t-lg border-b-2 border-amber-500/70 bg-amber-950/35 text-amber-300 text-[11px] font-bold transition flex items-center gap-1';
+          btn.className = 'botc-tab-unread px-2.5 py-1 rounded-lg text-[11px] font-bold transition flex items-center gap-1';
         } else {
           btn.className = 'px-2.5 py-1 rounded-t-lg border-b-2 border-transparent text-stone-400 hover:text-stone-200 text-[11px] font-bold transition flex items-center gap-1';
         }
@@ -1731,9 +1734,9 @@
       const H = container.clientHeight || 320;
       const count = state.players.length;
 
-      // Compact seat tokens for mobile touch screens (auto-scaled + user zoom)
-      const cardW = 80;
-      const cardH = 58;
+      // Compact seat medallions for mobile touch screens (auto-scaled + user zoom)
+      const cardW = 70;
+      const cardH = 54;
       const userZoom = window._phoneCircleZoom ? window._phoneCircleZoom.getZoom() : 1;
       const { scale, cx, cy, rx, ry } = window.computeCircleSeatLayout(W, H, count, cardW, cardH, userZoom);
 
@@ -1768,42 +1771,53 @@
         const isNightKill = isDead && player.deathReason === 'demon';
         const hasGhost = isDead && player.hasGhostVote;
 
-        let bgClass = 'bg-stone-900/95 border-stone-800 text-stone-200';
-        if (isOnBlockLeader) bgClass = 'bg-red-950/95 border-red-500 text-red-100';
-        else if (player.alive) bgClass = 'bg-stone-900/90 border-emerald-950/80 text-stone-200';
-        else if (isNightKill) bgClass = 'bg-purple-950/60 border-purple-800/80 text-purple-200';
-        else bgClass = 'bg-stone-950/90 border-stone-700/80 text-stone-400';
+        let stateClass = 'text-stone-200';
+        if (isOnBlockLeader) stateClass = 'botc-seat-block text-red-100';
+        else if (isMySeat) stateClass = 'botc-seat-mine text-amber-100';
+        else if (isNightKill) stateClass = 'botc-seat-night text-purple-200';
+        else if (isDead) stateClass = 'botc-seat-dead text-stone-400';
 
         const ringClass = isOnBlockLeader
-          ? 'ring-2 ring-red-500 shadow-lg shadow-red-950/90'
+          ? 'ring-1 ring-red-500/80'
           : isBeingVotedOn
             ? 'ring-2 ring-amber-400 shadow-lg shadow-amber-950/80'
-            : isMySeat
-              ? 'ring-2 ring-amber-400 shadow-md shadow-amber-950/60'
-              : hasGhost
-                ? 'ring-1 ring-sky-400/80'
-                : '';
+            : hasGhost
+              ? 'ring-1 ring-sky-400/75'
+              : '';
 
         const token = document.createElement('div');
-        token.className = `absolute rounded-lg p-1 border flex flex-col justify-between text-center transition cursor-pointer active:scale-95 ${bgClass} ${ringClass}`;
+        token.className = `botc-seat-card absolute rounded-lg px-1.5 py-1 flex flex-col items-center justify-center gap-0.5 text-center transition cursor-pointer active:scale-95 ${stateClass} ${ringClass}`;
         token.style.left = `${Math.round(x)}px`;
         token.style.top = `${Math.round(y)}px`;
         token.style.width = `${cardW}px`;
-        token.style.minHeight = '56px';
         token.style.transformOrigin = 'center center';
         token.style.transform = scale !== 1 ? `scale(${scale.toFixed(3)})` : '';
 
         const revSeat = state.grimoireRevealed && state.revealedGrimoire?.seats?.[player.id];
-        const statusLine = (revSeat && revSeat.role)
-          ? `<div class="text-[7px] font-extrabold truncate ${revSeat.alignment === 'evil' ? 'text-rose-300' : 'text-blue-300'}">${revSeat.role}</div>`
-          : `<div class="text-[7px] font-bold ${player.alive ? 'text-stone-500' : hasGhost ? 'text-sky-300' : 'text-stone-600'}">${player.alive ? 'Alive' : hasGhost ? '👻 Vote' : '🚫 Spent'}</div>`;
+        let statusLine = '';
+        if (revSeat && revSeat.role) {
+          statusLine = `<div class="text-[7px] font-extrabold truncate max-w-full ${revSeat.alignment === 'evil' ? 'text-rose-300' : 'text-blue-300'}">${revSeat.role}</div>`;
+        } else if (isOnBlockLeader) {
+          statusLine = `<span class="inline-flex items-center px-1.5 py-0.2 rounded-full bg-rose-950/95 border border-rose-500/80 text-rose-200 text-[6.5px] font-bold whitespace-nowrap">On The Block</span>`;
+        } else if (player.alive) {
+          statusLine = `<span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full bg-emerald-950/90 border border-emerald-600/70 text-emerald-300 text-[6.5px] font-bold whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Alive</span>`;
+        } else {
+          const deadLabel = isNightKill ? 'Night' : 'Exec';
+          const ghostIcon = hasGhost ? `<span class="text-[9px] leading-none drop-shadow">👻</span>` : '';
+          statusLine = `<div class="flex items-center justify-center gap-1 whitespace-nowrap"><span class="inline-flex items-center px-1.5 py-0.2 rounded-full bg-stone-900 border border-stone-600/70 text-stone-300 text-[6.5px] font-bold whitespace-nowrap">${deadLabel}</span>${ghostIcon}</div>`;
+        }
+
+        const yourSeatTag = isMySeat
+          ? `<div class="text-[6px] uppercase tracking-normal px-1.5 rounded-full bg-amber-950/80 border border-amber-700/60 text-amber-200 font-bold leading-tight whitespace-nowrap">Your Seat</div>`
+          : '';
+        const topMarkers = `${hasVotedYes ? '✋' : ''}${isBeingVotedOn && !isOnBlockLeader ? '🗳️' : ''}`;
 
         token.innerHTML = `
-          <div class="flex items-center justify-between text-[8px] font-black border-b border-stone-800/60 pb-0.5">
-            <span class="${isMySeat ? 'text-amber-400' : 'text-stone-400'}">${player.id}${isMySeat ? '★' : ''}</span>
-            <span>${hasVotedYes ? '✋ ' : ''}${isOnBlockLeader ? '⚖️ ' : isBeingVotedOn ? '🗳️ ' : ''}${player.alive ? '❤️' : isNightKill ? '💀' : '🪓'}</span>
+          <div class="cinzel text-[9px] font-black leading-none ${isOnBlockLeader ? 'text-rose-200' : isMySeat ? 'text-amber-200' : isDead ? 'text-stone-400' : 'text-stone-300'}">
+            #${player.id}${isMySeat ? '★' : ''}${topMarkers ? ' ' + topMarkers : ''}
           </div>
-          <div class="${getPhoneNameFontClass(player.name)} font-bold text-stone-100 truncate">${player.name}</div>
+          <div class="${getPhoneNameFontClass(player.name)} font-bold ${isDead ? 'text-stone-300' : 'text-stone-100'} truncate max-w-full leading-tight">${player.name}</div>
+          ${yourSeatTag}
           ${statusLine}
         `;
 
@@ -1869,17 +1883,24 @@
         else if (step.type === 'traveler') badgeColor = 'bg-emerald-950/80 border-emerald-700/60 text-emerald-300';
         else if (step.type === 'system') badgeColor = 'bg-purple-950/80 border-purple-700/60 text-purple-200';
 
+        let sealClass = 'botc-wax-brass';
+        if (step.type === 'minion' || step.type === 'demon') sealClass = 'botc-wax-crimson';
+        else if (step.type === 'traveler') sealClass = 'botc-wax-emerald';
+        else if (step.type === 'system') sealClass = 'botc-wax-muted';
+
         const item = document.createElement('div');
         item.className = step.type === 'traveler'
-          ? 'p-2 rounded-xl bg-emerald-950/20 border border-emerald-800/60'
-          : 'p-2 rounded-xl bg-stone-950/80 border border-stone-800/80';
+          ? 'botc-recessed flex items-start gap-2 p-2 rounded-xl border border-emerald-700/60'
+          : 'botc-recessed flex items-start gap-2 p-2 rounded-xl border';
         item.innerHTML = `
-          <div class="flex items-center gap-1.5 mb-1">
-            ${window.renderBotcIcon(step.role, step.icon, 'w-4 h-4')}
-            <span class="text-xs font-bold text-stone-100">${step.role}</span>
-            <span class="text-[8px] font-semibold uppercase px-1.5 py-0.2 rounded border ${badgeColor} ml-auto">${step.type}</span>
+          <span class="botc-wax-seal w-7 h-7 flex-shrink-0 mt-0.5 ${sealClass}">${window.renderBotcIcon(step.role, step.icon, 'w-4 h-4')}</span>
+          <div class="flex-grow min-w-0">
+            <div class="flex items-center justify-between gap-1.5 mb-0.5">
+              <span class="text-xs font-bold text-stone-100 truncate">${step.role}</span>
+              <span class="text-[7.5px] font-bold uppercase px-1.5 py-0.2 rounded-full border flex-shrink-0 ${badgeColor}">${step.type}</span>
+            </div>
+            <p class="text-[10px] text-stone-300 leading-tight">${step.prompt}</p>
           </div>
-          <p class="text-[10px] text-stone-300 leading-tight">${step.prompt}</p>
         `;
         container.appendChild(item);
       });
@@ -2284,7 +2305,7 @@
 
       function setMobileTab(tab) {
         activeMobileTab = tab;
-        const activeClass = 'flex-1 py-1.5 rounded-lg bg-rose-950 text-rose-200 border border-rose-800/60 shadow transition';
+        const activeClass = 'flex-1 py-1.5 rounded-lg bg-amber-900/45 text-amber-100 border border-amber-600/70 shadow transition';
         const inactiveClass = 'flex-1 py-1.5 rounded-lg text-stone-400 hover:text-stone-200 transition';
 
         if (tabSeatsBtn) tabSeatsBtn.className = tab === 'seats' ? activeClass : inactiveClass;

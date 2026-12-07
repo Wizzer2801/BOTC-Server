@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="vendor/gridstack.min.css">
   <script src="vendor/gridstack-all.js"></script>
   <!-- Shared Static Rules, Scripts, and Night Order Data -->
-  <script src="botc_data.js?v=25"></script>
+  <script src="botc_data.js?v=28"></script>
   <script src="botc_almanac.js?v=4"></script>
   <style>
     body {
@@ -163,43 +163,51 @@
         <!-- Role Breakdown Cards -->
         <div class="grid grid-cols-4 gap-1.5 text-center">
           <!-- Townsfolk -->
-          <div class="bg-stone-950/70 border border-blue-900/60 rounded-lg p-1.5">
-            <div class="flex items-center justify-center gap-1 text-[10px] font-bold uppercase tracking-wider text-blue-400">
-              <span>🛡️</span>
-              <span>Townsfolk</span>
+          <div class="botc-census-box rounded-lg">
+            <div class="flex items-center justify-center gap-0.5 px-1 py-1 bg-blue-950/60 border-b border-blue-900/40 text-[9px] font-bold uppercase tracking-wider text-blue-300 min-w-0">
+              <span class="flex-shrink-0">🛡️</span>
+              <span class="truncate">Townsfolk</span>
             </div>
-            <div id="censusTownsfolk" class="cinzel text-xl sm:text-2xl font-black text-blue-300 mt-0.5">5</div>
-            <div class="text-[8px] text-stone-400">Good Abilities</div>
+            <div class="p-1.5">
+              <div id="censusTownsfolk" class="cinzel text-xl sm:text-2xl font-black text-blue-200 leading-none">5</div>
+              <div class="text-[8px] text-stone-400 mt-0.5 truncate">Good Abilities</div>
+            </div>
           </div>
 
           <!-- Outsider -->
-          <div class="bg-stone-950/70 border border-cyan-900/60 rounded-lg p-1.5">
-            <div class="flex items-center justify-center gap-1 text-[10px] font-bold uppercase tracking-wider text-cyan-400">
-              <span>🎭</span>
-              <span>Outsiders</span>
+          <div class="botc-census-box rounded-lg">
+            <div class="flex items-center justify-center gap-0.5 px-1 py-1 bg-cyan-950/60 border-b border-cyan-900/40 text-[9px] font-bold uppercase tracking-wider text-cyan-300 min-w-0">
+              <span class="flex-shrink-0">🎭</span>
+              <span class="truncate">Outsiders</span>
             </div>
-            <div id="censusOutsider" class="cinzel text-xl sm:text-2xl font-black text-cyan-300 mt-0.5">1</div>
-            <div class="text-[8px] text-stone-400">Good Detriments</div>
+            <div class="p-1.5">
+              <div id="censusOutsider" class="cinzel text-xl sm:text-2xl font-black text-cyan-200 leading-none">1</div>
+              <div class="text-[8px] text-stone-400 mt-0.5 truncate">Good Detriments</div>
+            </div>
           </div>
 
           <!-- Minions -->
-          <div class="bg-stone-950/70 border border-amber-900/60 rounded-lg p-1.5">
-            <div class="flex items-center justify-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-400">
-              <span>🗡️</span>
-              <span>Minions</span>
+          <div class="botc-census-box rounded-lg">
+            <div class="flex items-center justify-center gap-0.5 px-1 py-1 bg-amber-950/60 border-b border-amber-900/40 text-[9px] font-bold uppercase tracking-wider text-amber-300 min-w-0">
+              <span class="flex-shrink-0">🗡️</span>
+              <span class="truncate">Minions</span>
             </div>
-            <div id="censusMinion" class="cinzel text-xl sm:text-2xl font-black text-amber-300 mt-0.5">1</div>
-            <div class="text-[8px] text-stone-400">Evil Co-conspirators</div>
+            <div class="p-1.5">
+              <div id="censusMinion" class="cinzel text-xl sm:text-2xl font-black text-amber-200 leading-none">1</div>
+              <div class="text-[8px] text-stone-400 mt-0.5 truncate">Evil Minions</div>
+            </div>
           </div>
 
           <!-- Demon -->
-          <div class="bg-stone-950/70 border border-rose-900/60 rounded-lg p-1.5">
-            <div class="flex items-center justify-center gap-1 text-[10px] font-bold uppercase tracking-wider text-rose-400">
-              <span>👹</span>
-              <span>Demons</span>
+          <div class="botc-census-box rounded-lg">
+            <div class="flex items-center justify-center gap-0.5 px-1 py-1 bg-rose-950/60 border-b border-rose-900/40 text-[9px] font-bold uppercase tracking-wider text-rose-300 min-w-0">
+              <span class="flex-shrink-0">👹</span>
+              <span class="truncate">Demons</span>
             </div>
-            <div id="censusDemon" class="cinzel text-xl sm:text-2xl font-black text-rose-300 mt-0.5">1</div>
-            <div class="text-[8px] text-stone-400">Evil Mastermind</div>
+            <div class="p-1.5">
+              <div id="censusDemon" class="cinzel text-xl sm:text-2xl font-black text-rose-200 leading-none">1</div>
+              <div class="text-[8px] text-stone-400 mt-0.5 truncate">Evil Demon</div>
+            </div>
           </div>
         </div>
 
@@ -224,12 +232,12 @@
               </div>
             </div>
             <div class="flex items-center gap-1 flex-shrink-0">
-              <button id="timerToggleBtn" class="px-2 py-1 rounded bg-amber-600 hover:bg-amber-500 text-stone-950 font-black text-[10px] flex items-center gap-1 transition">
+              <button id="timerToggleBtn" class="botc-gold-btn px-2.5 py-1 rounded-lg font-black text-[10px] flex items-center gap-1 transition">
                 <span id="timerPlayIcon">▶</span>
                 <span id="timerPlayText">GO</span>
               </button>
-              <button id="timerNextBtn" type="button" class="px-1.5 py-1 rounded bg-stone-950 hover:bg-stone-800 text-stone-300 border border-stone-700 text-[10px] font-bold transition" title="Next Stage">⏭️</button>
-              <button id="nextDayBtn" type="button" class="px-2 py-1 rounded bg-stone-950 hover:bg-stone-800 text-amber-300 border border-amber-800/60 text-[10px] font-bold transition active:scale-95 flex items-center gap-1" title="Advance to Next Day">
+              <button id="timerNextBtn" type="button" class="botc-brass-btn px-1.5 py-1 rounded-lg text-[10px] font-bold transition" title="Next Stage">⏭️</button>
+              <button id="nextDayBtn" type="button" class="botc-brass-btn px-2 py-1 rounded-lg text-[10px] font-bold transition active:scale-95 flex items-center gap-1" title="Advance to Next Day">
                 <span>🌅</span>
                 <span class="hidden sm:inline">Next Day</span>
               </button>
@@ -237,21 +245,21 @@
           </div>
 
           <div id="dayTimerBox" class="space-y-1.5">
-            <div class="flex items-center justify-between bg-stone-950/90 border border-stone-800/80 rounded-lg px-2.5 py-1">
-              <div id="timerDisplay" class="cinzel text-lg font-black text-amber-400 leading-none">05:00</div>
-              <div id="activeStageLabel" class="text-[8px] font-bold uppercase tracking-wider text-stone-400">Day</div>
+            <div class="botc-recessed flex items-center justify-between border rounded-xl px-3 py-1.5">
+              <div id="timerDisplay" class="cinzel text-2xl sm:text-3xl font-black text-amber-300 leading-none tracking-wider">05:00</div>
+              <div id="activeStageLabel" class="cinzel text-[10px] font-bold uppercase tracking-widest text-amber-400/90">Day</div>
             </div>
             <div class="grid grid-cols-4 gap-1 text-[9px]">
-              <button id="stageBtn0" class="py-0.5 rounded bg-amber-900/80 text-amber-200 border border-amber-600 font-bold truncate">1. Day</button>
-              <button id="stageBtn1" class="py-0.5 rounded bg-stone-900 text-stone-400 hover:text-stone-200 border border-stone-800 transition truncate">2. Dusk</button>
-              <button id="stageBtn2" class="py-0.5 rounded bg-stone-900 text-stone-400 hover:text-stone-200 border border-stone-800 transition truncate">3. Noms</button>
-              <button id="stageBtn3" class="py-0.5 rounded bg-stone-900 text-stone-400 hover:text-indigo-200 border border-stone-800 transition truncate">4. Night</button>
+              <button id="stageBtn0" class="botc-gold-btn py-1 rounded-lg font-bold truncate">1. Day</button>
+              <button id="stageBtn1" class="botc-brass-btn py-1 rounded-lg transition truncate">2. Dusk</button>
+              <button id="stageBtn2" class="botc-brass-btn py-1 rounded-lg transition truncate">3. Noms</button>
+              <button id="stageBtn3" class="botc-brass-btn py-1 rounded-lg transition truncate">4. Night</button>
             </div>
             <div class="flex items-center justify-between pt-0.5">
-              <button id="testBellBtn" type="button" title="Test Cathedral Bell Sound" class="text-[9px] px-1.5 py-0.5 rounded bg-amber-950/80 hover:bg-amber-900 text-amber-300 border border-amber-800/60 transition active:scale-95 font-semibold">
+              <button id="testBellBtn" type="button" title="Test Cathedral Bell Sound" class="botc-brass-btn text-[9px] px-2 py-0.5 rounded-lg transition active:scale-95 font-semibold">
                 🔔 Test Bell
               </button>
-              <button id="toggleDurationsBtn" type="button" class="text-[9px] text-stone-400 hover:text-stone-200 font-semibold">
+              <button id="toggleDurationsBtn" type="button" class="botc-brass-btn text-[9px] px-2 py-0.5 rounded-lg font-semibold">
                 ⚙️ Durations
               </button>
             </div>
@@ -280,18 +288,18 @@
             <span class="cinzel text-xs font-bold text-rose-300">⚖️ EXECUTION</span>
             <span id="dayNumberDisplay" class="text-[9px] text-stone-400 font-bold">Setup</span>
           </div>
-          <div class="grid grid-cols-3 gap-1 text-center my-1.5">
-            <div class="bg-stone-950/80 border border-stone-800 rounded p-1">
-              <div class="text-[8px] uppercase text-stone-400 font-bold">Alive</div>
-              <div id="livingCountDisplay" class="cinzel text-sm font-black text-emerald-400">8</div>
+          <div class="grid grid-cols-3 gap-1.5 text-center my-1">
+            <div class="botc-recessed border rounded-lg py-1.5 px-1">
+              <div class="text-[8px] uppercase text-emerald-400 font-bold tracking-wider">Alive</div>
+              <div id="livingCountDisplay" class="cinzel text-xl sm:text-2xl font-black text-emerald-400 leading-tight">8</div>
             </div>
-            <div class="bg-rose-950/40 border border-rose-800/70 rounded p-1">
-              <div class="text-[8px] uppercase text-rose-300 font-bold">To Exec</div>
-              <div id="votesNeededDisplay" class="cinzel text-sm font-black text-rose-300">4</div>
+            <div class="botc-exec-highlight rounded-lg py-1.5 px-1">
+              <div class="text-[8px] uppercase text-amber-300 font-bold tracking-wider">To Exec</div>
+              <div id="votesNeededDisplay" class="cinzel text-xl sm:text-2xl font-black text-amber-300 leading-tight">4</div>
             </div>
-            <div class="bg-stone-950/80 border border-stone-800 rounded p-1">
-              <div class="text-[8px] uppercase text-sky-300 font-bold">👻 Votes</div>
-              <div id="ghostCountDisplay" class="cinzel text-sm font-black text-sky-400">0</div>
+            <div class="botc-recessed border rounded-lg py-1.5 px-1">
+              <div class="text-[8px] uppercase text-sky-300 font-bold tracking-wider">👻 Votes</div>
+              <div id="ghostCountDisplay" class="cinzel text-xl sm:text-2xl font-black text-sky-400 leading-tight">0</div>
             </div>
           </div>
           <p class="text-[9px] text-stone-400 text-center">
@@ -373,6 +381,7 @@
 
         <!-- Stage Container (Holds either Circle Ring, Grid, or Character Grid) -->
         <div id="stageViewport" class="relative flex-grow w-full h-full min-h-[320px] overflow-hidden rounded-xl bg-stone-950/60 border border-stone-900/80 flex items-center justify-center">
+          <div class="botc-astrolabe-ring"></div>
 
           <!-- Central Town Square Monument Emblem -->
           <div id="centerEmblem" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none opacity-20">
@@ -393,7 +402,7 @@
 
           <!-- On The Block Center Card (Noms Phase) -->
           <div id="displayOnTheBlockCard" class="hidden absolute inset-0 z-20 flex items-center justify-center pointer-events-none p-3">
-            <div class="pointer-events-auto w-56 sm:w-64 rounded-2xl bg-stone-950/95 border-2 border-rose-600/90 shadow-2xl p-3 text-center space-y-1.5">
+            <div class="pointer-events-auto botc-nom-plaque w-56 sm:w-64 rounded-2xl p-3 text-center space-y-1.5">
               <div id="displayOnBlockLeaderBanner" class="hidden text-[9px] font-black uppercase tracking-wide rounded-lg px-2 py-1 border">
               </div>
               <div id="displayNomModeBadge" class="text-[9px] font-black uppercase tracking-widest text-rose-300 bg-rose-950/80 border border-rose-700/70 rounded-full px-2.5 py-0.5 inline-block">
@@ -1323,11 +1332,9 @@
         const btn = document.getElementById(`stageBtn${i}`);
         if (!btn) continue;
         if (i === stageIdx) {
-          btn.className = i === 3
-            ? "py-0.5 rounded bg-indigo-900/80 text-indigo-200 border border-indigo-500 font-bold truncate"
-            : "py-0.5 rounded bg-amber-900/80 text-amber-200 border border-amber-600 font-bold truncate";
+          btn.className = "botc-gold-btn py-1 rounded-lg font-bold truncate";
         } else {
-          btn.className = "py-0.5 rounded bg-stone-900 text-stone-400 hover:text-stone-200 border border-stone-800 transition truncate";
+          btn.className = "botc-brass-btn py-1 rounded-lg transition truncate opacity-75 hover:opacity-100";
         }
       }
     }
@@ -1438,8 +1445,8 @@
       const H = rect.height || container.parentElement.clientHeight || 450;
       const count = state.players.length;
 
-      const cardW = 142;
-      const cardH = 80;
+      const cardW = 136;
+      const cardH = 56;
       const userZoom = window._displayCircleZoom ? window._displayCircleZoom.getZoom() : 1;
       const { scale, cx, cy, rx, ry } = window.computeCircleSeatLayout(W, H, count, cardW, cardH, userZoom);
 
@@ -1537,48 +1544,44 @@
       const blockLeaderId = nomsActive ? window.computeEffectiveBlock(state.nomination, state.players).leader.seatId : null;
       const isOnBlockLeader = !!(blockLeaderId && parseInt(blockLeaderId, 10) === parseInt(player.id, 10));
 
-      let bgClasses = 'bg-stone-900/95 border-stone-800 text-stone-200';
+      let stateClass = '';
       if (isOnBlockLeader) {
-        bgClasses = 'bg-red-950/95 border-red-500 text-red-100';
+        stateClass = 'botc-seat-block text-red-100';
       } else if (player.alive) {
-        bgClasses = 'bg-stone-900/90 border-stone-800 hover:border-stone-700 text-stone-200';
+        stateClass = 'text-stone-200';
       } else if (isNightKill) {
-        bgClasses = 'bg-purple-950/40 border-purple-900/60 text-purple-200';
+        stateClass = 'botc-seat-night text-purple-200';
       } else {
-        bgClasses = 'bg-stone-950/85 border-stone-700/80 text-stone-400';
+        stateClass = 'botc-seat-dead text-stone-400';
       }
 
       const ringClass = isOnBlockLeader
-        ? 'ring-2 ring-red-500 shadow-lg shadow-red-950/90'
+        ? 'ring-1 ring-red-500/80'
         : hasGhost
-          ? 'ring-2 ring-sky-500/80 shadow-lg shadow-sky-950/50'
+          ? 'ring-1 ring-sky-400/75 shadow-lg shadow-sky-950/40'
           : '';
 
-      card.className = `rounded-xl p-2 flex flex-col justify-between border shadow transition duration-150 ${bgClasses} ${ringClass}`;
-
-      if (fixedW && fixedH) {
-        card.style.height = `${fixedH}px`;
-      }
+      card.className = `botc-seat-card rounded-xl px-2 py-1 flex flex-col gap-0.5 transition duration-150 ${stateClass} ${ringClass}`;
 
       // Check if a live phone is currently connected to this seat
       const connectedPhone = getConnectedPhoneForSeat(player.id);
 
-      // Seat Badge + Editable Name (Seat badge turns green if phone connected)
+      // Seat Wax Seal + Editable Name
       const headerRow = document.createElement('div');
       headerRow.className = 'flex items-center gap-1.5 min-w-0';
 
       const badge = document.createElement('span');
-      let badgeStyle = '';
+      let badgeStyle = 'botc-wax-brass';
       if (connectedPhone) {
-        badgeStyle = 'bg-emerald-950 text-emerald-300 border border-emerald-500 shadow-sm shadow-emerald-950 ring-1 ring-emerald-500/70 font-black';
+        badgeStyle = 'botc-wax-emerald';
         badge.title = `Phone connected to Seat ${player.id}`;
-      } else if (player.alive) {
-        badgeStyle = 'bg-stone-800 text-stone-200 border border-stone-700/60 font-black';
-      } else {
-        badgeStyle = 'bg-stone-950 text-stone-400 border border-stone-800 font-black';
+      } else if (isOnBlockLeader) {
+        badgeStyle = 'botc-wax-crimson';
+      } else if (!player.alive) {
+        badgeStyle = 'botc-wax-muted';
       }
 
-      badge.className = `text-[9px] sm:text-[10px] px-1.5 py-0.5 rounded uppercase flex-shrink-0 transition-colors ${badgeStyle}`;
+      badge.className = `botc-wax-seal w-5 h-5 text-[10px] flex-shrink-0 transition-colors ${badgeStyle}`;
       badge.textContent = `${player.id}`;
 
       // Helper function to dynamically scale font size based on name length
@@ -1644,27 +1647,27 @@
         return card;
       }
 
-      // Status Controls Row
+      // Status Controls Row (compact horizontal flex, zero dead space)
       const actionRow = document.createElement('div');
-      actionRow.className = 'flex flex-col gap-1 mt-1';
+      actionRow.className = 'flex items-center gap-1';
 
       // 3-State Life / Death Toggle Button
       const lifeBtn = document.createElement('button');
       if (player.alive) {
-        lifeBtn.className = 'py-0.5 px-1.5 rounded-lg bg-emerald-950/90 border border-emerald-600/80 text-emerald-300 hover:bg-emerald-900 transition flex items-center justify-center gap-1 text-[9px] sm:text-[10px] font-extrabold truncate active:scale-95 shadow-sm';
+        lifeBtn.className = 'flex-1 py-0.5 px-1.5 rounded-lg bg-emerald-950/90 border border-emerald-600/80 text-emerald-300 hover:bg-emerald-900 transition flex items-center justify-center gap-1 text-[9px] sm:text-[10px] font-extrabold truncate active:scale-95 shadow-sm';
         lifeBtn.innerHTML = '<span>❤️</span><span>Alive</span>';
         lifeBtn.title = "Click to mark as Executed";
       } else if (player.deathReason === 'demon') {
-        lifeBtn.className = 'py-0.5 px-1.5 rounded-lg bg-purple-950 border border-purple-600 text-purple-300 hover:bg-purple-900 transition flex items-center justify-center gap-1 text-[9px] sm:text-[10px] font-extrabold truncate active:scale-95 shadow-sm';
-        lifeBtn.innerHTML = '<span>💀</span><span>Night Kill</span>';
+        lifeBtn.className = 'flex-1 py-0.5 px-1.5 rounded-lg bg-purple-950 border border-purple-600 text-purple-300 hover:bg-purple-900 transition flex items-center justify-center gap-1 text-[9px] sm:text-[10px] font-extrabold truncate active:scale-95 shadow-sm';
+        lifeBtn.innerHTML = '<span>💀</span><span>Night</span>';
         lifeBtn.title = "Click to revive to Alive";
       } else if (player.deathReason === 'exile') {
-        lifeBtn.className = 'py-0.5 px-1.5 rounded-lg bg-amber-950 border border-amber-600 text-amber-300 hover:bg-amber-900 transition flex items-center justify-center gap-1 text-[9px] sm:text-[10px] font-extrabold truncate active:scale-95 shadow-sm';
+        lifeBtn.className = 'flex-1 py-0.5 px-1.5 rounded-lg bg-amber-950 border border-amber-600 text-amber-300 hover:bg-amber-900 transition flex items-center justify-center gap-1 text-[9px] sm:text-[10px] font-extrabold truncate active:scale-95 shadow-sm';
         lifeBtn.innerHTML = '<span>🧳</span><span>Exiled</span>';
         lifeBtn.title = "Click to revive to Alive";
       } else {
-        lifeBtn.className = 'py-0.5 px-1.5 rounded-lg bg-rose-950 border border-rose-700 text-rose-300 hover:bg-rose-900 transition flex items-center justify-center gap-1 text-[9px] sm:text-[10px] font-extrabold truncate active:scale-95 shadow-sm';
-        lifeBtn.innerHTML = '<span>🪓</span><span>Executed</span>';
+        lifeBtn.className = 'flex-1 py-0.5 px-1.5 rounded-lg bg-rose-950 border border-rose-700 text-rose-300 hover:bg-rose-900 transition flex items-center justify-center gap-1 text-[9px] sm:text-[10px] font-extrabold truncate active:scale-95 shadow-sm';
+        lifeBtn.innerHTML = '<span>🪓</span><span>Exec</span>';
         lifeBtn.title = "Click to mark as Night Kill";
       }
 
@@ -1693,12 +1696,10 @@
       // Ghost Vote Toggle Button
       const ghostBtn = document.createElement('button');
       if (player.alive) {
-        ghostBtn.className = 'py-0.5 px-1.5 rounded-lg bg-stone-950/60 border border-stone-800 text-stone-500 text-[9px] sm:text-[10px] flex items-center justify-center gap-1 cursor-default opacity-40';
-        ghostBtn.innerHTML = '<span>—</span>';
-        ghostBtn.title = "Alive players vote with their living hands";
+        ghostBtn.className = 'hidden';
       } else if (player.hasGhostVote) {
-        ghostBtn.className = 'py-0.5 px-1.5 rounded-lg bg-sky-950 border border-sky-500 text-sky-200 hover:bg-sky-900 text-[9px] sm:text-[10px] font-extrabold flex items-center justify-center gap-1 transition active:scale-95 shadow-sm';
-        ghostBtn.innerHTML = '<span>👻</span><span>Vote Ready</span>';
+        ghostBtn.className = 'py-0.5 px-1.5 rounded-lg bg-sky-950 border border-sky-400/80 text-sky-200 hover:bg-sky-900 text-[9px] sm:text-[10px] font-extrabold flex items-center justify-center gap-0.5 transition active:scale-95 shadow-sm flex-shrink-0';
+        ghostBtn.innerHTML = '<span>👻</span><span>Vote</span>';
         ghostBtn.title = "Dead player has not spent their ghost vote. Click to mark as used.";
         ghostBtn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -1767,30 +1768,34 @@
 
       filtered.forEach((step) => {
         const row = document.createElement('div');
-        row.className = `flex items-start gap-1.5 p-1 rounded-lg border transition ${
+        row.className = `botc-recessed flex items-center gap-2 p-1.5 rounded-xl border transition ${
           step.type === 'traveler'
-            ? 'bg-emerald-950/20 border-emerald-800/50 hover:border-emerald-600/70'
-            : 'bg-stone-950/80 border-stone-800/80 hover:border-indigo-800/60'
+            ? 'border-emerald-700/60 hover:border-emerald-500/80'
+            : 'hover:border-amber-600/60'
         }`;
 
         let badgeColor = 'bg-stone-800 text-stone-300 border-stone-700';
-        if (step.type === 'townsfolk') badgeColor = 'bg-blue-950/80 text-blue-300 border-blue-700/60';
-        else if (step.type === 'outsider') badgeColor = 'bg-cyan-950/80 text-cyan-300 border-cyan-700/60';
-        else if (step.type === 'minion') badgeColor = 'bg-amber-950/80 text-amber-300 border-amber-700/60';
-        else if (step.type === 'demon') badgeColor = 'bg-rose-950/80 text-rose-300 border-rose-700/60';
-        else if (step.type === 'traveler') badgeColor = 'bg-emerald-950/80 text-emerald-300 border-emerald-700/60';
-        else if (step.type === 'system') badgeColor = 'bg-purple-950/80 text-purple-200 border-purple-700/60';
+        let sealColor = 'botc-wax-brass';
+        if (step.type === 'townsfolk') { badgeColor = 'bg-blue-950/80 text-blue-300 border-blue-700/60'; sealColor = 'botc-wax-brass'; }
+        else if (step.type === 'outsider') { badgeColor = 'bg-cyan-950/80 text-cyan-300 border-cyan-700/60'; sealColor = 'botc-wax-brass'; }
+        else if (step.type === 'minion') { badgeColor = 'bg-amber-950/80 text-amber-300 border-amber-700/60'; sealColor = 'botc-wax-crimson'; }
+        else if (step.type === 'demon') { badgeColor = 'bg-rose-950/80 text-rose-300 border-rose-700/60'; sealColor = 'botc-wax-crimson'; }
+        else if (step.type === 'traveler') { badgeColor = 'bg-emerald-950/80 text-emerald-300 border-emerald-700/60'; sealColor = 'botc-wax-emerald'; }
+        else if (step.type === 'system') { badgeColor = 'bg-purple-950/80 text-purple-200 border-purple-700/60'; sealColor = 'botc-wax-muted'; }
+
+        const sealWrap = document.createElement('div');
+        sealWrap.className = `botc-wax-seal w-7 h-7 flex-shrink-0 ${sealColor}`;
+        sealWrap.innerHTML = window.renderBotcIcon(step.role, step.icon, 'w-4 h-4');
 
         const contentDiv = document.createElement('div');
         contentDiv.className = 'flex-grow min-w-0';
 
         const titleRow = document.createElement('div');
-        titleRow.className = 'flex items-center gap-1 flex-wrap';
+        titleRow.className = 'flex items-center justify-between gap-1';
 
         titleRow.innerHTML = `
-          ${window.renderBotcIcon(step.role, step.icon, 'w-4 h-4')}
-          <span class="text-[10px] font-bold text-stone-100">${step.role}</span>
-          <span class="text-[7px] font-semibold uppercase px-1 rounded border ${badgeColor}">${step.type}</span>
+          <span class="text-[11px] font-bold text-stone-100 truncate">${step.role}</span>
+          <span class="text-[7px] font-bold uppercase px-1.5 py-0.2 rounded-full border flex-shrink-0 ${badgeColor}">${step.type}</span>
         `;
 
         const promptText = document.createElement('p');
@@ -1800,6 +1805,7 @@
         contentDiv.appendChild(titleRow);
         contentDiv.appendChild(promptText);
 
+        row.appendChild(sealWrap);
         row.appendChild(contentDiv);
         container.appendChild(row);
       });

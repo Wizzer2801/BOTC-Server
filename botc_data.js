@@ -2398,3 +2398,263 @@ window.initCircleZoomControls = function(storageKey, onZoomChange) {
     injectDisclaimer();
   }
 })();
+
+// Version 2.0 Gothic Brass & Wax Medallions Design System
+(function() {
+  if (document.getElementById('botc-v2-gothic-brass-css')) return;
+  const style = document.createElement('style');
+  style.id = 'botc-v2-gothic-brass-css';
+  style.textContent = `
+    /* Subtle obsidian-brass dashboard tiles */
+    html:not(.botc-parchment) .grid-stack-item-content,
+    html:not(.botc-parchment) .botc-brass-card {
+      background-color: #181514 !important;
+      background-image:
+        radial-gradient(circle at 8px 8px, rgba(180, 142, 78, 0.55) 1.5px, transparent 2px),
+        radial-gradient(circle at calc(100% - 8px) 8px, rgba(180, 142, 78, 0.55) 1.5px, transparent 2px),
+        radial-gradient(circle at 8px calc(100% - 8px), rgba(180, 142, 78, 0.55) 1.5px, transparent 2px),
+        radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), rgba(180, 142, 78, 0.55) 1.5px, transparent 2px),
+        linear-gradient(180deg, rgba(42, 34, 28, 0.38) 0%, rgba(16, 13, 12, 0.92) 100%) !important;
+      border: 1px solid rgba(145, 110, 56, 0.58) !important;
+      box-shadow: inset 0 1px 0 rgba(235, 198, 130, 0.12), 0 8px 24px rgba(0, 0, 0, 0.55) !important;
+    }
+
+    html.botc-parchment .grid-stack-item-content,
+    html.botc-parchment .botc-brass-card {
+      background-color: #fbf6ec !important;
+      background-image:
+        radial-gradient(circle at 8px 8px, rgba(146, 108, 52, 0.45) 1.5px, transparent 2px),
+        radial-gradient(circle at calc(100% - 8px) 8px, rgba(146, 108, 52, 0.45) 1.5px, transparent 2px),
+        radial-gradient(circle at 8px calc(100% - 8px), rgba(146, 108, 52, 0.45) 1.5px, transparent 2px),
+        radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), rgba(146, 108, 52, 0.45) 1.5px, transparent 2px) !important;
+      border: 1px solid rgba(146, 108, 52, 0.52) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 248, 228, 0.7), 0 6px 18px rgba(45, 32, 16, 0.12) !important;
+    }
+
+    html:not(.botc-parchment) .botc-recessed {
+      background: #0c0a09 !important;
+      border-color: rgba(120, 92, 46, 0.42) !important;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
+    }
+    html.botc-parchment .botc-recessed {
+      background: #efe4ce !important;
+      border-color: rgba(146, 108, 52, 0.42) !important;
+      color: #1c1917 !important;
+    }
+
+    /* Gothic Brass Seat Card (Engraved Double-Hairline & Rivets) */
+    html:not(.botc-parchment) .botc-seat-card {
+      background-color: #181514;
+      background-image:
+        radial-gradient(circle at 5px 5px, rgba(205, 165, 95, 0.72) 1.2px, transparent 1.6px),
+        radial-gradient(circle at calc(100% - 5px) 5px, rgba(205, 165, 95, 0.72) 1.2px, transparent 1.6px),
+        radial-gradient(circle at 5px calc(100% - 5px), rgba(205, 165, 95, 0.72) 1.2px, transparent 1.6px),
+        radial-gradient(circle at calc(100% - 5px) calc(100% - 5px), rgba(205, 165, 95, 0.72) 1.2px, transparent 1.6px),
+        linear-gradient(180deg, #211c19 0%, #13100f 100%);
+      border: 1px solid rgba(182, 140, 74, 0.72);
+      box-shadow:
+        inset 0 0 0 2px #141110,
+        inset 0 0 0 3px rgba(182, 140, 74, 0.28),
+        0 4px 12px rgba(0, 0, 0, 0.65);
+    }
+    html.botc-parchment .botc-seat-card {
+      background: linear-gradient(180deg, #fffaf0 0%, #efe4ce 100%);
+      border: 1px solid rgba(146, 108, 52, 0.68);
+      color: #1c1917;
+      box-shadow:
+        inset 0 0 0 2px #f6ecd8,
+        inset 0 0 0 3px rgba(146, 108, 52, 0.25),
+        0 3px 10px rgba(45, 32, 16, 0.14);
+    }
+    html:not(.botc-parchment) .botc-seat-card.botc-seat-dead {
+      background-image:
+        radial-gradient(circle at 5px 5px, rgba(160, 150, 140, 0.5) 1.2px, transparent 1.6px),
+        radial-gradient(circle at calc(100% - 5px) 5px, rgba(160, 150, 140, 0.5) 1.2px, transparent 1.6px),
+        radial-gradient(circle at 5px calc(100% - 5px), rgba(160, 150, 140, 0.5) 1.2px, transparent 1.6px),
+        radial-gradient(circle at calc(100% - 5px) calc(100% - 5px), rgba(160, 150, 140, 0.5) 1.2px, transparent 1.6px),
+        linear-gradient(180deg, #272524 0%, #181616 100%);
+      border-color: rgba(140, 132, 124, 0.65);
+      box-shadow:
+        inset 0 0 0 2px #191717,
+        inset 0 0 0 3px rgba(160, 152, 144, 0.2),
+        0 4px 10px rgba(0, 0, 0, 0.55);
+    }
+    html.botc-parchment .botc-seat-card.botc-seat-dead {
+      background: linear-gradient(180deg, #e7e0d4 0%, #d6cec0 100%);
+      border-color: rgba(120, 113, 108, 0.65);
+      color: #44403c;
+    }
+    html:not(.botc-parchment) .botc-seat-card.botc-seat-night {
+      background-image:
+        radial-gradient(circle at 5px 5px, rgba(180, 145, 210, 0.55) 1.2px, transparent 1.6px),
+        radial-gradient(circle at calc(100% - 5px) 5px, rgba(180, 145, 210, 0.55) 1.2px, transparent 1.6px),
+        radial-gradient(circle at 5px calc(100% - 5px), rgba(180, 145, 210, 0.55) 1.2px, transparent 1.6px),
+        radial-gradient(circle at calc(100% - 5px) calc(100% - 5px), rgba(180, 145, 210, 0.55) 1.2px, transparent 1.6px),
+        linear-gradient(180deg, #29222d 0%, #18141c 100%);
+      border-color: rgba(155, 118, 192, 0.68);
+    }
+    html.botc-parchment .botc-seat-card.botc-seat-night {
+      background: linear-gradient(180deg, #f3e8ff 0%, #e4d4f4 100%);
+      border-color: rgba(126, 34, 206, 0.55);
+      color: #3b0764;
+    }
+    html:not(.botc-parchment) .botc-seat-card.botc-seat-block {
+      background-image:
+        radial-gradient(circle at 5px 5px, rgba(252, 165, 165, 0.75) 1.2px, transparent 1.6px),
+        radial-gradient(circle at calc(100% - 5px) 5px, rgba(252, 165, 165, 0.75) 1.2px, transparent 1.6px),
+        radial-gradient(circle at 5px calc(100% - 5px), rgba(252, 165, 165, 0.75) 1.2px, transparent 1.6px),
+        radial-gradient(circle at calc(100% - 5px) calc(100% - 5px), rgba(252, 165, 165, 0.75) 1.2px, transparent 1.6px),
+        linear-gradient(180deg, #421418 0%, #20090b 100%) !important;
+      border-color: rgba(248, 113, 113, 0.95) !important;
+      box-shadow:
+        0 0 18px rgba(239, 68, 68, 0.55),
+        inset 0 0 0 2px #260a0d,
+        inset 0 0 0 3px rgba(248, 113, 113, 0.35) !important;
+    }
+    html.botc-parchment .botc-seat-card.botc-seat-block {
+      background: linear-gradient(180deg, #ffe4e6 0%, #fecdd3 100%) !important;
+      border-color: #be123c !important;
+      color: #881337 !important;
+      box-shadow: 0 0 14px rgba(190, 18, 60, 0.35) !important;
+    }
+    html:not(.botc-parchment) .botc-seat-card.botc-seat-mine {
+      border-color: rgba(251, 191, 36, 0.96) !important;
+      box-shadow:
+        0 0 18px rgba(245, 158, 11, 0.5),
+        inset 0 0 0 2px #1c1610,
+        inset 0 0 0 3px rgba(251, 191, 36, 0.42) !important;
+    }
+    html.botc-parchment .botc-seat-card.botc-seat-mine {
+      border-color: #b45309 !important;
+      box-shadow: 0 0 14px rgba(180, 83, 9, 0.35) !important;
+    }
+
+    /* Wax Seal Medallion Badge */
+    .botc-wax-seal {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      box-shadow: inset 0 1px 2px rgba(255, 240, 200, 0.28), inset 0 -2px 3px rgba(0, 0, 0, 0.55), 0 2px 5px rgba(0, 0, 0, 0.5);
+    }
+    .botc-wax-brass {
+      background: radial-gradient(circle at 35% 30%, #9c793e, #5a421e 78%);
+      border: 1px solid #c59b52;
+      color: #fef3c7;
+    }
+    .botc-wax-crimson {
+      background: radial-gradient(circle at 35% 30%, #9f2631, #5a1118 78%);
+      border: 1px solid #dc4b59;
+      color: #ffe4e6;
+    }
+    .botc-wax-emerald {
+      background: radial-gradient(circle at 35% 30%, #177a58, #0c4431 78%);
+      border: 1px solid #34d399;
+      color: #d1fae5;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.25);
+    }
+    .botc-wax-muted {
+      background: radial-gradient(circle at 35% 30%, #44403c, #262321 78%);
+      border: 1px solid #78716c;
+      color: #d6d3d1;
+    }
+
+    /* Center Nomination Plaque (Double-Hairline Brass & Crimson) */
+    html:not(.botc-parchment) .botc-nom-plaque {
+      background: radial-gradient(circle at 50% 0%, rgba(127, 29, 29, 0.35), rgba(18, 14, 13, 0.97) 75%) !important;
+      border: 1.5px solid rgba(195, 152, 82, 0.85) !important;
+      box-shadow:
+        0 0 28px rgba(185, 28, 28, 0.35),
+        inset 0 0 0 3px #141110,
+        inset 0 0 0 4px rgba(195, 152, 82, 0.45) !important;
+    }
+    html.botc-parchment .botc-nom-plaque {
+      background: radial-gradient(circle at 50% 0%, rgba(190, 18, 60, 0.12), #fbf6ec 75%) !important;
+      border: 1.5px solid rgba(146, 108, 52, 0.8) !important;
+      box-shadow: 0 6px 20px rgba(45, 32, 16, 0.2) !important;
+    }
+
+    /* Astrolabe Circle Watermark (Concentric Brass Rings & Crosshairs) */
+    .botc-astrolabe-ring {
+      position: absolute;
+      inset: 8%;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(195, 155, 82, 0.32);
+      background-image:
+        radial-gradient(circle at center, transparent 48%, rgba(195, 155, 82, 0.22) 48.3%, transparent 48.8%),
+        radial-gradient(circle at center, transparent 62%, rgba(195, 155, 82, 0.16) 62.3%, transparent 62.8%),
+        linear-gradient(0deg, transparent 49.7%, rgba(195, 155, 82, 0.1) 50%, transparent 50.3%),
+        linear-gradient(90deg, transparent 49.7%, rgba(195, 155, 82, 0.1) 50%, transparent 50.3%),
+        linear-gradient(45deg, transparent 49.7%, rgba(195, 155, 82, 0.08) 50%, transparent 50.3%),
+        linear-gradient(-45deg, transparent 49.7%, rgba(195, 155, 82, 0.08) 50%, transparent 50.3%);
+      box-shadow: 0 0 0 6px rgba(195, 155, 82, 0.08), inset 0 0 0 10px rgba(195, 155, 82, 0.06);
+      pointer-events: none;
+    }
+
+    /* Gothic Brass Buttons & Gold Primary CTA */
+    html:not(.botc-parchment) .botc-brass-btn {
+      background: linear-gradient(180deg, #27211d 0%, #171311 100%) !important;
+      border: 1px solid rgba(182, 140, 74, 0.6) !important;
+      color: #f5e6c8 !important;
+      box-shadow: inset 0 1px 0 rgba(255, 232, 185, 0.14), 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+    html:not(.botc-parchment) .botc-brass-btn:hover {
+      border-color: rgba(215, 172, 98, 0.85) !important;
+    }
+    html.botc-parchment .botc-brass-btn {
+      background: linear-gradient(180deg, #fffaf0 0%, #ede0c8 100%) !important;
+      border: 1px solid rgba(146, 108, 52, 0.65) !important;
+      color: #292524 !important;
+    }
+    html:not(.botc-parchment) .botc-gold-btn {
+      background: linear-gradient(180deg, #dfb468 0%, #a5772f 100%) !important;
+      border: 1px solid #f4d392 !important;
+      color: #1a1207 !important;
+      box-shadow: 0 0 12px rgba(217, 165, 75, 0.4), inset 0 1px 0 rgba(255, 248, 225, 0.55) !important;
+    }
+    html.botc-parchment .botc-gold-btn {
+      background: linear-gradient(180deg, #e7ba66 0%, #bd862b 100%) !important;
+      border: 1px solid #8a5e14 !important;
+      color: #1c1204 !important;
+      box-shadow: 0 2px 6px rgba(92, 62, 14, 0.25), inset 0 1px 0 rgba(255, 248, 220, 0.65) !important;
+    }
+
+    /* Two-Tone Census Card & Highlighted Execution Plaque */
+    html:not(.botc-parchment) .botc-census-box {
+      background: #0c0a09 !important;
+      border: 1px solid rgba(145, 110, 56, 0.52) !important;
+      overflow: hidden;
+    }
+    html.botc-parchment .botc-census-box {
+      background: #fbf6ec !important;
+      border: 1px solid rgba(146, 108, 52, 0.5) !important;
+      overflow: hidden;
+    }
+    html:not(.botc-parchment) .botc-exec-highlight {
+      background: radial-gradient(circle at 50% 0%, rgba(185, 28, 28, 0.25), #0c0a09 75%) !important;
+      border: 1px solid rgba(235, 150, 75, 0.8) !important;
+      box-shadow: 0 0 14px rgba(220, 38, 38, 0.28), inset 0 1px 0 rgba(254, 215, 170, 0.16) !important;
+    }
+    html.botc-parchment .botc-exec-highlight {
+      background: #fde8ea !important;
+      border: 1.5px solid #be123c !important;
+    }
+
+    /* High-Visibility Unread Tab Highlight (Dark & Parchment) */
+    html:not(.botc-parchment) .botc-tab-unread {
+      background: linear-gradient(180deg, rgba(217, 119, 6, 0.34) 0%, rgba(146, 64, 14, 0.42) 100%) !important;
+      border: 1px solid rgba(251, 191, 36, 0.9) !important;
+      color: #fef3c7 !important;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.45) !important;
+    }
+    html.botc-parchment .botc-tab-unread {
+      background: #fef3c7 !important;
+      border: 1.5px solid #b45309 !important;
+      color: #78350f !important;
+      box-shadow: 0 0 10px rgba(180, 83, 9, 0.28) !important;
+    }
+  `;
+  document.head.appendChild(style);
+})();
