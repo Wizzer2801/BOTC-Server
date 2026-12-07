@@ -638,29 +638,32 @@
         </div>
       </div>
 
-      <!-- Row 2: Additive Answer / Alignment / Number Cards (Appends Below Headline) -->
+      <!-- Row 2: 1-Tap Standalone Answers + Additive Alignment / Single-Slot Numbers -->
       <div class="mb-3">
-        <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1">2. Add Answer, Alignment or Number <span class="text-stone-500 font-normal">(additive — combines with headline)</span></div>
+        <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1">2. Answer, Alignment or Number <span class="text-stone-500 font-normal">(Yes/No = instant card; Good/Evil &amp; 0–5 combine with headline)</span></div>
         <div class="flex flex-wrap gap-1.5">
-          <button data-card-add="👍 YES" data-card-style="emerald" class="card-add-btn px-2.5 py-1 rounded-lg bg-emerald-950 hover:bg-emerald-900 text-emerald-200 border border-emerald-700 text-xs font-bold transition">👍 YES</button>
-          <button data-card-add="👎 NO" data-card-style="rose" class="card-add-btn px-2.5 py-1 rounded-lg bg-rose-950 hover:bg-rose-900 text-rose-200 border border-rose-700 text-xs font-bold transition">👎 NO</button>
+          <button data-card-standalone="👍 YES" data-card-style="emerald" class="card-standalone-btn px-2.5 py-1 rounded-lg bg-emerald-950 hover:bg-emerald-900 text-emerald-200 border border-emerald-700 text-xs font-bold transition">👍 YES</button>
+          <button data-card-standalone="👎 NO" data-card-style="rose" class="card-standalone-btn px-2.5 py-1 rounded-lg bg-rose-950 hover:bg-rose-900 text-rose-200 border border-rose-700 text-xs font-bold transition">👎 NO</button>
           <button data-card-add="😇 GOOD" data-card-style="blue" class="card-add-btn px-2.5 py-1 rounded-lg bg-blue-950 hover:bg-blue-900 text-blue-200 border border-blue-700 text-xs font-bold transition">😇 GOOD</button>
           <button data-card-add="😈 EVIL" data-card-style="rose" class="card-add-btn px-2.5 py-1 rounded-lg bg-rose-950 hover:bg-rose-900 text-rose-200 border border-rose-700 text-xs font-bold transition">😈 EVIL</button>
-          <button data-card-add="0" data-card-style="amber" class="card-add-btn px-2.5 py-1 rounded-lg bg-stone-950 hover:bg-amber-950 text-amber-300 border border-stone-700 text-xs font-black transition">0</button>
-          <button data-card-add="1" data-card-style="amber" class="card-add-btn px-2.5 py-1 rounded-lg bg-stone-950 hover:bg-amber-950 text-amber-300 border border-stone-700 text-xs font-black transition">1</button>
-          <button data-card-add="2" data-card-style="amber" class="card-add-btn px-2.5 py-1 rounded-lg bg-stone-950 hover:bg-amber-950 text-amber-300 border border-stone-700 text-xs font-black transition">2</button>
-          <button data-card-add="3" data-card-style="amber" class="card-add-btn px-2.5 py-1 rounded-lg bg-stone-950 hover:bg-amber-950 text-amber-300 border border-stone-700 text-xs font-black transition">3</button>
-          <button data-card-add="4" data-card-style="amber" class="card-add-btn px-2.5 py-1 rounded-lg bg-stone-950 hover:bg-amber-950 text-amber-300 border border-stone-700 text-xs font-black transition">4</button>
-          <button data-card-add="5" data-card-style="amber" class="card-add-btn px-2.5 py-1 rounded-lg bg-stone-950 hover:bg-amber-950 text-amber-300 border border-stone-700 text-xs font-black transition">5</button>
+          <button data-card-add="0" data-card-style="amber" data-card-number="true" class="card-add-btn px-2.5 py-1 rounded-lg bg-stone-950 hover:bg-amber-950 text-amber-300 border border-stone-700 text-xs font-black transition">0</button>
+          <button data-card-add="1" data-card-style="amber" data-card-number="true" class="card-add-btn px-2.5 py-1 rounded-lg bg-stone-950 hover:bg-amber-950 text-amber-300 border border-stone-700 text-xs font-black transition">1</button>
+          <button data-card-add="2" data-card-style="amber" data-card-number="true" class="card-add-btn px-2.5 py-1 rounded-lg bg-stone-950 hover:bg-amber-950 text-amber-300 border border-stone-700 text-xs font-black transition">2</button>
+          <button data-card-add="3" data-card-style="amber" data-card-number="true" class="card-add-btn px-2.5 py-1 rounded-lg bg-stone-950 hover:bg-amber-950 text-amber-300 border border-stone-700 text-xs font-black transition">3</button>
+          <button data-card-add="4" data-card-style="amber" data-card-number="true" class="card-add-btn px-2.5 py-1 rounded-lg bg-stone-950 hover:bg-amber-950 text-amber-300 border border-stone-700 text-xs font-black transition">4</button>
+          <button data-card-add="5" data-card-style="amber" data-card-number="true" class="card-add-btn px-2.5 py-1 rounded-lg bg-stone-950 hover:bg-amber-950 text-amber-300 border border-stone-700 text-xs font-black transition">5</button>
         </div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
         <select id="showCardHeadlineSelect" class="min-w-0 w-full bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs font-bold text-stone-100">
-          <option value="">-- Select Extra Prompt --</option>
+          <option value="">-- Extra Prompt --</option>
+          <option value="TWINS">TWINS</option>
+          <option value="YOU ARE MAD AS">YOU ARE MAD AS</option>
           <option value="CHOOSE A PLAYER">CHOOSE A PLAYER</option>
           <option value="CHOOSE 2 PLAYERS">CHOOSE 2 PLAYERS</option>
           <option value="CHOOSE A CHARACTER">CHOOSE A CHARACTER</option>
+          <option value="CHOOSE A PLAYER &amp; CHARACTER">CHOOSE A PLAYER &amp; CHARACTER</option>
           <option value="MAKE YOUR CHOICE">MAKE YOUR CHOICE</option>
           <option value="TONIGHT YOU LEARN">TONIGHT YOU LEARN</option>
           <option value="USE YOUR ABILITY?">USE YOUR ABILITY?</option>
@@ -668,11 +671,11 @@
           <option value="NO NEW INFORMATION">NO NEW INFORMATION</option>
         </select>
         <select id="showCardSeatSelect" class="min-w-0 w-full bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs font-bold text-stone-100">
-          <option value="">-- Add Seat Badge --</option>
+          <option value="">-- Seat Badge --</option>
         </select>
         <div class="flex items-center gap-1.5 min-w-0">
           <select id="showCardRoleSelect" class="min-w-0 flex-1 w-full bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs font-bold text-stone-100">
-            <option value="">-- Add Character Token --</option>
+            <option value="">-- Character Token --</option>
           </select>
           <button id="clearShowCardRolesBtn" class="flex-shrink-0 px-3 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-xs text-stone-300 font-bold">Clear</button>
         </div>
@@ -681,9 +684,7 @@
 
     <!-- Giant Display Card Area -->
     <div class="flex-grow flex flex-col items-center justify-center text-center px-4 my-auto">
-      <div id="showCardBannerText" class="cinzel text-3xl sm:text-5xl font-black tracking-wider text-amber-300 uppercase mb-8 max-w-3xl leading-tight">
-        THIS CHARACTER SELECTED YOU
-      </div>
+      <div id="showCardBannerText" class="cinzel text-3xl sm:text-5xl font-black tracking-wider text-amber-300 uppercase mb-8 max-w-3xl leading-tight"></div>
       <div id="showCardTokensArea" class="flex flex-wrap items-center justify-center gap-6 max-w-4xl">
       </div>
     </div>
@@ -1424,6 +1425,20 @@
           if (cursedVictim) {
             recentWitchKill = { seatId: parseInt(cursedVictim.id, 10), at: Date.now() };
             witchCurseTriggered = cursedVictim;
+          }
+          if (newNom.nomineeId && newNom.nominatorId) {
+            const nomSec = grimoireSecret.seats && grimoireSecret.seats[String(newNom.nomineeId)];
+            const torSec = grimoireSecret.seats && grimoireSecret.seats[String(newNom.nominatorId)];
+            if (nomSec && nomSec.role === 'Virgin' && !(nomSec.tokens || []).some(t => /no ability/i.test(String(t)))) {
+              if (torSec && torSec.team === 'Townsfolk') {
+                showToast(`👰 Virgin Triggered! ${logSeatLabel(newNom.nominatorId)} is a Townsfolk — execute nominator & add Virgin: No ability (unless Drunk/Poisoned).`, '👰');
+              } else {
+                showToast(`👰 Virgin Nominated by ${logSeatLabel(newNom.nominatorId)} (not Townsfolk) — Virgin loses ability.`, '👰');
+              }
+            }
+            if (nomSec && nomSec.role === 'Goblin') {
+              showToast(`👺 Goblin Nominated! If ${logSeatLabel(newNom.nomineeId)} claims Goblin, executing them wins for Evil!`, '👺');
+            }
           }
         }
       }
@@ -3672,7 +3687,7 @@
     function populateShowCardRoleDropdown() {
       const sel = document.getElementById('showCardRoleSelect');
       if (sel) {
-        sel.innerHTML = '<option value="">-- Optional: Add Character Token --</option>';
+        sel.innerHTML = '<option value="">-- Character Token --</option>';
         const roles = getAllScriptRoles(state.script);
         roles.forEach(r => {
           const opt = document.createElement('option');
@@ -3683,7 +3698,7 @@
       }
       const seatSel = document.getElementById('showCardSeatSelect');
       if (seatSel) {
-        seatSel.innerHTML = '<option value="">-- Optional: Add Seat Badge --</option>';
+        seatSel.innerHTML = '<option value="">-- Seat Badge --</option>';
         state.players.forEach(p => {
           const opt = document.createElement('option');
           opt.value = `#${p.id} • ${p.name}`;
@@ -4171,6 +4186,15 @@
               showToast(withHereticCheck(`🏆 Good Wins! The Demon (#${executedPlayer.id} ${executedPlayer.name}) was executed!`), '🏆');
               roleToastShown = true;
             }
+          } else if (execSec && execSec.role === 'Saint') {
+            showToast(withHereticCheck(`😇 Saint Executed! #${executedPlayer.id} ${executedPlayer.name} — Evil Wins (if sober & healthy)!`), '😇');
+            roleToastShown = true;
+          } else if (execSec && execSec.role === 'Goblin') {
+            showToast(withHereticCheck(`👺 Goblin Executed! #${executedPlayer.id} ${executedPlayer.name} — Evil Wins if they claimed Goblin!`), '👺');
+            roleToastShown = true;
+          } else if (execSec && execSec.role === 'Klutz') {
+            showToast(withHereticCheck(`🤪 Klutz Executed! #${executedPlayer.id} ${executedPlayer.name} must pick a living player — Evil Wins if Evil!`), '🤪');
+            roleToastShown = true;
           } else {
             const isGoodTwin = execSec && execSec.role !== 'Evil Twin' && execSec.alignment !== 'evil' && Array.isArray(execSec.tokens) && execSec.tokens.some(t => /twin/i.test(String(t)));
             if (isGoodTwin && isRoleAlive('Evil Twin')) {
@@ -4185,6 +4209,11 @@
                 roleToastShown = true;
               }
             }
+          }
+          if (!roleToastShown && isRoleAlive('Cannibal')) {
+            const evilPoison = execSec && execSec.alignment === 'evil' ? ' (EVIL executed — Cannibal is POISONED!)' : '';
+            showToast(`🍽️ Cannibal Alert: Cannibal gains #${executedPlayer.id} ${executedPlayer.name}'s ability${evilPoison}.`, '🍽️');
+            roleToastShown = true;
           }
         } else if (!legionCancelled && aliveCountNow === 3 && isRoleAlive('Mayor')) {
           showToast(withHereticCheck('🏛️ Mayor Rule: 3 alive & no execution — Good Wins (if Mayor is sober & healthy)!'), '🏛️');
@@ -4471,6 +4500,13 @@
       populateShowCardRoleDropdown();
       document.getElementById('openShowCardBtn').addEventListener('click', () => {
         populateShowCardRoleDropdown();
+        showCardSelectedRoles = [];
+        showCardSelectedSeats = [];
+        showCardSelectedBadges = [];
+        document.getElementById('showCardBannerText').textContent = '';
+        const hSel = document.getElementById('showCardHeadlineSelect');
+        if (hSel) hSel.value = '';
+        renderShowCardTokens();
         document.getElementById('showCardControls')?.classList.remove('hidden');
         document.getElementById('toggleShowCardControlsBtn')?.classList.remove('hidden');
         document.getElementById('closeShowCardFloatingBtn')?.classList.add('hidden');
@@ -4655,11 +4691,28 @@
           banner.textContent = (banner.textContent === text) ? '' : text;
         });
       });
+      document.querySelectorAll('.card-standalone-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const text = btn.getAttribute('data-card-standalone');
+          const style = btn.getAttribute('data-card-style') || 'amber';
+          showCardSelectedRoles = [];
+          showCardSelectedSeats = [];
+          showCardSelectedBadges = [{ text, style }];
+          document.getElementById('showCardBannerText').textContent = '';
+          const hSel = document.getElementById('showCardHeadlineSelect');
+          if (hSel) hSel.value = '';
+          renderShowCardTokens();
+        });
+      });
       document.querySelectorAll('.card-add-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const text = btn.getAttribute('data-card-add');
           const style = btn.getAttribute('data-card-style') || 'amber';
-          showCardSelectedBadges.push({ text, style });
+          const isNum = btn.getAttribute('data-card-number') === 'true';
+          if (isNum) {
+            showCardSelectedBadges = showCardSelectedBadges.filter(b => !b.isNumber);
+          }
+          showCardSelectedBadges.push({ text, style, isNumber: isNum });
           renderShowCardTokens();
         });
       });
