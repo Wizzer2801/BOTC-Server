@@ -1427,18 +1427,37 @@
             recentWitchKill = { seatId: parseInt(cursedVictim.id, 10), at: Date.now() };
             witchCurseTriggered = cursedVictim;
           }
-          if (newNom.nomineeId && newNom.nominatorId) {
+          if (newNom.nomineeId && newNom.nominatorId && !incoming._fromGrimoireSync) {
             const nomSec = grimoireSecret.seats && grimoireSecret.seats[String(newNom.nomineeId)];
             const torSec = grimoireSecret.seats && grimoireSecret.seats[String(newNom.nominatorId)];
             if (nomSec && nomSec.role === 'Virgin' && !(nomSec.tokens || []).some(t => /no ability/i.test(String(t)))) {
-              if (torSec && torSec.team === 'Townsfolk') {
-                showToast(`👰 Virgin Triggered! ${logSeatLabel(newNom.nominatorId)} is a Townsfolk — execute nominator & add Virgin: No ability (unless Drunk/Poisoned).`, '👰');
+              nomSec.tokens = Array.isArray(nomSec.tokens) ? nomSec.tokens : [];
+              if (!nomSec.tokens.some(t => /virgin:\s*no ability/i.test(String(t)))) {
+                nomSec.tokens.push('🕊️ Virgin: No ability');
+              }
+              const virginImpaired = nomSec.tokens.some(t => /poison|drunk/i.test(String(t)));
+              const torIdNum = parseInt(newNom.nominatorId, 10);
+              const torPlayer = (state.players || []).find(p => parseInt(p.id, 10) === torIdNum);
+              if (torSec && torSec.team === 'Townsfolk' && !virginImpaired && torPlayer && torPlayer.alive) {
+                torPlayer.alive = false;
+                torPlayer.deathReason = 'executed';
+                torPlayer.hasGhostVote = true;
+                state.nomination = { nomineeId: null, nominatorId: null, votes: {}, prevBlock: null };
+                dayExecutionResolved = true;
+                const vMsg = `👰 Virgin Executed ${logSeatLabel(torIdNum)}! (Virgin: No ability added)`;
+                pendingNomLogLines.push(`  • ${vMsg}`);
+                showToast(vMsg, '👰', 6500);
+                setTimeout(() => { saveSecretGrimoire(); saveState(); }, 60);
               } else {
-                showToast(`👰 Virgin Nominated by ${logSeatLabel(newNom.nominatorId)} (not Townsfolk) — Virgin loses ability.`, '👰');
+                const reason = virginImpaired ? 'Virgin Drunk/Poisoned' : 'nominator not Townsfolk';
+                const vMsg = `👰 Virgin nominated (${reason}) — Virgin: No ability added.`;
+                pendingNomLogLines.push(`  • ${vMsg}`);
+                showToast(vMsg, '👰', 5500);
+                setTimeout(() => { saveSecretGrimoire(); }, 60);
               }
             }
             if (nomSec && nomSec.role === 'Goblin') {
-              showToast(`👺 Goblin Nominated! If ${logSeatLabel(newNom.nomineeId)} claims Goblin, executing them wins for Evil!`, '👺');
+              showToast(`👺 Goblin Nominated! If ${logSeatLabel(newNom.nomineeId)} claims Goblin, executing them wins for Evil!`, '👺', 6000);
             }
           }
         }
@@ -2224,6 +2243,17 @@
       dayExecutionResolved = true;
 
       let roleToastShown = false;
+      const notifyRule = (msg, icon = '📖', logIt = true) => {
+        showToast(msg, icon, 6500);
+        if (logIt) {
+          const pfx = (grimoireSecret.privateNotes && grimoireSecret.privateNotes.trim().length > 0) ? '\n' : '';
+          grimoireSecret.privateNotes = (grimoireSecret.privateNotes || '') + pfx + `  • ${msg}`;
+          const pa = document.getElementById('privateGrimoireNotes');
+          if (pa) pa.value = grimoireSecret.privateNotes;
+          saveSecretGrimoire();
+        }
+        roleToastShown = true;
+      };
       const aliveCountNow = state.players.filter(p => p && p.alive).length;
       const isRoleAlive = (roleName) => Object.keys(grimoireSecret.seats || {}).some(sid => {
         const s = grimoireSecret.seats[sid];
@@ -2241,54 +2271,43 @@
             execSec.tokens.push('🧟 Undead');
             saveSecretGrimoire();
             renderRoster();
-            showToast(`🧟 Zombuul 1st death! #${executedPlayer.id} ${executedPlayer.name} lives secretly (🧟 Undead token added).`, '🧟');
-            roleToastShown = true;
+            notifyRule(`🧟 Zombuul 1st death! #${executedPlayer.id} ${executedPlayer.name} lives secretly (🧟 Undead token added).`, '🧟');
           } else {
-            showToast(withHereticCheck(`🏆 Good Wins! Zombuul (#${executedPlayer.id} ${executedPlayer.name}) was executed a 2nd time!`), '🏆');
-            roleToastShown = true;
+            notifyRule(withHereticCheck(`🏆 Good Wins! Zombuul (#${executedPlayer.id} ${executedPlayer.name}) was executed a 2nd time!`), '🏆');
           }
         } else if (execSec && execSec.team === 'Demon') {
           const swSaved = aliveCountNow >= 5 && isRoleAlive('Scarlet Woman');
           const mmAlive = isRoleAlive('Mastermind');
           if (mmAlive) {
-            showToast(`🍷 Mastermind: Demon (#${executedPlayer.id} ${executedPlayer.name}) executed — play 1 more day!`, '🍷');
-            roleToastShown = true;
+            notifyRule(`🍷 Mastermind: Demon (#${executedPlayer.id} ${executedPlayer.name}) executed — play 1 more day!`, '🍷');
           } else if (!swSaved) {
-            showToast(withHereticCheck(`🏆 Good Wins! The Demon (#${executedPlayer.id} ${executedPlayer.name}) was executed!`), '🏆');
-            roleToastShown = true;
+            notifyRule(withHereticCheck(`🏆 Good Wins! The Demon (#${executedPlayer.id} ${executedPlayer.name}) was executed!`), '🏆');
           }
         } else if (execSec && execSec.role === 'Saint') {
-          showToast(withHereticCheck(`😇 Saint Executed! #${executedPlayer.id} ${executedPlayer.name} — Evil Wins (if sober & healthy)!`), '😇');
-          roleToastShown = true;
+          notifyRule(withHereticCheck(`😇 Saint Executed! #${executedPlayer.id} ${executedPlayer.name} — Evil Wins (if sober & healthy)!`), '😇');
         } else if (execSec && execSec.role === 'Goblin') {
-          showToast(withHereticCheck(`👺 Goblin Executed! #${executedPlayer.id} ${executedPlayer.name} — Evil Wins if they claimed Goblin!`), '👺');
-          roleToastShown = true;
+          notifyRule(withHereticCheck(`👺 Goblin Executed! #${executedPlayer.id} ${executedPlayer.name} — Evil Wins if they claimed Goblin!`), '👺');
         } else if (execSec && execSec.role === 'Klutz') {
-          showToast(withHereticCheck(`🤪 Klutz Executed! #${executedPlayer.id} ${executedPlayer.name} must pick a living player — Evil Wins if Evil!`), '🤪');
-          roleToastShown = true;
+          notifyRule(withHereticCheck(`🤪 Klutz Executed! #${executedPlayer.id} ${executedPlayer.name} must pick a living player — Evil Wins if Evil!`), '🤪');
         } else {
           const isGoodTwin = execSec && execSec.role !== 'Evil Twin' && execSec.alignment !== 'evil' && Array.isArray(execSec.tokens) && execSec.tokens.some(t => /twin/i.test(String(t)));
           if (isGoodTwin && isRoleAlive('Evil Twin')) {
-            showToast(withHereticCheck(`👥 Evil Twin Alert: Good Twin (#${executedPlayer.id} ${executedPlayer.name}) was executed while Evil Twin is alive — Evil Wins!`), '👥');
-            roleToastShown = true;
+            notifyRule(withHereticCheck(`👥 Evil Twin Alert: Good Twin (#${executedPlayer.id} ${executedPlayer.name}) was executed while Evil Twin is alive — Evil Wins!`), '👥');
           } else {
             const hasProtToken = execSec && Array.isArray(execSec.tokens) && execSec.tokens.some(t => /protect|da |tea|sailor|lleech/i.test(String(t)));
             const protRoles = ['Pacifist', "Devil's Advocate", 'Tea Lady', 'Sailor'].filter(r => isRoleAlive(r));
             if (hasProtToken || protRoles.length > 0) {
               const why = protRoles.length ? protRoles.join('/') : 'Protected token';
-              showToast(`🛡️ Protection check (${why}): tap ❤️ Alive if #${executedPlayer.id} ${executedPlayer.name} survives execution!`, '🛡️');
-              roleToastShown = true;
+              notifyRule(`🛡️ Protection check (${why}): tap ❤️ Alive if #${executedPlayer.id} ${executedPlayer.name} survives execution!`, '🛡️');
             }
           }
         }
         if (!roleToastShown && isRoleAlive('Cannibal')) {
           const evilPoison = execSec && execSec.alignment === 'evil' ? ' (EVIL executed — Cannibal is POISONED!)' : '';
-          showToast(`🍽️ Cannibal Alert: Cannibal gains #${executedPlayer.id} ${executedPlayer.name}'s ability${evilPoison}.`, '🍽️');
-          roleToastShown = true;
+          notifyRule(`🍽️ Cannibal Alert: Cannibal gains #${executedPlayer.id} ${executedPlayer.name}'s ability${evilPoison}.`, '🍽️');
         }
       } else if (!legionCancelled && aliveCountNow === 3 && isRoleAlive('Mayor')) {
-        showToast(withHereticCheck('🏛️ Mayor Rule: 3 alive & no execution — Good Wins (if Mayor is sober & healthy)!'), '🏛️');
-        roleToastShown = true;
+        notifyRule(withHereticCheck('🏛️ Mayor Rule: 3 alive & no execution — Good Wins (if Mayor is sober & healthy)!'), '🏛️');
       }
 
       if (!roleToastShown && (legionCancelled || executedPlayer || tied)) {
@@ -3910,16 +3929,18 @@
       });
     }
 
-    function showToast(msg, icon = '📖') {
+    let toastHideTimer = null;
+    function showToast(msg, icon = '📖', durationMs = 2400) {
       const toast = document.getElementById('toast');
       document.getElementById('toastMsg').textContent = msg;
       document.getElementById('toastIcon').textContent = icon;
       toast.classList.remove('translate-y-20', 'opacity-0');
       toast.classList.add('translate-y-0', 'opacity-100');
-      setTimeout(() => {
+      if (toastHideTimer) clearTimeout(toastHideTimer);
+      toastHideTimer = setTimeout(() => {
         toast.classList.remove('translate-y-0', 'opacity-100');
         toast.classList.add('translate-y-20', 'opacity-0');
-      }, 2200);
+      }, durationMs);
     }
 
     // --- Initialization & Event Listeners ---
