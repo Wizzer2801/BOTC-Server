@@ -1339,7 +1339,24 @@
       }
     }
 
+    let displayDayExecutionResolved = false;
+
+    function resolveDisplayEndOfNomsExecution() {
+      const res = window.resolveBlockExecution(state);
+      displayDayExecutionResolved = true;
+      const msg = res.executedPlayer
+        ? `Day ${state.dayNumber}: #${res.executedPlayer.id} ${res.executedPlayer.name} was executed!`
+        : res.tied
+          ? `Day ${state.dayNumber}: Tie vote — no execution.`
+          : '';
+      if (msg) showToast(msg, res.executedPlayer ? '🪓' : '⚖️');
+      return res;
+    }
+
     function setStage(index) {
+      if (index === 3 && state.dayNumber > 0 && !displayDayExecutionResolved) {
+        resolveDisplayEndOfNomsExecution();
+      }
       if (index !== 2 && state.nomination && state.nomination.nomineeId) {
         state.nomination = { nomineeId: null, nominatorId: null, votes: {} };
       }
@@ -1369,6 +1386,10 @@
       if (state.timer.isRunning) {
         pauseTimer();
       } else {
+        if (state.timer.secondsLeft === 0 && state.timer.stageIndex < 3) {
+          setStage(state.timer.stageIndex + 1);
+          if (state.timer.stageIndex >= 3) return;
+        }
         startTimer();
       }
     }
@@ -1392,15 +1413,11 @@
           } else if (state.timer.secondsLeft === 0) {
             playSectionEndedBell();
             const finishedStage = TIMER_STAGES[state.timer.stageIndex].name;
-            showToast(`${finishedStage} ended!`, '🔔');
+            showToast(`${finishedStage} ended — press ▶ GO for next stage.`, '🔔');
+            pauseTimer();
           }
         } else {
-          if (state.timer.stageIndex < 2) {
-            setStage(state.timer.stageIndex + 1);
-          } else {
-            pauseTimer();
-            showToast("Nominations concluded. Ready for execution vote tally!", '⚖️');
-          }
+          pauseTimer();
         }
       }, 1000);
     }
@@ -1983,7 +2000,11 @@
 
       // Top Header Utility Buttons
       document.getElementById('nextDayBtn').addEventListener('click', () => {
-        const { executedPlayer, tied } = window.resolveBlockExecution(state);
+        let res = { executedPlayer: null, tied: false };
+        if (state.dayNumber > 0 && !displayDayExecutionResolved) {
+          res = resolveDisplayEndOfNomsExecution();
+        }
+        displayDayExecutionResolved = false;
         state.dayNumber++;
         state.isDay = true;
         nightState.checked = {};
@@ -1997,12 +2018,9 @@
         updateCalculations();
         renderRoster();
         renderNightOrder();
-        const msg = executedPlayer
-          ? `Day ${state.dayNumber}: #${executedPlayer.id} ${executedPlayer.name} was executed!`
-          : tied
-            ? `Day ${state.dayNumber}: Tie vote — no execution.`
-            : `Dawn arrives! Welcome to Day ${state.dayNumber}.`;
-        showToast(msg, executedPlayer ? '🪓' : '🌅');
+        if (!res.executedPlayer && !res.tied) {
+          showToast(`Dawn arrives! Welcome to Day ${state.dayNumber}.`, '🌅');
+        }
       });
 
       // Census Travelers Toggle Button
