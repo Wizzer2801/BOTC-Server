@@ -2324,6 +2324,9 @@
     }
 
     function setStage(index) {
+      if (index === 2) {
+        dayExecutionResolved = false;
+      }
       if (index === 3 && state.dayNumber > 0 && !dayExecutionResolved) {
         const res = resolveEndOfNomsExecution();
         if (!res.ok) return false;

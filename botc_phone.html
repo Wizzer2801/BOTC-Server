@@ -1404,10 +1404,13 @@
           seatTile.dataset.nomsExpanded = '1';
           if (contentEl) {
             const prevH = contentEl.style.height;
+            const prevBottom = contentEl.style.bottom;
             contentEl.style.setProperty('height', 'auto', 'important');
-            const naturalHeight = contentEl.scrollHeight;
+            contentEl.style.setProperty('bottom', 'auto', 'important');
+            const naturalHeight = contentEl.offsetHeight;
             contentEl.style.height = prevH;
-            const neededH = Math.ceil((naturalHeight + 14) / 24);
+            contentEl.style.bottom = prevBottom;
+            const neededH = Math.ceil((naturalHeight + 4) / 24);
             const targetH = Math.max(baseH, neededH);
             if (parseInt(seatTile.getAttribute('gs-h') || '0', 10) !== targetH) {
               grid.update(seatTile, { h: targetH });
