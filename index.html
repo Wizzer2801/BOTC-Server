@@ -226,38 +226,12 @@
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12"/></svg>
               </span>
               <div class="min-w-0">
-                <div class="cinzel text-xs sm:text-sm font-bold text-amber-100 group-hover:text-amber-300 transition-colors leading-snug">Download BOTC-App (.zip) &amp; System Requirements</div>
-                <div class="text-[10px] text-stone-400 mt-0.5 leading-relaxed">Complete offline &amp; online web package with PHP sync &amp; bundled vendor libraries</div>
+                <div class="cinzel text-xs sm:text-sm font-bold text-amber-100 group-hover:text-amber-300 transition-colors leading-snug">Download App &amp; System Requirements</div>
+                <div class="text-[10px] text-stone-400 mt-0.5 leading-relaxed">Web (.zip), Android (.apk) &amp; Windows (.exe) — offline LAN &amp; online hosting</div>
               </div>
             </div>
             <span class="text-amber-400 group-hover:translate-x-1 transition-all text-xs font-bold shrink-0 self-end sm:self-auto whitespace-nowrap">View &amp; Download →</span>
           </button>
-
-          <a href="BOTC-Server.apk" download="BOTC-Server.apk" target="_blank" rel="noopener" class="botc-recessed mt-2.5 w-full text-left group p-3 rounded-xl border hover:border-emerald-500/80 transition flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-md active:scale-[0.99]">
-            <div class="flex items-start sm:items-center gap-3 min-w-0">
-              <span class="botc-wax-seal botc-wax-emerald w-9 h-9 flex-shrink-0">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              </span>
-              <div class="min-w-0">
-                <div class="cinzel text-xs sm:text-sm font-bold text-amber-100 group-hover:text-emerald-300 transition-colors leading-snug">Download Android App (BOTC-Server.apk)</div>
-                <div class="text-[10px] text-stone-400 mt-0.5 leading-relaxed">Standalone Android server for phones &amp; e-ink tablets — host your own game over Wi-Fi</div>
-              </div>
-            </div>
-            <span class="text-emerald-400 group-hover:translate-x-1 transition-all text-xs font-bold shrink-0 self-end sm:self-auto whitespace-nowrap">Download APK →</span>
-          </a>
-
-          <a href="https://www.wizzer.org/botc/BOTC-Server.exe" download="BOTC-Server.exe" target="_blank" rel="noopener" class="botc-recessed mt-2.5 w-full text-left group p-3 rounded-xl border hover:border-sky-500/80 transition flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-md active:scale-[0.99]">
-            <div class="flex items-start sm:items-center gap-3 min-w-0">
-              <span class="botc-wax-seal botc-wax-gold w-9 h-9 flex-shrink-0">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-              </span>
-              <div class="min-w-0">
-                <div class="cinzel text-xs sm:text-sm font-bold text-amber-100 group-hover:text-sky-300 transition-colors leading-snug">Download Windows App (BOTC-Server.exe)</div>
-                <div class="text-[10px] text-stone-400 mt-0.5 leading-relaxed">Standalone Windows tray &amp; local PHP server — zero install, double-click to host on LAN</div>
-              </div>
-            </div>
-            <span class="text-sky-400 group-hover:translate-x-1 transition-all text-xs font-bold shrink-0 self-end sm:self-auto whitespace-nowrap">Download EXE →</span>
-          </a>
         </div>
       </div>
     </section>
@@ -449,7 +423,7 @@
 
   <!-- Download BOTC-App & System Requirements Modal -->
   <div id="downloadAppModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="bg-stone-900 border border-sky-800/80 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl relative text-left text-stone-200 max-h-[90vh] overflow-y-auto">
+    <div class="bg-stone-900 border border-sky-800/80 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl relative text-left text-stone-200 max-h-[90vh] overflow-y-auto">
       <button id="closeDownloadModalTopBtn" type="button" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-300 hover:text-white font-bold text-xs flex items-center justify-center transition">✕</button>
 
       <div class="flex items-center gap-3 mb-4 pr-8">
@@ -505,20 +479,20 @@
       </div>
 
       <!-- Download & Close Buttons -->
-      <div class="flex flex-col sm:flex-row items-center gap-2.5 pt-2 border-t border-stone-800">
-        <a href="BOTC-App.zip" download="BOTC-App.zip" class="w-full sm:flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-sky-700 via-sky-600 to-indigo-700 hover:from-sky-600 hover:to-indigo-600 text-white border border-sky-400/60 font-bold text-xs sm:text-sm text-center shadow-lg transition active:scale-[0.99] flex items-center justify-center gap-2">
+      <div class="flex flex-wrap sm:flex-nowrap items-stretch gap-2 pt-3 border-t border-stone-800">
+        <a href="BOTC-App.zip" download="BOTC-App.zip" class="flex-1 min-w-[140px] py-2.5 px-3 rounded-xl bg-gradient-to-r from-sky-700 via-sky-600 to-indigo-700 hover:from-sky-600 hover:to-indigo-600 text-white border border-sky-400/60 font-bold text-xs text-center shadow-lg transition active:scale-[0.99] flex items-center justify-center gap-1.5 whitespace-nowrap">
           <span>⬇️</span>
-          <span>Download BOTC-App.zip</span>
+          <span>BOTC-App.zip</span>
         </a>
-        <a href="BOTC-Server.apk" download="BOTC-Server.apk" target="_blank" rel="noopener" class="w-full sm:flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-700 hover:from-emerald-600 hover:to-teal-600 text-white border border-emerald-400/60 font-bold text-xs sm:text-sm text-center shadow-lg transition active:scale-[0.99] flex items-center justify-center gap-2">
+        <a href="BOTC-Server.apk" download="BOTC-Server.apk" target="_blank" rel="noopener" class="flex-1 min-w-[140px] py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-700 hover:from-emerald-600 hover:to-teal-600 text-white border border-emerald-400/60 font-bold text-xs text-center shadow-lg transition active:scale-[0.99] flex items-center justify-center gap-1.5 whitespace-nowrap">
           <span>🤖</span>
-          <span>Download Android APK</span>
+          <span>Android APK</span>
         </a>
-        <a href="https://www.wizzer.org/botc/BOTC-Server.exe" download="BOTC-Server.exe" target="_blank" rel="noopener" class="w-full sm:flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-700 via-amber-600 to-yellow-700 hover:from-amber-600 hover:to-yellow-600 text-white border border-amber-400/60 font-bold text-xs sm:text-sm text-center shadow-lg transition active:scale-[0.99] flex items-center justify-center gap-2">
+        <a href="https://www.wizzer.org/botc/BOTC-Server.exe" download="BOTC-Server.exe" target="_blank" rel="noopener" class="flex-1 min-w-[140px] py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-700 via-amber-600 to-yellow-700 hover:from-amber-600 hover:to-yellow-600 text-white border border-amber-400/60 font-bold text-xs text-center shadow-lg transition active:scale-[0.99] flex items-center justify-center gap-1.5 whitespace-nowrap">
           <span>🖥️</span>
-          <span>Download Windows EXE</span>
+          <span>Windows EXE</span>
         </a>
-        <button id="closeDownloadModalBtn" type="button" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold text-xs sm:text-sm transition active:scale-95">
+        <button id="closeDownloadModalBtn" type="button" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold text-xs transition active:scale-95 whitespace-nowrap">
           Close
         </button>
       </div>
