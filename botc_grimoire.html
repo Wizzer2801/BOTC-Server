@@ -178,7 +178,7 @@
                 </button>
                 <button id="openModifiersModalBtn" title="Manage Travelers, Fabled tokens, and Script Jinxes" class="botc-gold-btn px-2 py-1 rounded-lg text-[10px] font-bold transition active:scale-95 flex items-center gap-1">
                   <span>✨</span>
-                  <span>Rules &amp; Modifiers</span>
+                  <span>Modifiers</span>
                   <span id="modifiersCountBadge" class="hidden px-1 py-0.2 rounded-full bg-stone-950/80 text-amber-200 text-[9px] font-black">0</span>
                 </button>
                 <button id="executeStorytellerBtn" title="Atheist in play: Execute the Storyteller (Good Wins)" class="hidden px-2 py-1 rounded-lg bg-emerald-950 hover:bg-emerald-900 text-emerald-200 border border-emerald-600/80 text-[10px] font-bold transition active:scale-95">
@@ -270,7 +270,6 @@
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
                   <h2 id="phaseTitle" class="cinzel text-xs sm:text-sm font-bold text-indigo-300 truncate">FIRST NIGHT</h2>
-                  <span id="dayBadge" class="text-[9px] font-bold px-1.5 py-0.2 rounded uppercase bg-indigo-950 text-indigo-300 border border-indigo-800/70">First Night</span>
                 </div>
                 <p id="phaseDesc" class="text-[9px] text-stone-400 truncate">Setup, Claim Seats &amp; First Night Wakes</p>
               </div>
@@ -289,20 +288,20 @@
           </div>
 
           <div id="dayTimerBox" class="space-y-1.5">
-            <div class="botc-recessed flex items-center justify-between border rounded-xl px-3 py-1.5">
-              <div id="timerDisplay" class="cinzel text-2xl sm:text-3xl font-black text-amber-300 leading-none tracking-wider">05:00</div>
-              <div id="activeStageLabel" class="cinzel text-[10px] font-bold uppercase tracking-widest text-amber-400/90">Day</div>
+            <div class="flex items-stretch gap-1.5">
+              <div class="botc-recessed flex-1 flex items-center border rounded-xl px-3 py-1.5 min-w-0">
+                <div id="timerDisplay" class="cinzel text-2xl sm:text-3xl font-black text-amber-300 leading-none tracking-wider">05:00</div>
+              </div>
+              <button id="toggleDurationsBtn" type="button" class="botc-brass-btn px-3 rounded-xl text-[10px] font-bold flex items-center gap-1 flex-shrink-0 transition active:scale-95">
+                <span>⚙️</span>
+                <span>Durations</span>
+              </button>
             </div>
             <div class="grid grid-cols-4 gap-1 text-[9px]">
               <button id="stageBtn0" class="botc-gold-btn py-1 rounded-lg font-bold truncate">1. Day</button>
               <button id="stageBtn1" class="botc-brass-btn py-1 rounded-lg transition truncate">2. Dusk</button>
               <button id="stageBtn2" class="botc-brass-btn py-1 rounded-lg transition truncate">3. Noms</button>
               <button id="stageBtn3" class="botc-brass-btn py-1 rounded-lg transition truncate">4. Night</button>
-            </div>
-            <div class="flex items-center justify-end pt-0.5">
-              <button id="toggleDurationsBtn" type="button" class="botc-brass-btn text-[9px] px-2 py-0.5 rounded-lg font-semibold">
-                ⚙️ Durations
-              </button>
             </div>
           </div>
         </div>
@@ -351,7 +350,7 @@
           <div class="flex items-center gap-1">
             <label class="flex items-center gap-1 text-[9px] font-bold text-stone-400 mr-1 cursor-pointer">
               <input type="checkbox" id="onlyInPlayNightToggle" class="accent-purple-600 rounded">
-              <span>In-Play Only</span>
+              <span>In-Play</span>
             </label>
             <button id="firstNightTabBtn" class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-950 text-indigo-200 border border-indigo-700 transition">
               First Night
@@ -1823,22 +1822,18 @@
         phaseTitle.className = "cinzel text-xs sm:text-sm font-bold text-indigo-300 truncate";
         phaseIcon.textContent = "🌙";
         phaseDesc.textContent = "Setup, Claim Seats & First Night Wakes";
-        dayBadge.textContent = "First Night";
-        dayBadge.className = "text-[9px] font-bold px-1.5 py-0.2 rounded uppercase bg-indigo-950 text-indigo-300 border border-indigo-800/70";
       } else if (state.isDay) {
-        phaseTitle.textContent = "DAY PHASE";
+        const stIdx = (state.timer && typeof state.timer.stageIndex === 'number') ? state.timer.stageIndex : 0;
+        const stWord = stIdx === 1 ? 'DUSK' : stIdx === 2 ? 'NOM' : 'DAY';
+        phaseTitle.textContent = `${stWord} ${state.dayNumber} PHASE`;
         phaseTitle.className = "cinzel text-xs sm:text-sm font-bold text-amber-300 truncate";
         phaseIcon.textContent = "☀️";
         phaseDesc.textContent = "Town Discussion & Nominations";
-        dayBadge.textContent = `Day ${state.dayNumber}`;
-        dayBadge.className = "text-[9px] font-bold px-1.5 py-0.2 rounded uppercase bg-rose-950 text-rose-300 border border-rose-800/70";
       } else {
-        phaseTitle.textContent = "NIGHT PHASE";
+        phaseTitle.textContent = `NIGHT ${state.dayNumber} PHASE`;
         phaseTitle.className = "cinzel text-xs sm:text-sm font-bold text-indigo-400 truncate";
         phaseIcon.textContent = "🌙";
         phaseDesc.textContent = "Close eyes & Grimoire Night Wakes";
-        dayBadge.textContent = `Night ${state.dayNumber}`;
-        dayBadge.className = "text-[9px] font-bold px-1.5 py-0.2 rounded uppercase bg-indigo-950 text-indigo-300 border border-indigo-800/70";
       }
 
       document.getElementById('dayNumberDisplay').textContent = state.dayNumber === 0 ? 'First Night' : `${state.isDay ? 'Day' : 'Night'} ${state.dayNumber}`;
@@ -2203,7 +2198,19 @@
     function updateTimerUI() {
       const stageIdx = Math.min(3, Math.max(0, state.timer.stageIndex || 0));
       document.getElementById('timerDisplay').textContent = stageIdx === 3 ? '--:--' : formatTime(state.timer.secondsLeft);
-      document.getElementById('activeStageLabel').textContent = (TIMER_STAGES[stageIdx] || TIMER_STAGES[0]).short;
+      const stageLabelEl = document.getElementById('activeStageLabel');
+      if (stageLabelEl) stageLabelEl.textContent = (TIMER_STAGES[stageIdx] || TIMER_STAGES[0]).short;
+      if (typeof updateCalculations === 'function' && state.dayNumber > 0) {
+        const pt = document.getElementById('phaseTitle');
+        if (pt) {
+          if (state.isDay) {
+            const stWord = stageIdx === 1 ? 'DUSK' : stageIdx === 2 ? 'NOM' : 'DAY';
+            pt.textContent = `${stWord} ${state.dayNumber} PHASE`;
+          } else {
+            pt.textContent = `NIGHT ${state.dayNumber} PHASE`;
+          }
+        }
+      }
       document.getElementById('timerPlayIcon').textContent = state.timer.isRunning ? "⏸" : "▶";
       document.getElementById('timerPlayText').textContent = state.timer.isRunning ? "PAUSE" : "GO";
 
@@ -2563,7 +2570,7 @@
       });
 
       const addTokenBtn = document.createElement('button');
-      addTokenBtn.className = 'px-1 py-0.2 rounded bg-stone-950 hover:bg-amber-950 text-amber-300 border border-stone-700 hover:border-amber-600 text-[8px] font-bold flex-shrink-0';
+      addTokenBtn.className = 'h-6 min-w-[28px] px-2 rounded-md bg-stone-950 hover:bg-amber-950 text-amber-300 border border-stone-700 hover:border-amber-600 text-[10px] font-bold flex items-center justify-center flex-shrink-0 transition';
       addTokenBtn.textContent = '+🏷️';
       addTokenBtn.title = 'Manage Reminder Tokens for Seat ' + player.id;
       addTokenBtn.addEventListener('click', () => openTokenModal(player.id));
@@ -4504,6 +4511,23 @@
         }
       });
 
+      const syncPhilosopherDrunkToken = (philoSeatId, chosenRole) => {
+        const seats = grimoireSecret.seats || {};
+        Object.keys(seats).forEach(sid => {
+          const s = seats[sid];
+          if (s && Array.isArray(s.tokens)) {
+            s.tokens = s.tokens.filter(t => !/philosopher:\s*drunk/i.test(String(t)));
+          }
+        });
+        if (!chosenRole) return;
+        const targetSid = Object.keys(seats).find(sid => String(sid) !== String(philoSeatId) && seats[sid] && seats[sid].role === chosenRole);
+        if (targetSid) {
+          seats[targetSid].tokens = Array.isArray(seats[targetSid].tokens) ? seats[targetSid].tokens : [];
+          seats[targetSid].tokens.push('📜 Philosopher: Drunk');
+          showToast(`🍺 ${chosenRole} is in play on Seat #${targetSid} — auto-tagged Philosopher: Drunk!`, '🍺', 5000);
+        }
+      };
+
       // Role Modal Listeners
       document.getElementById('closeRoleModalBtn').addEventListener('click', closeRoleModal);
       document.getElementById('drunkBelievedSelect').addEventListener('change', (e) => {
@@ -4513,6 +4537,7 @@
           const found = allRoles.find(r => r.name === e.target.value);
           sec.believedRole = e.target.value;
           sec.believedIcon = found ? found.icon : '';
+          if (sec.role === 'Philosopher') syncPhilosopherDrunkToken(activeModalSeatId, sec.believedRole);
           saveSecretGrimoire();
           renderRoster();
           renderNightOrder();
@@ -4525,6 +4550,7 @@
           const found = allRoles.find(r => r.name === e.target.value);
           sec.believedRole = e.target.value;
           sec.believedIcon = found ? found.icon : '';
+          if (sec.role === 'Philosopher') syncPhilosopherDrunkToken(activeModalSeatId, sec.believedRole);
           saveSecretGrimoire();
           renderRoster();
           renderNightOrder();
