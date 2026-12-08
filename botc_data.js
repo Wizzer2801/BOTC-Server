@@ -2448,6 +2448,20 @@ window.initCircleZoomControls = function(storageKey, onZoomChange) {
       color: #1c1917 !important;
     }
 
+    .botc-phase-hdr {
+      container-type: inline-size;
+    }
+    .botc-phase-title {
+      font-size: clamp(10px, 6.2cqi, 15px);
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+    .botc-phase-desc {
+      font-size: clamp(8px, 3.6cqi, 10px);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
     /* Gothic Brass Seat Card (Engraved Double-Hairline & Rivets) */
     html:not(.botc-parchment) .botc-seat-card {
       background-color: #181514;

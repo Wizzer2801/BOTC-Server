@@ -220,13 +220,13 @@
       <div class="grid-stack-item" gs-id="tile-phase" gs-x="0" gs-y="10" gs-w="5" gs-h="8" gs-min-w="3" gs-min-h="5">
         <div class="grid-stack-item-content bg-stone-900/90 border border-stone-800 rounded-xl p-2.5 shadow-xl justify-between">
           <div class="botc-drag-handle flex items-center justify-between gap-2 pb-1.5 border-b border-stone-800/80 mb-1.5">
-            <div class="flex items-center gap-1.5 min-w-0">
+            <div class="flex items-center gap-1.5 min-w-0 flex-1">
               <button id="phaseIconBtn" type="button" title="Tap to test Cathedral Bell &amp; notify phones" class="text-base cursor-pointer hover:scale-110 active:scale-95 transition flex-shrink-0"><span id="phaseIcon">🌙</span></button>
-              <div class="min-w-0">
+              <div class="min-w-0 flex-1 botc-phase-hdr">
                 <div class="flex items-center gap-1.5">
-                  <h3 id="phaseTitle" class="cinzel text-xs sm:text-sm font-bold text-indigo-300 truncate">FIRST NIGHT</h3>
+                  <h3 id="phaseTitle" class="cinzel botc-phase-title font-bold text-indigo-300">FIRST NIGHT</h3>
                 </div>
-                <p id="phaseDesc" class="text-[9px] text-stone-400 truncate">Setup, Claim Seats &amp; First Night Wakes</p>
+                <p id="phaseDesc" class="botc-phase-desc text-stone-400">Setup, Claim Seats &amp; First Night Wakes</p>
               </div>
             </div>
             <div class="flex items-center gap-1 flex-shrink-0">
@@ -1160,19 +1160,19 @@
 
       if (state.dayNumber === 0) {
         phaseTitle.textContent = "FIRST NIGHT";
-        phaseTitle.className = "cinzel text-sm sm:text-base font-bold text-indigo-300 truncate";
+        phaseTitle.className = "cinzel botc-phase-title font-bold text-indigo-300";
         phaseIcon.textContent = "🌙";
         phaseDesc.textContent = "Setup, Claim Seats & First Night Wakes";
       } else if (state.isDay) {
         const stIdx = (state.timer && typeof state.timer.stageIndex === 'number') ? state.timer.stageIndex : 0;
         const stWord = stIdx === 1 ? 'DUSK' : stIdx === 2 ? 'NOM' : 'DAY';
-        phaseTitle.textContent = `${stWord} ${state.dayNumber} PHASE`;
-        phaseTitle.className = "cinzel text-sm sm:text-base font-bold text-amber-300 truncate";
+        phaseTitle.textContent = `${stWord} ${state.dayNumber}`;
+        phaseTitle.className = "cinzel botc-phase-title font-bold text-amber-300";
         phaseIcon.textContent = "☀️";
         phaseDesc.textContent = "Town Discussion & Nominations";
       } else {
-        phaseTitle.textContent = `NIGHT ${state.dayNumber} PHASE`;
-        phaseTitle.className = "cinzel text-sm sm:text-base font-bold text-indigo-400 truncate";
+        phaseTitle.textContent = `NIGHT ${state.dayNumber}`;
+        phaseTitle.className = "cinzel botc-phase-title font-bold text-indigo-400";
         phaseIcon.textContent = "🌙";
         phaseDesc.textContent = "Close eyes & Night wakes";
       }
@@ -1365,9 +1365,9 @@
         if (pt) {
           if (state.isDay) {
             const stWord = stageIdx === 1 ? 'DUSK' : stageIdx === 2 ? 'NOM' : 'DAY';
-            pt.textContent = `${stWord} ${state.dayNumber} PHASE`;
+            pt.textContent = `${stWord} ${state.dayNumber}`;
           } else {
-            pt.textContent = `NIGHT ${state.dayNumber} PHASE`;
+            pt.textContent = `NIGHT ${state.dayNumber}`;
           }
         }
       }

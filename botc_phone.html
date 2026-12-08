@@ -1072,7 +1072,7 @@
         if (phaseBadge) {
           const stIdx = (state.timer && typeof state.timer.stageIndex === 'number') ? state.timer.stageIndex : 0;
           const stWord = stIdx === 1 ? 'DUSK' : stIdx === 2 ? 'NOM' : 'DAY';
-          phaseBadge.textContent = state.isDay ? `${stWord} ${state.dayNumber} PHASE` : `NIGHT ${state.dayNumber} PHASE`;
+          phaseBadge.textContent = state.isDay ? `${stWord} ${state.dayNumber}` : `NIGHT ${state.dayNumber}`;
           phaseBadge.className = state.isDay ? 'cinzel text-xs font-black text-amber-300' : 'cinzel text-xs font-black text-indigo-300';
         }
         if (phaseIcon) phaseIcon.textContent = state.isDay ? '☀️' : '🌙';

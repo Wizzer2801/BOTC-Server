@@ -265,13 +265,13 @@
       <div class="grid-stack-item" gs-id="tile-phase" gs-x="0" gs-y="13" gs-w="5" gs-h="8" gs-min-w="3" gs-min-h="5">
         <div class="grid-stack-item-content bg-stone-900/90 border border-stone-800 rounded-xl p-2.5 shadow-xl justify-between">
           <div class="botc-drag-handle flex items-center justify-between gap-2 pb-1.5 border-b border-stone-800/80 mb-1.5">
-            <div class="flex items-center gap-1.5 min-w-0">
+            <div class="flex items-center gap-1.5 min-w-0 flex-1">
               <button id="phaseIconBtn" type="button" title="Tap to test Town Bell &amp; notify connected phones" class="text-base cursor-pointer hover:scale-110 active:scale-95 transition flex-shrink-0"><span id="phaseIcon">🌙</span></button>
-              <div class="min-w-0">
+              <div class="min-w-0 flex-1 botc-phase-hdr">
                 <div class="flex items-center gap-1.5">
-                  <h2 id="phaseTitle" class="cinzel text-xs sm:text-sm font-bold text-indigo-300 truncate">FIRST NIGHT</h2>
+                  <h2 id="phaseTitle" class="cinzel botc-phase-title font-bold text-indigo-300">FIRST NIGHT</h2>
                 </div>
-                <p id="phaseDesc" class="text-[9px] text-stone-400 truncate">Setup, Claim Seats &amp; First Night Wakes</p>
+                <p id="phaseDesc" class="botc-phase-desc text-stone-400">Setup, Claim Seats &amp; First Night Wakes</p>
               </div>
             </div>
             <div class="flex items-center gap-1 flex-shrink-0">
@@ -511,7 +511,7 @@
       </div>
 
       <!-- Alignment Override Bar -->
-      <div class="flex items-center justify-between bg-stone-950 border border-stone-800 rounded-xl p-2.5 mb-3">
+      <div id="alignmentOverrideBar" class="flex items-center justify-between bg-stone-950 border border-stone-800 rounded-xl p-2.5 mb-3">
         <span class="text-xs font-bold text-stone-300">True Alignment:</span>
         <div class="flex items-center gap-2">
           <button id="alignGoodBtn" class="px-3 py-1 rounded-lg bg-blue-950 text-blue-300 border border-blue-700 text-xs font-bold transition">
@@ -1819,19 +1819,19 @@
 
       if (state.dayNumber === 0) {
         phaseTitle.textContent = "FIRST NIGHT";
-        phaseTitle.className = "cinzel text-xs sm:text-sm font-bold text-indigo-300 truncate";
+        phaseTitle.className = "cinzel botc-phase-title font-bold text-indigo-300";
         phaseIcon.textContent = "🌙";
         phaseDesc.textContent = "Setup, Claim Seats & First Night Wakes";
       } else if (state.isDay) {
         const stIdx = (state.timer && typeof state.timer.stageIndex === 'number') ? state.timer.stageIndex : 0;
         const stWord = stIdx === 1 ? 'DUSK' : stIdx === 2 ? 'NOM' : 'DAY';
-        phaseTitle.textContent = `${stWord} ${state.dayNumber} PHASE`;
-        phaseTitle.className = "cinzel text-xs sm:text-sm font-bold text-amber-300 truncate";
+        phaseTitle.textContent = `${stWord} ${state.dayNumber}`;
+        phaseTitle.className = "cinzel botc-phase-title font-bold text-amber-300";
         phaseIcon.textContent = "☀️";
         phaseDesc.textContent = "Town Discussion & Nominations";
       } else {
-        phaseTitle.textContent = `NIGHT ${state.dayNumber} PHASE`;
-        phaseTitle.className = "cinzel text-xs sm:text-sm font-bold text-indigo-400 truncate";
+        phaseTitle.textContent = `NIGHT ${state.dayNumber}`;
+        phaseTitle.className = "cinzel botc-phase-title font-bold text-indigo-400";
         phaseIcon.textContent = "🌙";
         phaseDesc.textContent = "Close eyes & Grimoire Night Wakes";
       }
@@ -2205,9 +2205,9 @@
         if (pt) {
           if (state.isDay) {
             const stWord = stageIdx === 1 ? 'DUSK' : stageIdx === 2 ? 'NOM' : 'DAY';
-            pt.textContent = `${stWord} ${state.dayNumber} PHASE`;
+            pt.textContent = `${stWord} ${state.dayNumber}`;
           } else {
-            pt.textContent = `NIGHT ${state.dayNumber} PHASE`;
+            pt.textContent = `NIGHT ${state.dayNumber}`;
           }
         }
       }
@@ -2675,7 +2675,7 @@
         `;
         believedBtn.addEventListener('click', () => {
           activeBluffSlotIndex = null;
-          openRolePickerModal(player.id, null);
+          openRolePickerModal(player.id, null, 'secondary');
         });
         card.appendChild(believedBtn);
       }
@@ -3155,24 +3155,35 @@
       });
     }
 
-    function openRolePickerModal(seatId = null, bluffIndex = null) {
+    let rolePickerMode = 'primary';
+
+    function openRolePickerModal(seatId = null, bluffIndex = null, mode = 'primary') {
       activeModalSeatId = seatId;
       activeBluffSlotIndex = bluffIndex;
+      rolePickerMode = (seatId !== null && mode === 'secondary') ? 'secondary' : 'primary';
 
       const modal = document.getElementById('roleModal');
       const title = document.getElementById('roleModalTitle');
       const pickerList = document.getElementById('rolePickerList');
+      const alignBar = document.getElementById('alignmentOverrideBar');
+      const drunkBar = document.getElementById('drunkBelievedBar');
       pickerList.innerHTML = '';
 
       if (seatId !== null) {
         const player = state.players.find(p => p.id === seatId);
         const sec = getSeatSecret(seatId);
-        title.textContent = `Assign Secret Character — Seat ${seatId} (${player ? player.name : ''})`;
+        if (rolePickerMode === 'secondary') {
+          title.textContent = `Select Gained / Believed Role — Seat ${seatId} (${player ? player.name : ''})`;
+          if (alignBar) alignBar.classList.add('hidden');
+        } else {
+          title.textContent = `Assign Secret Character — Seat ${seatId} (${player ? player.name : ''})`;
+          if (alignBar) alignBar.classList.remove('hidden');
+        }
         updateAlignmentButtonsUI(sec.alignment || 'good');
         populateDrunkBelievedDropdown(seatId);
       } else {
         title.textContent = `Select Demon Bluff #${bluffIndex + 1} (Not-In-Play Good Role)`;
-        const drunkBar = document.getElementById('drunkBelievedBar');
+        if (alignBar) alignBar.classList.add('hidden');
         if (drunkBar) drunkBar.classList.add('hidden');
       }
 
@@ -3231,7 +3242,19 @@
             <p class="text-[9px] text-stone-300 line-clamp-2 leading-tight">${c.desc}</p>
           `;
           btn.addEventListener('click', () => {
-            if (activeModalSeatId !== null) {
+            if (activeModalSeatId !== null && rolePickerMode === 'secondary') {
+              const sec = getSeatSecret(activeModalSeatId);
+              sec.believedRole = c.name;
+              sec.believedIcon = c.icon;
+              const drunkMarked = (typeof reconcilePhilosopherDrunk === 'function') ? reconcilePhilosopherDrunk(true) : false;
+              saveSecretGrimoire();
+              renderRoster();
+              renderNightOrder();
+              closeRoleModal();
+              if (!drunkMarked) {
+                showToast(`${sec.role || 'Seat #' + activeModalSeatId}: selected ${c.name}`, c.icon || '🎭');
+              }
+            } else if (activeModalSeatId !== null) {
               const sec = getSeatSecret(activeModalSeatId);
               sec.role = c.name;
               sec.team = g.team;
@@ -3246,6 +3269,7 @@
               if (needsSecondaryPrompt) {
                 sec.believedRole = '';
                 sec.believedIcon = '';
+                if (typeof reconcilePhilosopherDrunk === 'function') reconcilePhilosopherDrunk(false);
                 populateDrunkBelievedDropdown(activeModalSeatId);
                 saveSecretGrimoire();
                 updateCalculations();
@@ -3253,12 +3277,14 @@
                 renderNightOrder();
                 showToast(`Select which character ${c.name} thinks they are / gains above!`, c.icon || '🎭');
               } else if (g.team === 'Traveler') {
+                if (typeof reconcilePhilosopherDrunk === 'function') reconcilePhilosopherDrunk(false);
                 saveSecretGrimoire();
                 updateCalculations();
                 renderRoster();
                 renderNightOrder();
                 showToast(`Assigned Traveler: ${c.name} (${sec.alignment === 'evil' ? 'Evil' : 'Good'}) — toggle Good/Evil above or close`, '🧳');
               } else {
+                if (typeof reconcilePhilosopherDrunk === 'function') reconcilePhilosopherDrunk(false);
                 saveSecretGrimoire();
                 updateCalculations();
                 renderRoster();
@@ -3514,6 +3540,7 @@
         }
       }
 
+      if (typeof reconcilePhilosopherDrunk === 'function') reconcilePhilosopherDrunk(false);
       saveSecretGrimoire();
       autoPickDemonBluffs();
       updateCalculations();
@@ -4146,6 +4173,7 @@
         nightState.checked = {};
         updateNightTabButtons();
         setStage(0);
+        if (typeof reconcilePhilosopherDrunk === 'function') reconcilePhilosopherDrunk(false);
         saveSecretGrimoire();
         updateCalculations();
         renderDemonBluffs();
@@ -4378,6 +4406,7 @@
         updateNightTabButtons();
         populateShowCardRoleDropdown();
         setStage(0);
+        if (typeof reconcilePhilosopherDrunk === 'function') reconcilePhilosopherDrunk(false);
         saveSecretGrimoire();
         updateCalculations();
         renderDemonBluffs();
@@ -4511,7 +4540,7 @@
         }
       });
 
-      const syncPhilosopherDrunkToken = (philoSeatId, chosenRole) => {
+      function reconcilePhilosopherDrunk(notify = true) {
         const seats = grimoireSecret.seats || {};
         Object.keys(seats).forEach(sid => {
           const s = seats[sid];
@@ -4519,14 +4548,24 @@
             s.tokens = s.tokens.filter(t => !/philosopher:\s*drunk/i.test(String(t)));
           }
         });
-        if (!chosenRole) return;
-        const targetSid = Object.keys(seats).find(sid => String(sid) !== String(philoSeatId) && seats[sid] && seats[sid].role === chosenRole);
-        if (targetSid) {
-          seats[targetSid].tokens = Array.isArray(seats[targetSid].tokens) ? seats[targetSid].tokens : [];
-          seats[targetSid].tokens.push('📜 Philosopher: Drunk');
-          showToast(`🍺 ${chosenRole} is in play on Seat #${targetSid} — auto-tagged Philosopher: Drunk!`, '🍺', 5000);
-        }
-      };
+        let markedAny = false;
+        Object.keys(seats).forEach(philoSid => {
+          const ps = seats[philoSid];
+          if (!ps || ps.role !== 'Philosopher' || !ps.believedRole) return;
+          const targetSid = Object.keys(seats).find(sid => String(sid) !== String(philoSid) && seats[sid] && seats[sid].role === ps.believedRole);
+          if (targetSid) {
+            seats[targetSid].tokens = Array.isArray(seats[targetSid].tokens) ? seats[targetSid].tokens : [];
+            if (!seats[targetSid].tokens.some(t => /philosopher:\s*drunk/i.test(String(t)))) {
+              seats[targetSid].tokens.push('📜 Philosopher: Drunk');
+            }
+            markedAny = true;
+            if (notify) {
+              showToast(`🍺 ${ps.believedRole} is in play on Seat #${targetSid} — auto-tagged Philosopher: Drunk!`, '🍺', 5000);
+            }
+          }
+        });
+        return markedAny;
+      }
 
       // Role Modal Listeners
       document.getElementById('closeRoleModalBtn').addEventListener('click', closeRoleModal);
@@ -4537,7 +4576,7 @@
           const found = allRoles.find(r => r.name === e.target.value);
           sec.believedRole = e.target.value;
           sec.believedIcon = found ? found.icon : '';
-          if (sec.role === 'Philosopher') syncPhilosopherDrunkToken(activeModalSeatId, sec.believedRole);
+          reconcilePhilosopherDrunk(true);
           saveSecretGrimoire();
           renderRoster();
           renderNightOrder();
@@ -4550,13 +4589,17 @@
           const found = allRoles.find(r => r.name === e.target.value);
           sec.believedRole = e.target.value;
           sec.believedIcon = found ? found.icon : '';
-          if (sec.role === 'Philosopher') syncPhilosopherDrunkToken(activeModalSeatId, sec.believedRole);
+          reconcilePhilosopherDrunk(true);
           saveSecretGrimoire();
           renderRoster();
           renderNightOrder();
         }
       });
       document.getElementById('confirmDrunkRoleBtn').addEventListener('click', () => {
+        reconcilePhilosopherDrunk(false);
+        saveSecretGrimoire();
+        renderRoster();
+        renderNightOrder();
         closeRoleModal();
       });
       document.getElementById('alignGoodBtn').addEventListener('click', () => {
