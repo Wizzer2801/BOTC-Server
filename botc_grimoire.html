@@ -142,6 +142,10 @@
         <span data-theme-icon>📜</span>
         <span data-theme-text class="hidden sm:inline">Parchment</span>
       </button>
+      <button id="clearRolesBtn" title="Clear all secret roles, reminder tokens, and unlock phone seats" class="px-2.5 py-1 rounded-lg bg-stone-900 hover:bg-stone-800 text-amber-200 border border-amber-700/70 text-xs font-semibold transition active:scale-95 flex items-center gap-1 shadow">
+        <span>🧹</span>
+        <span class="hidden sm:inline">Clear</span>
+      </button>
       <button id="resetGameBtn" class="px-2.5 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900/80 text-rose-300 border border-rose-800/60 text-xs font-semibold transition active:scale-95 flex items-center gap-1.5 shadow">
         <span>🔄</span>
         <span class="hidden sm:inline">Reset</span>
@@ -156,55 +160,47 @@
       <!-- 1. Town Census, Role Bag Dealer & Demon Bluffs Card -->
       <div class="grid-stack-item" gs-id="tile-census" gs-x="0" gs-y="0" gs-w="5" gs-h="13" gs-min-w="3" gs-min-h="8">
         <div class="grid-stack-item-content bg-stone-900/90 border border-stone-800 rounded-xl p-3 shadow-xl overflow-y-auto">
-          <div class="botc-drag-handle flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-stone-800/80 mb-2">
-          <div class="min-w-0">
-            <h2 class="cinzel text-xs sm:text-sm font-bold text-stone-100 flex items-center gap-1.5">
-              <span>🎒</span> GRIMOIRE BAG &amp; CENSUS
-            </h2>
-            <p id="censusTypeBadge" class="text-[9px] text-stone-400">8 Players (Standard)</p>
-          </div>
-
-          <div class="flex items-center gap-1.5 flex-wrap justify-start sm:justify-end">
-            <button id="toggleTravelersBtn" title="Enable or disable Travelers in the Night Order and Grimoire" class="px-2 py-1 rounded-lg bg-stone-950 hover:bg-stone-800 text-stone-400 hover:text-stone-200 border border-stone-800 text-[10px] font-bold transition active:scale-95 flex items-center gap-1">
-              <span>Travelers</span>
-            </button>
-            <button id="openBagBuilderBtn" title="Pre-load specific characters into the bag before dealing randomly" class="px-2 py-1 rounded-lg bg-indigo-950 hover:bg-indigo-900 text-indigo-200 border border-indigo-700/80 text-[10px] font-bold transition active:scale-95 flex items-center gap-1">
-              <span>🎒</span>
-              <span>Build Bag</span>
-            </button>
-            <button id="dealRandomRolesBtn" title="Randomly deal characters from the current script according to player distribution" class="px-2 py-1 rounded-lg bg-purple-950 hover:bg-purple-900 text-purple-200 border border-purple-700/80 text-[10px] font-bold transition active:scale-95 flex items-center gap-1">
-              <span>🎲</span>
-              <span>Deal Bag</span>
-            </button>
-            <button id="startGameBtn" title="Start the game and lock the Claim Seat dropdown on all player phones" class="px-2 py-1 rounded-lg bg-emerald-950 hover:bg-emerald-900 text-emerald-200 border border-emerald-700/80 text-[10px] font-bold transition active:scale-95 flex items-center gap-1">
-              <span id="startGameBtnIcon">▶️</span>
-              <span id="startGameBtnText">Start Game</span>
-            </button>
-            <button id="swapRolesBtn" title="Swap secret roles and tokens between two seats" class="botc-brass-btn px-2 py-1 rounded-lg text-[10px] font-bold transition active:scale-95">
-              🔄 Swap
-            </button>
-            <button id="revealGrimoireBtn" title="End-of-game: reveal all secret roles & alignments on Display and Phones" class="botc-brass-btn px-2 py-1 rounded-lg text-[10px] font-bold transition active:scale-95">
-              👁️ Reveal
-            </button>
-            <button id="openFabledModalBtn" title="Add or remove Fabled / Loric rule-modifier tokens" class="botc-brass-btn px-2 py-1 rounded-lg text-[10px] font-bold transition active:scale-95">
-              ✨ Fabled
-            </button>
-            <button id="openJinxesModalBtn" title="View active script Jinxes" class="botc-brass-btn px-2 py-1 rounded-lg text-[10px] font-bold transition active:scale-95">
-              ⚡ Jinxes <span id="jinxesCountBadge">(0)</span>
-            </button>
-            <button id="executeStorytellerBtn" title="Atheist in play: Execute the Storyteller (Good Wins)" class="hidden px-2 py-1 rounded-lg bg-emerald-950 hover:bg-emerald-900 text-emerald-200 border border-emerald-600/80 text-[10px] font-bold transition active:scale-95">
-              ⚖️ Execute ST
-            </button>
-            <button id="clearRolesBtn" title="Clear all secret roles, reminder tokens, and unlock phone seats" class="botc-brass-btn px-2 py-1 rounded-lg text-[10px] font-bold transition active:scale-95">
-              🧹 Clear
-            </button>
-            <div class="botc-recessed flex items-center gap-1 px-1.5 py-0.5 rounded-lg border ml-1">
-              <button id="decPlayersBtn" class="w-5 h-5 rounded bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold text-xs flex items-center justify-center transition active:scale-90">-</button>
-              <span id="playerCountDisplay" class="cinzel text-sm font-black text-amber-400 px-1.5">8</span>
-              <button id="incPlayersBtn" class="w-5 h-5 rounded bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold text-xs flex items-center justify-center transition active:scale-90">+</button>
+          <div class="botc-drag-handle space-y-2 pb-2 border-b border-stone-800/80 mb-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="cinzel text-xs sm:text-sm font-bold text-stone-100 flex items-center gap-1.5">
+                <span>🎒</span> GRIMOIRE BAG &amp; CENSUS
+              </h2>
+              <div class="flex items-center gap-1.5 flex-wrap justify-end">
+                <button id="openBagBuilderBtn" title="Pre-load specific characters or deal a random bag" class="px-2 py-1 rounded-lg bg-indigo-950 hover:bg-indigo-900 text-indigo-200 border border-indigo-700/80 text-[10px] font-bold transition active:scale-95 flex items-center gap-1">
+                  <span>🎒</span>
+                  <span>Build Bag</span>
+                </button>
+                <button id="swapRolesBtn" title="Swap secret roles and tokens between two seats" class="botc-brass-btn px-2 py-1 rounded-lg text-[10px] font-bold transition active:scale-95">
+                  🔄 Swap
+                </button>
+                <button id="revealGrimoireBtn" title="End-of-game: reveal all secret roles & alignments on Display and Phones" class="botc-brass-btn px-2 py-1 rounded-lg text-[10px] font-bold transition active:scale-95">
+                  👁️ Reveal
+                </button>
+                <button id="openModifiersModalBtn" title="Manage Travelers, Fabled tokens, and Script Jinxes" class="botc-gold-btn px-2 py-1 rounded-lg text-[10px] font-bold transition active:scale-95 flex items-center gap-1">
+                  <span>✨</span>
+                  <span>Rules &amp; Modifiers</span>
+                  <span id="modifiersCountBadge" class="hidden px-1 py-0.2 rounded-full bg-stone-950/80 text-amber-200 text-[9px] font-black">0</span>
+                </button>
+                <button id="executeStorytellerBtn" title="Atheist in play: Execute the Storyteller (Good Wins)" class="hidden px-2 py-1 rounded-lg bg-emerald-950 hover:bg-emerald-900 text-emerald-200 border border-emerald-600/80 text-[10px] font-bold transition active:scale-95">
+                  ⚖️ Execute ST
+                </button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <p id="censusTypeBadge" class="text-[10px] text-stone-400">8 Players (Standard)</p>
+              <div class="flex items-center gap-1.5 flex-shrink-0">
+                <button id="startGameBtn" title="Start the game and lock the Claim Seat dropdown on all player phones" class="px-2 py-1 rounded-lg bg-emerald-950 hover:bg-emerald-900 text-emerald-200 border border-emerald-700/80 text-[10px] font-bold transition active:scale-95 flex items-center gap-1">
+                  <span id="startGameBtnIcon">▶️</span>
+                  <span id="startGameBtnText">Start Game</span>
+                </button>
+                <div class="botc-recessed flex items-center gap-1 px-1.5 py-0.5 rounded-lg border">
+                  <button id="decPlayersBtn" class="w-5 h-5 rounded bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold text-xs flex items-center justify-center transition active:scale-90">-</button>
+                  <span id="playerCountDisplay" class="cinzel text-sm font-black text-amber-400 px-1.5">8</span>
+                  <button id="incPlayersBtn" class="w-5 h-5 rounded bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold text-xs flex items-center justify-center transition active:scale-90">+</button>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
 
         <!-- Role Distribution Counts (Base vs Currently In-Play) -->
         <div class="grid grid-cols-5 gap-1.5 text-center mb-2.5">
@@ -270,7 +266,7 @@
         <div class="grid-stack-item-content bg-stone-900/90 border border-stone-800 rounded-xl p-2.5 shadow-xl justify-between">
           <div class="botc-drag-handle flex items-center justify-between gap-2 pb-1.5 border-b border-stone-800/80 mb-1.5">
             <div class="flex items-center gap-1.5 min-w-0">
-              <span id="phaseIcon" class="text-base">🌙</span>
+              <button id="phaseIconBtn" type="button" title="Tap to test Town Bell &amp; notify connected phones" class="text-base cursor-pointer hover:scale-110 active:scale-95 transition flex-shrink-0"><span id="phaseIcon">🌙</span></button>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
                   <h2 id="phaseTitle" class="cinzel text-xs sm:text-sm font-bold text-indigo-300 truncate">FIRST NIGHT</h2>
@@ -303,27 +299,10 @@
               <button id="stageBtn2" class="botc-brass-btn py-1 rounded-lg transition truncate">3. Noms</button>
               <button id="stageBtn3" class="botc-brass-btn py-1 rounded-lg transition truncate">4. Night</button>
             </div>
-            <div class="flex items-center justify-between pt-0.5">
-              <button id="testBellBtn" type="button" title="Test Town Bell &amp; notify connected phones" class="botc-brass-btn text-[9px] px-2 py-0.5 rounded-lg transition active:scale-95 font-semibold">
-                🔔 Test Bell
-              </button>
+            <div class="flex items-center justify-end pt-0.5">
               <button id="toggleDurationsBtn" type="button" class="botc-brass-btn text-[9px] px-2 py-0.5 rounded-lg font-semibold">
                 ⚙️ Durations
               </button>
-            </div>
-            <div id="durationsPanel" class="hidden grid grid-cols-3 gap-1.5 pt-1.5 border-t border-stone-800/70 text-[9px]">
-              <div>
-                <label class="block text-stone-400 text-[8px]">Day (m)</label>
-                <input type="number" id="durInput0" min="1" max="60" value="5" class="w-full bg-stone-950 border border-stone-700 rounded px-1.5 py-0.5 text-stone-100 text-[10px]">
-              </div>
-              <div>
-                <label class="block text-stone-400 text-[8px]">Dusk (m)</label>
-                <input type="number" id="durInput1" min="1" max="60" value="4" class="w-full bg-stone-950 border border-stone-700 rounded px-1.5 py-0.5 text-stone-100 text-[10px]">
-              </div>
-              <div>
-                <label class="block text-stone-400 text-[8px]">Noms (m)</label>
-                <input type="number" id="durInput2" min="1" max="60" value="3" class="w-full bg-stone-950 border border-stone-700 rounded px-1.5 py-0.5 text-stone-100 text-[10px]">
-              </div>
             </div>
           </div>
         </div>
@@ -696,31 +675,65 @@
     </div>
   </div>
 
-  <!-- MODAL 4: FABLED / LORIC PICKER -->
-  <div id="fabledModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-stone-900 border border-yellow-700/80 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col p-5 shadow-2xl">
-      <div class="flex items-center justify-between pb-3 border-b border-stone-800 mb-3">
-        <div>
-          <h3 class="cinzel text-base font-black text-yellow-300 flex items-center gap-2"><span>✨</span> <span>Fabled Characters</span></h3>
-          <p class="text-xs text-stone-400">Toggle Storyteller Fabled tokens in play (synced publicly to Display &amp; Phones)</p>
-        </div>
-        <button id="closeFabledModalBtn" class="w-8 h-8 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-300 font-bold text-sm">✕</button>
-      </div>
-      <div id="fabledPickerList" class="flex-grow overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2 pr-1"></div>
-    </div>
-  </div>
-
-  <!-- MODAL 5: ACTIVE SCRIPT JINXES -->
-  <div id="jinxesModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+  <!-- MODAL 4: RULES & MODIFIERS (TRAVELERS, FABLED, JINXES) -->
+  <div id="modifiersModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-stone-900 border border-amber-700/80 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col p-5 shadow-2xl">
       <div class="flex items-center justify-between pb-3 border-b border-stone-800 mb-3">
         <div>
-          <h3 class="cinzel text-base font-black text-amber-300 flex items-center gap-2"><span>⚡</span> <span>Active Script Jinxes</span></h3>
-          <p class="text-xs text-stone-400">Special character interaction rules for the active script (highlighted when both are in play)</p>
+          <h3 class="cinzel text-base font-black text-amber-300 flex items-center gap-2"><span>✨</span> <span>Rules &amp; Modifiers</span></h3>
+          <p class="text-xs text-stone-400">Manage Travelers, Fabled rule tokens, and active script Jinxes</p>
         </div>
-        <button id="closeJinxesModalBtn" class="w-8 h-8 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-300 font-bold text-sm">✕</button>
+        <button id="closeModifiersModalBtn" class="w-8 h-8 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-300 font-bold text-sm">✕</button>
       </div>
-      <div id="jinxesModalList" class="flex-grow overflow-y-auto space-y-2 pr-1"></div>
+      <div class="flex items-center gap-1.5 border-b border-stone-800 pb-2 mb-3">
+        <button type="button" data-mod-tab="travelers" class="px-3 py-1.5 rounded-lg border border-emerald-600 bg-emerald-950/70 text-emerald-200 text-xs font-bold transition">🧳 Travelers</button>
+        <button type="button" data-mod-tab="fabled" class="px-3 py-1.5 rounded-lg border border-stone-700 bg-stone-950 text-stone-300 hover:text-stone-100 text-xs font-bold transition">✨ Fabled</button>
+        <button type="button" data-mod-tab="jinxes" class="px-3 py-1.5 rounded-lg border border-stone-700 bg-stone-950 text-stone-300 hover:text-stone-100 text-xs font-bold transition">⚡ Jinxes <span id="jinxesCountBadge">(0)</span></button>
+      </div>
+      <div id="modTabTravelers" class="space-y-3 overflow-y-auto pr-1">
+        <div class="p-4 rounded-xl bg-stone-950/90 border border-stone-800 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-bold text-stone-100">Travelers Enabled</div>
+            <p class="text-xs text-stone-400 mt-0.5">Enable late-joining Traveler seats and Traveler Night Order prompts.</p>
+          </div>
+          <button id="toggleTravelersBtn" type="button" class="px-3 py-1.5 rounded-lg bg-stone-950 hover:bg-stone-800 text-stone-300 border border-stone-700 text-xs font-bold transition">
+            Travelers: Off
+          </button>
+        </div>
+      </div>
+      <div id="modTabFabled" class="hidden flex-grow overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2 pr-1">
+        <div id="fabledPickerList" class="contents"></div>
+      </div>
+      <div id="modTabJinxes" class="hidden flex-grow overflow-y-auto space-y-2 pr-1">
+        <div id="jinxesModalList" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: STAGE DURATIONS -->
+  <div id="durationsModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-stone-900 border border-amber-700/80 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between pb-2 border-b border-stone-800">
+        <h3 class="cinzel text-base font-black text-amber-300 flex items-center gap-2"><span>⚙️</span> <span>Phase Durations</span></h3>
+        <button id="closeDurationsModalBtn" class="w-8 h-8 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-300 font-bold text-sm">✕</button>
+      </div>
+      <div id="durationsPanel" class="grid grid-cols-3 gap-2.5 text-xs">
+        <div>
+          <label class="block text-stone-400 text-[10px] font-bold mb-1">Day (min)</label>
+          <input type="number" id="durInput0" min="1" max="60" value="5" class="w-full bg-stone-950 border border-stone-700 rounded-lg px-2.5 py-1.5 text-stone-100 text-sm font-bold">
+        </div>
+        <div>
+          <label class="block text-stone-400 text-[10px] font-bold mb-1">Dusk (min)</label>
+          <input type="number" id="durInput1" min="1" max="60" value="4" class="w-full bg-stone-950 border border-stone-700 rounded-lg px-2.5 py-1.5 text-stone-100 text-sm font-bold">
+        </div>
+        <div>
+          <label class="block text-stone-400 text-[10px] font-bold mb-1">Noms (min)</label>
+          <input type="number" id="durInput2" min="1" max="60" value="3" class="w-full bg-stone-950 border border-stone-700 rounded-lg px-2.5 py-1.5 text-stone-100 text-sm font-bold">
+        </div>
+      </div>
+      <div class="flex justify-end pt-1">
+        <button id="doneDurationsModalBtn" type="button" class="botc-gold-btn px-4 py-1.5 rounded-xl text-xs font-bold">Done</button>
+      </div>
     </div>
   </div>
 
@@ -1422,6 +1435,7 @@
         }
 
         if (newNomKey && newNomKey !== prevNomKey) {
+          dayExecutionResolved = false;
           const cursedVictim = window.checkWitchCurseOnNomination?.(state, grimoireSecret.seats);
           if (cursedVictim) {
             recentWitchKill = { seatId: parseInt(cursedVictim.id, 10), at: Date.now() };
@@ -1444,10 +1458,10 @@
                 torPlayer.hasGhostVote = true;
                 state.nomination = { nomineeId: null, nominatorId: null, votes: {}, prevBlock: null };
                 dayExecutionResolved = true;
-                const vMsg = `👰 Virgin Executed ${logSeatLabel(torIdNum)}! (Virgin: No ability added)`;
+                const vMsg = `👰 Virgin Executed ${logSeatLabel(torIdNum)}! (Virgin: No ability added — Night begins)`;
                 pendingNomLogLines.push(`  • ${vMsg}`);
                 showToast(vMsg, '👰', 6500);
-                setTimeout(() => { saveSecretGrimoire(); saveState(); }, 60);
+                setTimeout(() => { saveSecretGrimoire(); setStage(3); }, 60);
               } else {
                 const reason = virginImpaired ? 'Virgin Drunk/Poisoned' : 'nominator not Townsfolk';
                 const vMsg = `👰 Virgin nominated (${reason}) — Virgin: No ability added.`;
@@ -2100,11 +2114,23 @@
 
     function updateTravelersButtonUI() {
       const btn = document.getElementById('toggleTravelersBtn');
-      if (!btn) return;
-      if (state.travelersEnabled) {
-        btn.className = "px-2 py-1 rounded-lg bg-emerald-950 hover:bg-emerald-900 text-emerald-300 border border-emerald-600/90 text-[10px] font-bold transition active:scale-95 flex items-center gap-1 shadow-sm";
-      } else {
-        btn.className = "px-2 py-1 rounded-lg bg-stone-950 hover:bg-stone-800 text-stone-400 hover:text-stone-200 border border-stone-800 text-[10px] font-bold transition active:scale-95 flex items-center gap-1";
+      if (btn) {
+        if (state.travelersEnabled) {
+          btn.textContent = 'Travelers: On';
+          btn.className = "px-3 py-1.5 rounded-lg bg-emerald-950 hover:bg-emerald-900 text-emerald-300 border border-emerald-600/90 text-xs font-bold transition";
+        } else {
+          btn.textContent = 'Travelers: Off';
+          btn.className = "px-3 py-1.5 rounded-lg bg-stone-950 hover:bg-stone-800 text-stone-300 border border-stone-700 text-xs font-bold transition";
+        }
+      }
+      const modBadge = document.getElementById('modifiersCountBadge');
+      if (modBadge) {
+        const jinxCount = (typeof window.getScriptJinxes === 'function')
+          ? window.getScriptJinxes(state.script, grimoireSecret.seats).length
+          : 0;
+        const count = (state.travelersEnabled ? 1 : 0) + ((state.fabled && state.fabled.length) || 0) + jinxCount;
+        modBadge.textContent = String(count);
+        modBadge.classList.toggle('hidden', count === 0);
       }
     }
 
@@ -2327,7 +2353,7 @@
       if (index === 2) {
         dayExecutionResolved = false;
       }
-      if (index === 3 && state.dayNumber > 0 && !dayExecutionResolved) {
+      if (index === 3 && !dayExecutionResolved && (state.dayNumber > 0 || (state.nomination && (state.nomination.nomineeId || state.nomination.prevBlock)))) {
         const res = resolveEndOfNomsExecution();
         if (!res.ok) return false;
       }
@@ -4080,7 +4106,6 @@
           );
         });
       }
-      document.getElementById('dealRandomRolesBtn').addEventListener('click', dealRandomRoles);
       document.getElementById('startGameBtn').addEventListener('click', () => {
         state.seatsLocked = !state.seatsLocked;
         state.grimoireOwnerToken = state.seatsLocked ? getStorytellerDeviceToken() : '';
@@ -4145,10 +4170,22 @@
 
       // Phase & Next Day & Reset
       const toggleDurBtn = document.getElementById('toggleDurationsBtn');
-      const durPanel = document.getElementById('durationsPanel');
-      if (toggleDurBtn && durPanel) {
-        toggleDurBtn.addEventListener('click', () => durPanel.classList.toggle('hidden'));
+      const durModal = document.getElementById('durationsModal');
+      const closeDurBtn = document.getElementById('closeDurationsModalBtn');
+      const doneDurBtn = document.getElementById('doneDurationsModalBtn');
+      if (toggleDurBtn && durModal) {
+        toggleDurBtn.addEventListener('click', () => {
+          durModal.classList.remove('hidden');
+          durModal.classList.add('flex');
+        });
       }
+      const closeDurModal = () => {
+        if (!durModal) return;
+        durModal.classList.add('hidden');
+        durModal.classList.remove('flex');
+      };
+      closeDurBtn?.addEventListener('click', closeDurModal);
+      doneDurBtn?.addEventListener('click', closeDurModal);
       [0, 1, 2].forEach(idx => {
         const inp = document.getElementById(`durInput${idx}`);
         if (!inp) return;
@@ -4164,9 +4201,9 @@
           saveState();
         });
       });
-      const testBellBtn = document.getElementById('testBellBtn');
-      if (testBellBtn) {
-        testBellBtn.addEventListener('click', () => {
+      const phaseIconBtn = document.getElementById('phaseIconBtn');
+      if (phaseIconBtn) {
+        phaseIconBtn.addEventListener('click', () => {
           window.playBotcBell?.('test');
           state.bellPingAt = Date.now();
           saveState();
@@ -4638,9 +4675,9 @@
         }
       });
 
-      const fabledModal = document.getElementById('fabledModal');
-      const openFabledBtn = document.getElementById('openFabledModalBtn');
-      const closeFabledBtn = document.getElementById('closeFabledModalBtn');
+      const modifiersModal = document.getElementById('modifiersModal');
+      const openModifiersBtn = document.getElementById('openModifiersModalBtn');
+      const closeModifiersBtn = document.getElementById('closeModifiersModalBtn');
       function renderFabledPicker() {
         const list = document.getElementById('fabledPickerList');
         if (!list || typeof window.getFabledList !== 'function') return;
@@ -4665,64 +4702,74 @@
           btn.addEventListener('click', () => {
             toggleFabledInGame(f.name);
             renderFabledPicker();
+            updateTravelersButtonUI();
           });
           list.appendChild(btn);
         });
       }
-      if (openFabledBtn && fabledModal) {
-        openFabledBtn.addEventListener('click', () => {
+      function renderJinxesPicker() {
+        const list = document.getElementById('jinxesModalList');
+        if (!list || typeof window.getScriptJinxes !== 'function') return;
+        const jinxes = window.getScriptJinxes(state.script, grimoireSecret.seats);
+        list.innerHTML = '';
+        if (!jinxes.length) {
+          list.innerHTML = '<div class="p-4 rounded-xl bg-stone-950 border border-stone-800 text-xs text-stone-400 text-center">No character Jinxes apply to the current script.</div>';
+          return;
+        }
+        jinxes.forEach(j => {
+          const row = document.createElement('div');
+          row.className = j.bothInPlay
+            ? 'p-3 rounded-xl bg-amber-950/60 border border-amber-500 text-amber-100 space-y-1'
+            : 'p-3 rounded-xl bg-stone-950/90 border border-stone-800 text-stone-300 space-y-1';
+          row.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-xs flex items-center gap-1.5">
+                ${window.renderBotcIcon(j.character1, '⚡', 'w-4 h-4')}
+                <span>${j.character1} + ${j.character2}</span>
+                ${window.renderBotcIcon(j.character2, '⚡', 'w-4 h-4')}
+              </span>
+              ${j.bothInPlay ? '<span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500 text-stone-950">Both In Play</span>' : ''}
+            </div>
+            <p class="text-[11px] leading-relaxed">${j.rule}</p>
+          `;
+          list.appendChild(row);
+        });
+      }
+      function switchModifiersTab(tabName) {
+        const panels = {
+          travelers: document.getElementById('modTabTravelers'),
+          fabled: document.getElementById('modTabFabled'),
+          jinxes: document.getElementById('modTabJinxes')
+        };
+        Object.keys(panels).forEach(k => {
+          if (panels[k]) panels[k].classList.toggle('hidden', k !== tabName);
+        });
+        document.querySelectorAll('[data-mod-tab]').forEach(btn => {
+          const on = btn.getAttribute('data-mod-tab') === tabName;
+          btn.className = on
+            ? 'px-3 py-1.5 rounded-lg border border-amber-500 bg-amber-950/80 text-amber-200 text-xs font-bold transition'
+            : 'px-3 py-1.5 rounded-lg border border-stone-700 bg-stone-950 text-stone-300 hover:text-stone-100 text-xs font-bold transition';
+        });
+        if (tabName === 'fabled') renderFabledPicker();
+        if (tabName === 'jinxes') renderJinxesPicker();
+      }
+      document.querySelectorAll('[data-mod-tab]').forEach(btn => {
+        btn.addEventListener('click', () => switchModifiersTab(btn.getAttribute('data-mod-tab')));
+      });
+      if (openModifiersBtn && modifiersModal) {
+        openModifiersBtn.addEventListener('click', () => {
+          updateTravelersButtonUI();
           renderFabledPicker();
-          fabledModal.classList.remove('hidden');
-          fabledModal.classList.add('flex');
+          renderJinxesPicker();
+          switchModifiersTab('travelers');
+          modifiersModal.classList.remove('hidden');
+          modifiersModal.classList.add('flex');
         });
       }
-      if (closeFabledBtn && fabledModal) {
-        closeFabledBtn.addEventListener('click', () => {
-          fabledModal.classList.add('hidden');
-          fabledModal.classList.remove('flex');
-        });
-      }
-
-      const jinxesModal = document.getElementById('jinxesModal');
-      const openJinxesBtn = document.getElementById('openJinxesModalBtn');
-      const closeJinxesBtn = document.getElementById('closeJinxesModalBtn');
-      if (openJinxesBtn && jinxesModal) {
-        openJinxesBtn.addEventListener('click', () => {
-          const list = document.getElementById('jinxesModalList');
-          if (list && typeof window.getScriptJinxes === 'function') {
-            const jinxes = window.getScriptJinxes(state.script, grimoireSecret.seats);
-            list.innerHTML = '';
-            if (!jinxes.length) {
-              list.innerHTML = '<div class="p-4 rounded-xl bg-stone-950 border border-stone-800 text-xs text-stone-400 text-center">No character Jinxes apply to the current script.</div>';
-            } else {
-              jinxes.forEach(j => {
-                const row = document.createElement('div');
-                row.className = j.bothInPlay
-                  ? 'p-3 rounded-xl bg-amber-950/60 border border-amber-500 text-amber-100 space-y-1'
-                  : 'p-3 rounded-xl bg-stone-950/90 border border-stone-800 text-stone-300 space-y-1';
-                row.innerHTML = `
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="font-bold text-xs flex items-center gap-1.5">
-                      ${window.renderBotcIcon(j.character1, '⚡', 'w-4 h-4')}
-                      <span>${j.character1} + ${j.character2}</span>
-                      ${window.renderBotcIcon(j.character2, '⚡', 'w-4 h-4')}
-                    </span>
-                    ${j.bothInPlay ? '<span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500 text-stone-950">Both In Play</span>' : ''}
-                  </div>
-                  <p class="text-[11px] leading-relaxed">${j.rule}</p>
-                `;
-                list.appendChild(row);
-              });
-            }
-          }
-          jinxesModal.classList.remove('hidden');
-          jinxesModal.classList.add('flex');
-        });
-      }
-      if (closeJinxesBtn && jinxesModal) {
-        closeJinxesBtn.addEventListener('click', () => {
-          jinxesModal.classList.add('hidden');
-          jinxesModal.classList.remove('flex');
+      if (closeModifiersBtn && modifiersModal) {
+        closeModifiersBtn.addEventListener('click', () => {
+          modifiersModal.classList.add('hidden');
+          modifiersModal.classList.remove('flex');
         });
       }
       const closeShowCardModal = () => {

@@ -2405,30 +2405,36 @@ window.initCircleZoomControls = function(storageKey, onZoomChange) {
   const style = document.createElement('style');
   style.id = 'botc-v2-gothic-brass-css';
   style.textContent = `
-    /* Subtle obsidian-brass dashboard tiles */
+    /* Subtle obsidian-brass dashboard tiles with ornate corner filigree */
     html:not(.botc-parchment) .grid-stack-item-content,
     html:not(.botc-parchment) .botc-brass-card {
       background-color: #181514 !important;
       background-image:
-        radial-gradient(circle at 8px 8px, rgba(180, 142, 78, 0.55) 1.5px, transparent 2px),
-        radial-gradient(circle at calc(100% - 8px) 8px, rgba(180, 142, 78, 0.55) 1.5px, transparent 2px),
-        radial-gradient(circle at 8px calc(100% - 8px), rgba(180, 142, 78, 0.55) 1.5px, transparent 2px),
-        radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), rgba(180, 142, 78, 0.55) 1.5px, transparent 2px),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M1 14V4a3 3 0 0 1 3-3h10M4 4l3 3M4 8c2 0 4-2 4-4' fill='none' stroke='rgba(205,165,95,0.62)' stroke-width='1.2' stroke-linecap='round'/%3E%3Ccircle cx='4' cy='4' r='1.4' fill='rgba(225,188,120,0.75)'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M21 14V4a3 3 0 0 0-3-3H8M18 4l-3 3M18 8c-2 0-4-2-4-4' fill='none' stroke='rgba(205,165,95,0.62)' stroke-width='1.2' stroke-linecap='round'/%3E%3Ccircle cx='18' cy='4' r='1.4' fill='rgba(225,188,120,0.75)'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M1 8v10a3 3 0 0 0 3 3h10M4 18l3-3M4 14c2 0 4 2 4 4' fill='none' stroke='rgba(205,165,95,0.62)' stroke-width='1.2' stroke-linecap='round'/%3E%3Ccircle cx='4' cy='18' r='1.4' fill='rgba(225,188,120,0.75)'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M21 8v10a3 3 0 0 1-3 3H8M18 18l-3-3M18 14c-2 0-4 2-4 4' fill='none' stroke='rgba(205,165,95,0.62)' stroke-width='1.2' stroke-linecap='round'/%3E%3Ccircle cx='18' cy='18' r='1.4' fill='rgba(225,188,120,0.75)'/%3E%3C/svg%3E"),
         linear-gradient(180deg, rgba(42, 34, 28, 0.38) 0%, rgba(16, 13, 12, 0.92) 100%) !important;
-      border: 1px solid rgba(145, 110, 56, 0.58) !important;
-      box-shadow: inset 0 1px 0 rgba(235, 198, 130, 0.12), 0 8px 24px rgba(0, 0, 0, 0.55) !important;
+      background-position: 3px 3px, calc(100% - 3px) 3px, 3px calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), 0 0 !important;
+      background-size: 22px 22px, 22px 22px, 22px 22px, 22px 22px, 100% 100% !important;
+      background-repeat: no-repeat !important;
+      border: 1px solid rgba(160, 122, 62, 0.65) !important;
+      box-shadow: inset 0 0 0 1px rgba(180, 142, 78, 0.16), inset 0 1px 0 rgba(235, 198, 130, 0.14), 0 8px 24px rgba(0, 0, 0, 0.55) !important;
     }
 
     html.botc-parchment .grid-stack-item-content,
     html.botc-parchment .botc-brass-card {
       background-color: #fbf6ec !important;
       background-image:
-        radial-gradient(circle at 8px 8px, rgba(146, 108, 52, 0.45) 1.5px, transparent 2px),
-        radial-gradient(circle at calc(100% - 8px) 8px, rgba(146, 108, 52, 0.45) 1.5px, transparent 2px),
-        radial-gradient(circle at 8px calc(100% - 8px), rgba(146, 108, 52, 0.45) 1.5px, transparent 2px),
-        radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), rgba(146, 108, 52, 0.45) 1.5px, transparent 2px) !important;
-      border: 1px solid rgba(146, 108, 52, 0.52) !important;
-      box-shadow: inset 0 1px 0 rgba(255, 248, 228, 0.7), 0 6px 18px rgba(45, 32, 16, 0.12) !important;
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M1 14V4a3 3 0 0 1 3-3h10M4 4l3 3M4 8c2 0 4-2 4-4' fill='none' stroke='rgba(146,108,52,0.52)' stroke-width='1.2' stroke-linecap='round'/%3E%3Ccircle cx='4' cy='4' r='1.4' fill='rgba(146,108,52,0.68)'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M21 14V4a3 3 0 0 0-3-3H8M18 4l-3 3M18 8c-2 0-4-2-4-4' fill='none' stroke='rgba(146,108,52,0.52)' stroke-width='1.2' stroke-linecap='round'/%3E%3Ccircle cx='18' cy='4' r='1.4' fill='rgba(146,108,52,0.68)'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M1 8v10a3 3 0 0 0 3 3h10M4 18l3-3M4 14c2 0 4 2 4 4' fill='none' stroke='rgba(146,108,52,0.52)' stroke-width='1.2' stroke-linecap='round'/%3E%3Ccircle cx='4' cy='18' r='1.4' fill='rgba(146,108,52,0.68)'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M21 8v10a3 3 0 0 1-3 3H8M18 18l-3-3M18 14c-2 0-4 2-4 4' fill='none' stroke='rgba(146,108,52,0.52)' stroke-width='1.2' stroke-linecap='round'/%3E%3Ccircle cx='18' cy='18' r='1.4' fill='rgba(146,108,52,0.68)'/%3E%3C/svg%3E") !important;
+      background-position: 3px 3px, calc(100% - 3px) 3px, 3px calc(100% - 3px), calc(100% - 3px) calc(100% - 3px) !important;
+      background-size: 22px 22px !important;
+      background-repeat: no-repeat !important;
+      border: 1px solid rgba(146, 108, 52, 0.58) !important;
+      box-shadow: inset 0 0 0 1px rgba(146, 108, 52, 0.16), inset 0 1px 0 rgba(255, 248, 228, 0.7), 0 6px 18px rgba(45, 32, 16, 0.12) !important;
     }
 
     html:not(.botc-parchment) .botc-recessed {

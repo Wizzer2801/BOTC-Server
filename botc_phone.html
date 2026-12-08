@@ -668,6 +668,34 @@
             phpConsecutiveFailures = 0;
             phpSyncActive = true;
             setSyncBadge(true, `Live: ${state.roomId}`);
+            if (!window._botcInitialSeatResolved && data.heartbeats && typeof data.heartbeats === 'object') {
+              window._botcInitialSeatResolved = true;
+              const urlSeat = new URLSearchParams(window.location.search).get('seat');
+              if (!urlSeat) {
+                const taken = new Set();
+                Object.keys(data.heartbeats).forEach(cid => {
+                  if (cid !== phoneClientId && data.heartbeats[cid] && data.heartbeats[cid].seatId) {
+                    taken.add(parseInt(data.heartbeats[cid].seatId, 10));
+                  }
+                });
+                const curSeat = parseInt(state.mySeatId, 10) || 1;
+                const maxSeats = Math.max(1, parseInt((data.state && data.state.playerCount) || state.playerCount || 8, 10));
+                if (taken.has(curSeat)) {
+                  let openSeat = null;
+                  for (let i = 1; i <= maxSeats; i++) {
+                    if (!taken.has(i)) { openSeat = i; break; }
+                  }
+                  if (openSeat && openSeat !== curSeat) {
+                    state.mySeatId = openSeat;
+                    updateClaimSeatDropdown?.();
+                    renderRoster?.();
+                    saveState?.();
+                    showToast?.(`Auto-assigned to open Seat #${openSeat}`, '🪑');
+                    setTimeout(() => sendHeartbeat(false), 120);
+                  }
+                }
+              }
+            }
             if (data.grimoireSecret && typeof data.grimoireSecret === 'object') {
               state.grimoireSecret = data.grimoireSecret;
             }
@@ -2525,6 +2553,23 @@
             }
           }
         }
+        if (resolvedRole && resolvedRole.role === 'Evil Twin' && state.grimoireSecret && state.grimoireSecret.seats) {
+          const gtSid = Object.keys(state.grimoireSecret.seats).find(sid => {
+            const s = state.grimoireSecret.seats[sid];
+            return s && s.role !== 'Evil Twin' && s.alignment !== 'evil' && Array.isArray(s.tokens) && s.tokens.some(t => /twin/i.test(String(t)));
+          });
+          if (gtSid) {
+            const gtSeat = state.grimoireSecret.seats[gtSid];
+            const gtPlayer = (state.players || []).find(p => parseInt(p.id, 10) === parseInt(gtSid, 10));
+            const gtName = (gtPlayer && gtPlayer.name && gtPlayer.name.trim()) ? gtPlayer.name.trim() : `Seat ${gtSid}`;
+            resolvedRole.goodTwin = {
+              seatId: parseInt(gtSid, 10),
+              playerName: gtName,
+              role: gtSeat.role || 'Unknown',
+              icon: gtSeat.icon || '😇'
+            };
+          }
+        }
         return resolvedRole;
       }
 
@@ -2595,6 +2640,29 @@
               </div>
             ` : '';
 
+            const goodTwinCardHtml = roleInfo.goodTwin ? `
+              <div class="mt-3 w-full p-3 rounded-xl bg-sky-950/50 border border-sky-600/80 text-left shadow-md">
+                <div class="flex items-center justify-between gap-1.5 border-b border-sky-800/70 pb-1.5 mb-1.5">
+                  <span class="text-[9px] font-black uppercase tracking-wider text-sky-300 flex items-center gap-1">
+                    <span>👥</span>
+                    <span>Your Good Twin</span>
+                  </span>
+                  <a href="botc_character.html?char=${encodeURIComponent(roleInfo.goodTwin.role)}&from=phone&room=${encodeURIComponent(state.roomId || 'town-square-1')}" class="text-[9px] font-bold text-sky-300 hover:text-sky-100 underline">
+                    Almanac →
+                  </a>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="text-2xl">${window.renderBotcIcon(roleInfo.goodTwin.role, roleInfo.goodTwin.icon || '😇', 'w-7 h-7')}</span>
+                    <div>
+                      <div class="cinzel text-sm font-black text-stone-100">${roleInfo.goodTwin.role}</div>
+                      <div class="text-[11px] text-sky-200 font-semibold">Seat #${roleInfo.goodTwin.seatId} • ${roleInfo.goodTwin.playerName}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ` : '';
+
             bodyEl.innerHTML = `
               <div class="p-4 rounded-2xl border ${cardBorderClass} flex flex-col items-center text-center shadow-inner">
                 <div class="text-5xl mb-2 flex justify-center">${window.renderBotcIcon(roleInfo.role, roleInfo.icon || '🎭', 'w-16 h-16')}</div>
@@ -2607,6 +2675,7 @@
                 <a href="botc_character.html?char=${encodeURIComponent(roleInfo.role)}&from=phone&room=${encodeURIComponent(state.roomId || 'town-square-1')}" class="text-[11px] font-bold text-purple-300 hover:text-purple-200 underline">
                   📖 View Full Almanac Entry →
                 </a>
+                ${goodTwinCardHtml}
                 ${madRoleCardHtml}
               </div>
             `;
