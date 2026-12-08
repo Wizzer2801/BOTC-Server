@@ -2481,17 +2481,18 @@
           }
           const seatSec = parsedSec && parsedSec.seats && (parsedSec.seats[myId] || parsedSec.seats[String(myId)]);
           if (seatSec && seatSec.role) {
-            const isDeceived = (seatSec.role === 'Drunk' || seatSec.role === 'Marionette') && seatSec.believedRole;
+            const isDeceived = (seatSec.role === 'Drunk' || seatSec.role === 'Marionette' || seatSec.role === 'Lunatic') && seatSec.believedRole;
             const roleName = isDeceived ? seatSec.believedRole : seatSec.role;
+            const isLunatic = seatSec.role === 'Lunatic';
             if (!info) {
               info = {
                 role: roleName,
                 icon: isDeceived ? (seatSec.believedIcon || '🎭') : (seatSec.icon || '🎭'),
-                team: isDeceived ? 'Townsfolk' : (seatSec.team || 'Townsfolk'),
-                alignment: isDeceived ? 'good' : (seatSec.alignment || 'good'),
+                team: isDeceived ? (isLunatic ? 'Demon' : 'Townsfolk') : (seatSec.team || 'Townsfolk'),
+                alignment: isDeceived ? (isLunatic ? 'evil' : 'good') : (seatSec.alignment || 'good'),
                 madRole: (!isDeceived && seatSec.believedRole) ? seatSec.believedRole : '',
                 madIcon: (!isDeceived && seatSec.believedIcon) ? seatSec.believedIcon : '',
-                bluffs: isDeceived ? [] : ((parsedSec.bluffs || []).filter(Boolean)),
+                bluffs: (isDeceived && !isLunatic) ? [] : ((parsedSec.bluffs || []).filter(Boolean)),
                 desc: ''
               };
             } else {
