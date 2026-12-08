@@ -2532,7 +2532,12 @@
               madIcon: info.madIcon || '',
               madDesc: '',
               bluffs: Array.isArray(info.bluffs) ? info.bluffs : [],
-              hasSpyAbility: info.hasSpyAbility || found.name === 'Spy'
+              hasSpyAbility: info.hasSpyAbility || found.name === 'Spy',
+              boffinAbility: info.boffinAbility || null,
+              grandchild: info.grandchild || null,
+              goodTwin: info.goodTwin || null,
+              demonFlags: info.demonFlags || null,
+              damselInPlay: !!info.damselInPlay
             };
             break;
           }
@@ -2544,7 +2549,12 @@
             madIcon: info.madIcon || '',
             madDesc: '',
             bluffs: Array.isArray(info.bluffs) ? info.bluffs : [],
-            hasSpyAbility: info.hasSpyAbility || info.role === 'Spy'
+            hasSpyAbility: info.hasSpyAbility || info.role === 'Spy',
+            boffinAbility: info.boffinAbility || null,
+            grandchild: info.grandchild || null,
+            goodTwin: info.goodTwin || null,
+            demonFlags: info.demonFlags || null,
+            damselInPlay: !!info.damselInPlay
           };
         }
 
@@ -2558,7 +2568,17 @@
             }
           }
         }
-        if (resolvedRole && resolvedRole.role === 'Evil Twin' && state.grimoireSecret && state.grimoireSecret.seats) {
+        if (resolvedRole.boffinAbility && resolvedRole.boffinAbility.role && !resolvedRole.boffinAbility.desc) {
+          for (const g of groups) {
+            const foundBof = g.list.find(c => c.name === resolvedRole.boffinAbility.role);
+            if (foundBof) {
+              resolvedRole.boffinAbility.icon = foundBof.icon || resolvedRole.boffinAbility.icon || '📜';
+              resolvedRole.boffinAbility.desc = foundBof.desc || '';
+              break;
+            }
+          }
+        }
+        if (resolvedRole && resolvedRole.role === 'Evil Twin' && !resolvedRole.goodTwin && state.grimoireSecret && state.grimoireSecret.seats) {
           const gtSid = Object.keys(state.grimoireSecret.seats).find(sid => {
             const s = state.grimoireSecret.seats[sid];
             return s && s.role !== 'Evil Twin' && s.alignment !== 'evil' && Array.isArray(s.tokens) && s.tokens.some(t => /twin/i.test(String(t)));
@@ -2626,7 +2646,11 @@
               </button>
             ` : '';
 
+            const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
             const isAbilityRole = ['Philosopher', 'Alchemist', 'Cannibal', 'Boffin', 'Apprentice'].includes(roleInfo.role);
+            const abilityHeading = roleInfo.role === 'Boffin'
+              ? 'Boffin Ability (Demon)'
+              : (isAbilityRole ? 'Gained Ability' : 'Mad About Role');
             const madBoxCls = isAbilityRole ? 'bg-indigo-950/50 border-indigo-600/80' : 'bg-purple-950/50 border-purple-600/80';
             const madHdrCls = isAbilityRole ? 'border-indigo-800/70' : 'border-purple-800/70';
             const madLblCls = isAbilityRole ? 'text-indigo-300' : 'text-purple-300';
@@ -2635,19 +2659,76 @@
                 <div class="flex items-center justify-between gap-1.5 border-b ${madHdrCls} pb-1.5 mb-1.5">
                   <span class="text-[9px] font-black uppercase tracking-wider ${madLblCls} flex items-center gap-1">
                     <span>${isAbilityRole ? '📜' : '🎭'}</span>
-                    <span>${isAbilityRole ? 'Gained Ability' : 'Mad About Role'}</span>
+                    <span>${abilityHeading}</span>
                   </span>
                   <a href="botc_character.html?char=${encodeURIComponent(roleInfo.madRole)}&from=phone&room=${encodeURIComponent(state.roomId || 'town-square-1')}" class="text-[9px] font-bold ${madLblCls} hover:text-stone-100 underline">
                     Almanac →
                   </a>
                 </div>
                 <div class="flex items-center gap-2 mb-1">
-                  <span class="text-2xl">${roleInfo.madIcon || (isAbilityRole ? '📜' : '🎭')}</span>
-                  <span class="cinzel text-sm font-black text-stone-100">${roleInfo.madRole}</span>
+                  <span class="text-2xl">${window.renderBotcIcon(roleInfo.madRole, roleInfo.madIcon || (isAbilityRole ? '📜' : '🎭'), 'w-7 h-7')}</span>
+                  <span class="cinzel text-sm font-black text-stone-100">${esc(roleInfo.madRole)}</span>
                 </div>
-                ${roleInfo.madDesc ? `<p class="text-[11px] text-stone-300 leading-snug">${roleInfo.madDesc}</p>` : ''}
+                ${roleInfo.madDesc ? `<p class="text-[11px] text-stone-300 leading-snug">${esc(roleInfo.madDesc)}</p>` : ''}
               </div>
             ` : '';
+
+            const boffinCardHtml = (roleInfo.boffinAbility && roleInfo.boffinAbility.role) ? `
+              <div class="mt-3 w-full p-3 rounded-xl bg-indigo-950/50 border border-indigo-600/80 text-left shadow-md">
+                <div class="flex items-center justify-between gap-1.5 border-b border-indigo-800/70 pb-1.5 mb-1.5">
+                  <span class="text-[9px] font-black uppercase tracking-wider text-indigo-300 flex items-center gap-1">
+                    <span>📜</span>
+                    <span>Boffin Ability</span>
+                  </span>
+                  <a href="botc_character.html?char=${encodeURIComponent(roleInfo.boffinAbility.role)}&from=phone&room=${encodeURIComponent(state.roomId || 'town-square-1')}" class="text-[9px] font-bold text-indigo-300 hover:text-stone-100 underline">
+                    Almanac →
+                  </a>
+                </div>
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="text-2xl">${window.renderBotcIcon(roleInfo.boffinAbility.role, roleInfo.boffinAbility.icon || '📜', 'w-7 h-7')}</span>
+                  <span class="cinzel text-sm font-black text-stone-100">${esc(roleInfo.boffinAbility.role)}</span>
+                </div>
+                ${roleInfo.boffinAbility.desc ? `<p class="text-[11px] text-stone-300 leading-snug">${esc(roleInfo.boffinAbility.desc)}</p>` : ''}
+              </div>
+            ` : '';
+
+            const grandchildCardHtml = (roleInfo.grandchild && roleInfo.grandchild.role) ? `
+              <div class="mt-3 w-full p-3 rounded-xl bg-amber-950/40 border border-amber-600/80 text-left shadow-md">
+                <div class="flex items-center justify-between gap-1.5 border-b border-amber-800/70 pb-1.5 mb-1.5">
+                  <span class="text-[9px] font-black uppercase tracking-wider text-amber-300 flex items-center gap-1">
+                    <span>👵</span>
+                    <span>Your Grandchild</span>
+                  </span>
+                  <a href="botc_character.html?char=${encodeURIComponent(roleInfo.grandchild.role)}&from=phone&room=${encodeURIComponent(state.roomId || 'town-square-1')}" class="text-[9px] font-bold text-amber-300 hover:text-amber-100 underline">
+                    Almanac →
+                  </a>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-2xl">${window.renderBotcIcon(roleInfo.grandchild.role, roleInfo.grandchild.icon || '😇', 'w-7 h-7')}</span>
+                  <div>
+                    <div class="cinzel text-sm font-black text-stone-100">${esc(roleInfo.grandchild.role)}</div>
+                    <div class="text-[11px] text-amber-200 font-semibold">Seat #${esc(roleInfo.grandchild.seatId)} • ${esc(roleInfo.grandchild.playerName)}</div>
+                  </div>
+                </div>
+              </div>
+            ` : '';
+
+            const flagPills = [];
+            if (roleInfo.demonFlags) {
+              if (roleInfo.demonFlags.marionette) {
+                flagPills.push(`<div class="px-2.5 py-1.5 rounded-lg bg-rose-950/70 border border-rose-700/80 text-[11px] text-rose-200 font-bold">🎎 Your Marionette: Seat #${esc(roleInfo.demonFlags.marionette.seatId)} (${esc(roleInfo.demonFlags.marionette.playerName)})</div>`);
+              }
+              if (roleInfo.demonFlags.lunatic) {
+                flagPills.push(`<div class="px-2.5 py-1.5 rounded-lg bg-amber-950/70 border border-amber-700/80 text-[11px] text-amber-200 font-bold">🤪 Your Lunatic: Seat #${esc(roleInfo.demonFlags.lunatic.seatId)} (${esc(roleInfo.demonFlags.lunatic.playerName)})</div>`);
+              }
+              if (roleInfo.demonFlags.kingInPlay) {
+                flagPills.push(`<div class="px-2.5 py-1.5 rounded-lg bg-amber-950/70 border border-amber-700/80 text-[11px] text-amber-200 font-bold">👑 King is in Play</div>`);
+              }
+            }
+            if (roleInfo.damselInPlay) {
+              flagPills.push(`<div class="px-2.5 py-1.5 rounded-lg bg-pink-950/70 border border-pink-700/80 text-[11px] text-pink-200 font-bold">👸 Damsel is in Play</div>`);
+            }
+            const knownFlagsHtml = flagPills.length ? `<div class="mt-3 w-full space-y-1.5 text-left">${flagPills.join('')}</div>` : '';
 
             const goodTwinCardHtml = roleInfo.goodTwin ? `
               <div class="mt-3 w-full p-3 rounded-xl bg-sky-950/50 border border-sky-600/80 text-left shadow-md">
@@ -2664,8 +2745,8 @@
                   <div class="flex items-center gap-2">
                     <span class="text-2xl">${window.renderBotcIcon(roleInfo.goodTwin.role, roleInfo.goodTwin.icon || '😇', 'w-7 h-7')}</span>
                     <div>
-                      <div class="cinzel text-sm font-black text-stone-100">${roleInfo.goodTwin.role}</div>
-                      <div class="text-[11px] text-sky-200 font-semibold">Seat #${roleInfo.goodTwin.seatId} • ${roleInfo.goodTwin.playerName}</div>
+                      <div class="cinzel text-sm font-black text-stone-100">${esc(roleInfo.goodTwin.role)}</div>
+                      <div class="text-[11px] text-sky-200 font-semibold">Seat #${esc(roleInfo.goodTwin.seatId)} • ${esc(roleInfo.goodTwin.playerName)}</div>
                     </div>
                   </div>
                 </div>
@@ -2685,7 +2766,10 @@
                   📖 View Full Almanac Entry →
                 </a>
                 ${goodTwinCardHtml}
+                ${grandchildCardHtml}
+                ${boffinCardHtml}
                 ${madRoleCardHtml}
+                ${knownFlagsHtml}
               </div>
             `;
 
