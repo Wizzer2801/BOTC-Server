@@ -3155,6 +3155,33 @@
       });
     }
 
+    function reconcilePhilosopherDrunk(notify = true) {
+      const seats = grimoireSecret.seats || {};
+      Object.keys(seats).forEach(sid => {
+        const s = seats[sid];
+        if (s && Array.isArray(s.tokens)) {
+          s.tokens = s.tokens.filter(t => !/philosopher:\s*drunk/i.test(String(t)));
+        }
+      });
+      let markedAny = false;
+      Object.keys(seats).forEach(philoSid => {
+        const ps = seats[philoSid];
+        if (!ps || ps.role !== 'Philosopher' || !ps.believedRole) return;
+        const targetSid = Object.keys(seats).find(sid => String(sid) !== String(philoSid) && seats[sid] && seats[sid].role === ps.believedRole);
+        if (targetSid) {
+          seats[targetSid].tokens = Array.isArray(seats[targetSid].tokens) ? seats[targetSid].tokens : [];
+          if (!seats[targetSid].tokens.some(t => /philosopher:\s*drunk/i.test(String(t)))) {
+            seats[targetSid].tokens.push('📜 Philosopher: Drunk');
+          }
+          markedAny = true;
+          if (notify) {
+            showToast(`🍺 ${ps.believedRole} is in play on Seat #${targetSid} — auto-tagged Philosopher: Drunk!`, '🍺', 5000);
+          }
+        }
+      });
+      return markedAny;
+    }
+
     let rolePickerMode = 'primary';
 
     function openRolePickerModal(seatId = null, bluffIndex = null, mode = 'primary') {
@@ -4539,33 +4566,6 @@
           showToast('Whispers cleared', '🧹');
         }
       });
-
-      function reconcilePhilosopherDrunk(notify = true) {
-        const seats = grimoireSecret.seats || {};
-        Object.keys(seats).forEach(sid => {
-          const s = seats[sid];
-          if (s && Array.isArray(s.tokens)) {
-            s.tokens = s.tokens.filter(t => !/philosopher:\s*drunk/i.test(String(t)));
-          }
-        });
-        let markedAny = false;
-        Object.keys(seats).forEach(philoSid => {
-          const ps = seats[philoSid];
-          if (!ps || ps.role !== 'Philosopher' || !ps.believedRole) return;
-          const targetSid = Object.keys(seats).find(sid => String(sid) !== String(philoSid) && seats[sid] && seats[sid].role === ps.believedRole);
-          if (targetSid) {
-            seats[targetSid].tokens = Array.isArray(seats[targetSid].tokens) ? seats[targetSid].tokens : [];
-            if (!seats[targetSid].tokens.some(t => /philosopher:\s*drunk/i.test(String(t)))) {
-              seats[targetSid].tokens.push('📜 Philosopher: Drunk');
-            }
-            markedAny = true;
-            if (notify) {
-              showToast(`🍺 ${ps.believedRole} is in play on Seat #${targetSid} — auto-tagged Philosopher: Drunk!`, '🍺', 5000);
-            }
-          }
-        });
-        return markedAny;
-      }
 
       // Role Modal Listeners
       document.getElementById('closeRoleModalBtn').addEventListener('click', closeRoleModal);
