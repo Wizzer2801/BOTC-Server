@@ -591,16 +591,22 @@
   </div>
 
   <!-- MODAL 3: NIGHT "SHOW CARD" FULL-SCREEN PLAYER SIGNAL -->
-  <div id="showCardModal" class="fixed inset-0 bg-stone-950 z-50 hidden flex-col justify-between p-6">
-    <button id="closeShowCardFloatingBtn" type="button" title="Close" class="hidden fixed top-5 right-5 z-50 w-10 h-10 rounded-full bg-stone-900/90 hover:bg-stone-800 text-stone-200 border border-stone-700 text-base font-black flex items-center justify-center shadow-xl transition active:scale-95">✕</button>
+  <div id="showCardModal" class="fixed inset-0 bg-stone-950 z-50 hidden flex-col p-3 sm:p-6 overflow-y-auto">
+    <div class="fixed top-4 right-4 z-50 flex items-center gap-2">
+      <button id="showShowCardControlsFloatingBtn" type="button" title="Show Controls" class="hidden px-3 py-2 rounded-full bg-stone-900/90 hover:bg-stone-800 text-purple-200 border border-purple-700/70 text-xs font-bold shadow-xl transition active:scale-95">👁️ Controls</button>
+      <button id="closeShowCardFloatingBtn" type="button" title="Close" class="hidden w-10 h-10 rounded-full bg-stone-900/90 hover:bg-stone-800 text-stone-200 border border-stone-700 text-base font-black flex items-center justify-center shadow-xl transition active:scale-95">✕</button>
+    </div>
     <!-- Top Controls (Hidden when in Full Preview) -->
-    <div id="showCardControls" class="max-w-4xl w-full mx-auto bg-stone-900 border border-stone-800 rounded-2xl p-4 shadow-xl">
-      <div class="flex items-center justify-between pb-3 border-b border-stone-800 mb-3">
-        <div class="flex items-center gap-2">
+    <div id="showCardControls" class="max-w-4xl w-full mx-auto bg-stone-900 border border-stone-800 rounded-2xl p-3 sm:p-4 shadow-xl flex-shrink-0">
+      <div class="flex items-center justify-between gap-2 pb-3 border-b border-stone-800 mb-3">
+        <div class="flex items-center gap-2 min-w-0">
           <span class="text-lg">🃏</span>
-          <h3 class="cinzel text-sm sm:text-base font-bold text-purple-300">Night Info Card Builder (Show to Waking Player)</h3>
+          <h3 class="cinzel text-sm sm:text-base font-bold text-purple-300 truncate">Night Info Card Builder</h3>
         </div>
-        <button id="closeShowCardModalBtn" class="px-3 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold">✕ Close</button>
+        <div class="flex items-center gap-1.5 flex-shrink-0">
+          <button id="hideShowCardControlsTopBtn" type="button" class="px-2.5 py-1 rounded-lg bg-purple-950 hover:bg-purple-900 text-purple-200 border border-purple-700/70 text-xs font-bold transition">👁️ Hide Menu</button>
+          <button id="closeShowCardModalBtn" class="px-3 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold">✕ Close</button>
+        </div>
       </div>
 
       <!-- Row 1: Headline Prompts (Sets Banner; Click Active Again to Clear Headline) -->
@@ -674,13 +680,13 @@
     </div>
 
     <!-- Giant Display Card Area -->
-    <div class="flex-grow flex flex-col items-center justify-center text-center px-4 my-auto">
+    <div class="flex-grow flex flex-col items-center justify-center text-center px-4 py-6 min-h-[160px]">
       <div id="showCardBannerText" class="cinzel text-3xl sm:text-5xl font-black tracking-wider text-amber-300 uppercase mb-8 max-w-3xl leading-tight"></div>
       <div id="showCardTokensArea" class="flex flex-wrap items-center justify-center gap-6 max-w-4xl">
       </div>
     </div>
 
-    <div class="text-center">
+    <div class="text-center flex-shrink-0 pb-2">
       <button id="toggleShowCardControlsBtn" class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-stone-400 hover:text-stone-200 border border-stone-800 text-xs font-bold">
         👁️ Toggle Builder Controls
       </button>
@@ -4852,6 +4858,7 @@
         document.getElementById('showCardControls')?.classList.add('hidden');
         document.getElementById('toggleShowCardControlsBtn')?.classList.add('hidden');
         document.getElementById('closeShowCardFloatingBtn')?.classList.remove('hidden');
+        document.getElementById('showShowCardControlsFloatingBtn')?.classList.add('hidden');
         const modal = document.getElementById('showCardModal');
         modal.classList.remove('hidden');
         modal.classList.add('flex');
@@ -5294,6 +5301,7 @@
         document.getElementById('showCardControls')?.classList.remove('hidden');
         document.getElementById('toggleShowCardControlsBtn')?.classList.remove('hidden');
         document.getElementById('closeShowCardFloatingBtn')?.classList.add('hidden');
+        document.getElementById('showShowCardControlsFloatingBtn')?.classList.add('hidden');
         const modal = document.getElementById('showCardModal');
         modal.classList.remove('hidden');
         modal.classList.add('flex');
@@ -5530,8 +5538,29 @@
         if (hSel) hSel.value = '';
         renderShowCardTokens();
       });
+      const syncShowCardControlsVisibility = (showControls) => {
+        const ctrl = document.getElementById('showCardControls');
+        const floatShow = document.getElementById('showShowCardControlsFloatingBtn');
+        const floatClose = document.getElementById('closeShowCardFloatingBtn');
+        if (showControls) {
+          ctrl?.classList.remove('hidden');
+          floatShow?.classList.add('hidden');
+          floatClose?.classList.add('hidden');
+        } else {
+          ctrl?.classList.add('hidden');
+          floatShow?.classList.remove('hidden');
+          floatClose?.classList.remove('hidden');
+        }
+      };
       document.getElementById('toggleShowCardControlsBtn').addEventListener('click', () => {
-        document.getElementById('showCardControls').classList.toggle('hidden');
+        const isHidden = document.getElementById('showCardControls')?.classList.contains('hidden');
+        syncShowCardControlsVisibility(!!isHidden);
+      });
+      document.getElementById('hideShowCardControlsTopBtn')?.addEventListener('click', () => {
+        syncShowCardControlsVisibility(false);
+      });
+      document.getElementById('showShowCardControlsFloatingBtn')?.addEventListener('click', () => {
+        syncShowCardControlsVisibility(true);
       });
       const customPromptBar = document.getElementById('showCardCustomPromptBar');
       const customHeadlineIn = document.getElementById('showCardCustomHeadlineInput');
