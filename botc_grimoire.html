@@ -1739,11 +1739,11 @@
           const demonFlags = (isDemonSeat && (marionetteInfo || lunaticInfo || kingInPlay))
             ? { marionette: marionetteInfo, lunatic: lunaticInfo, kingInPlay }
             : null;
-          const isFirstNight = Number(state.dayNumber) === 0;
+          const widowAllowed = Number(state.dayNumber) <= 1;
           const hasSpyAccess = visibleRoleName === 'Spy'
             || (['Alchemist', 'Philosopher', 'Apprentice'].includes(sec.role) && sec.believedRole === 'Spy')
             || (isDemonSeat && activeBoffinAbility && activeBoffinAbility.role === 'Spy')
-            || (isFirstNight && (visibleRoleName === 'Widow'
+            || (widowAllowed && (visibleRoleName === 'Widow'
               || (['Alchemist', 'Philosopher', 'Apprentice'].includes(sec.role) && sec.believedRole === 'Widow')
               || (isDemonSeat && activeBoffinAbility && activeBoffinAbility.role === 'Widow')));
           map[p.id] = {
@@ -2422,14 +2422,6 @@
         }
         roleToastShown = true;
       };
-      // Clear Widow's First Night Grimoire snapshot at Day 1 unless a Spy is in play
-      if (Number(prevDayNum) === 0 && state.spyGrimoireSnapshot) {
-        const hasSpyInPlay = Object.values(grimoireSecret.seats || {}).some(s => s && (s.role === 'Spy' || s.believedRole === 'Spy'));
-        if (!hasSpyInPlay) {
-          state.spyGrimoireSnapshot = null;
-        }
-      }
-
       const aliveCountNow = state.players.filter(p => p && p.alive).length;
       const aliveNonTravelerCount = state.players.filter(p => {
         if (!p || !p.alive) return false;
@@ -4983,10 +4975,20 @@
           saveState();
         });
       }
+      const syncDayRoleState = () => {
+        if (Number(state.dayNumber) >= 2 && state.spyGrimoireSnapshot) {
+          const hasSpyInPlay = Object.values(grimoireSecret.seats || {}).some(s => s && (s.role === 'Spy' || s.believedRole === 'Spy'));
+          if (!hasSpyInPlay) {
+            state.spyGrimoireSnapshot = null;
+          }
+        }
+        buildSeatRolesMap();
+      };
       document.getElementById('decDayBtn')?.addEventListener('click', () => {
         if (state.dayNumber > 0) {
           state.dayNumber--;
           if (typeof window.syncNightTabWithDay === 'function') window.syncNightTabWithDay();
+          syncDayRoleState();
           updateCalculations();
           renderNightOrder();
           saveState();
@@ -4995,6 +4997,7 @@
       document.getElementById('incDayBtn')?.addEventListener('click', () => {
         state.dayNumber++;
         if (typeof window.syncNightTabWithDay === 'function') window.syncNightTabWithDay();
+        syncDayRoleState();
         updateCalculations();
         renderNightOrder();
         saveState();
@@ -5016,6 +5019,7 @@
         if (typeof window.syncNightTabWithDay === 'function') {
           window.syncNightTabWithDay();
         }
+        syncDayRoleState();
         updateCalculations();
         renderRoster();
         renderNightOrder();
