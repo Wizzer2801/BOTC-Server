@@ -498,7 +498,18 @@
 
     // Cross-Device Local Webserver (botc_sync.php) + MQTT Setup
     let mqttClient = null;
-    const phoneClientId = 'phone_' + Math.random().toString(16).substr(2, 8);
+    const CLAIMED_SEAT_KEY = 'botc_phone_claimed_seat_' + INITIAL_ROOM_ID;
+    const phoneClientId = (() => {
+      try {
+        const saved = localStorage.getItem('botc_phone_client_id');
+        if (saved) return saved;
+        const fresh = 'phone_' + Math.random().toString(16).substr(2, 8);
+        localStorage.setItem('botc_phone_client_id', fresh);
+        return fresh;
+      } catch (e) {
+        return 'phone_' + Math.random().toString(16).substr(2, 8);
+      }
+    })();
     let lastServerSyncVersion = 0;
     let lastLocalActionAt = 0;
     let lastBellPingAt = 0;
@@ -671,7 +682,9 @@
             if (!window._botcInitialSeatResolved && data.heartbeats && typeof data.heartbeats === 'object') {
               window._botcInitialSeatResolved = true;
               const urlSeat = new URLSearchParams(window.location.search).get('seat');
-              if (!urlSeat) {
+              let savedClaimedSeat = null;
+              try { savedClaimedSeat = localStorage.getItem(CLAIMED_SEAT_KEY); } catch (e) {}
+              if (!urlSeat && !savedClaimedSeat) {
                 const taken = new Set();
                 Object.keys(data.heartbeats).forEach(cid => {
                   if (cid !== phoneClientId && data.heartbeats[cid] && data.heartbeats[cid].seatId) {
@@ -687,8 +700,10 @@
                   }
                   if (openSeat && openSeat !== curSeat) {
                     state.mySeatId = openSeat;
-                    updateClaimSeatDropdown?.();
-                    renderRoster?.();
+                    try { localStorage.setItem(CLAIMED_SEAT_KEY, String(openSeat)); } catch (e) {}
+                    if (typeof populateClaimedSeatSelect === 'function') populateClaimedSeatSelect();
+                    if (typeof updateMySeatUI === 'function') updateMySeatUI();
+                    if (typeof renderMobileSeats === 'function') renderMobileSeats();
                     saveState?.();
                     showToast?.(`Auto-assigned to open Seat #${openSeat}`, '🪑');
                     setTimeout(() => sendHeartbeat(false), 120);
@@ -863,7 +878,8 @@
       const getNonTimerSig = (s) => JSON.stringify([
         s.playerCount, s.isDay, s.dayNumber, s.script, !!s.seatsLocked, !!s.travelersEnabled,
         s.whispersEnabled !== false, s.fabled || [], !!s.grimoireRevealed, s.notes || '', s.nomination || null,
-        s.boomdandy || null, s.players || [], s.timer ? s.timer.stageIndex : 0
+        s.boomdandy || null, s.players || [], s.seatRoles || {}, s.spyGrimoireSnapshot || null,
+        s.timer ? s.timer.stageIndex : 0
       ]);
       const prevSig = getNonTimerSig(state);
 
@@ -877,7 +893,10 @@
       if (Array.isArray(incoming.travelerSeatIds)) state.travelerSeatIds = incoming.travelerSeatIds;
       if (incoming.organGrinderAlive !== undefined) state.organGrinderAlive = !!incoming.organGrinderAlive;
       if (Array.isArray(incoming.fabled)) state.fabled = incoming.fabled;
-      if (incoming.grimoireRevealed !== undefined) state.grimoireRevealed = !!incoming.grimoireRevealed;
+      if (incoming.grimoireRevealed !== undefined) {
+        state.grimoireRevealed = !!incoming.grimoireRevealed;
+        if (!state.grimoireRevealed) state.grimoireSecret = null;
+      }
       if (incoming.revealedGrimoire !== undefined) state.revealedGrimoire = incoming.revealedGrimoire;
       if (incoming.seatRoles !== undefined) state.seatRoles = incoming.seatRoles;
       if (incoming.nomination !== undefined) {
@@ -915,6 +934,10 @@
         renderMobileSeats();
         renderPhoneNightOrder();
         renderPhoneCharacters();
+        const mcModal = document.getElementById('myCharacterModal');
+        if (mcModal && !mcModal.classList.contains('hidden') && typeof openMyCharacterModal === 'function') {
+          openMyCharacterModal();
+        }
       }
 
       try {
@@ -1019,7 +1042,15 @@
       }
 
       state.roomId = INITIAL_ROOM_ID;
-      if (seatParam) state.mySeatId = parseInt(seatParam, 10) || 1;
+      if (seatParam) {
+        state.mySeatId = parseInt(seatParam, 10) || 1;
+        try { localStorage.setItem(CLAIMED_SEAT_KEY, String(state.mySeatId)); } catch (e) {}
+      } else {
+        try {
+          const savedSeat = localStorage.getItem(CLAIMED_SEAT_KEY);
+          if (savedSeat) state.mySeatId = parseInt(savedSeat, 10) || state.mySeatId || 1;
+        } catch (e) {}
+      }
       const roomQuery = `?room=${encodeURIComponent(state.roomId)}`;
       const homeLink = document.getElementById('portalHomeLink');
       const dispLink = document.getElementById('switchToDisplayLink');
@@ -2038,6 +2069,7 @@
             return;
           }
           state.mySeatId = parseInt(e.target.value, 10) || 1;
+          try { localStorage.setItem(CLAIMED_SEAT_KEY, String(state.mySeatId)); } catch (err) {}
           saveState();
           updateMySeatUI();
           renderMobileSeats();

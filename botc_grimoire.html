@@ -2511,6 +2511,7 @@
         const res = resolveEndOfNomsExecution();
         if (!res.ok) return false;
       }
+      const enteringNightAfterDay = (index === 3 && Number(state.dayNumber) > 0 && state.timer.stageIndex !== 3);
       if (index !== 2 && state.nomination && state.nomination.nomineeId) {
         state.nomination = { nomineeId: null, nominatorId: null, votes: {} };
       }
@@ -2520,6 +2521,10 @@
         state.timer.isRunning = false;
         state.timer.secondsLeft = 0;
         if (state.dayNumber > 0) state.isDay = false;
+        if (enteringNightAfterDay) {
+          nightState.checked = {};
+          if (typeof renderNightOrder === 'function') renderNightOrder();
+        }
       } else {
         if (state.dayNumber > 0) state.isDay = true;
         state.timer.secondsLeft = (state.timer.durations[index] || 5) * 60;
@@ -4835,13 +4840,15 @@
         nightState.tab = 'first';
         nightState.checked = {};
         updateNightTabButtons();
-        setStage(0);
         if (typeof reconcilePhilosopherDrunk === 'function') reconcilePhilosopherDrunk(false);
+        if (typeof reconcileNoDashiiPoison === 'function') reconcileNoDashiiPoison();
         saveSecretGrimoire();
+        setStage(0);
         updateCalculations();
         renderDemonBluffs();
         renderRoster();
         renderNightOrder();
+        saveState();
         showToast('Game restarted (player count & seat names kept intact)', '🧹');
       });
 
