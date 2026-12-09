@@ -597,15 +597,16 @@
       <button id="closeShowCardFloatingBtn" type="button" title="Close" class="hidden w-10 h-10 rounded-full bg-stone-900/90 hover:bg-stone-800 text-stone-200 border border-stone-700 text-base font-black flex items-center justify-center shadow-xl transition active:scale-95">✕</button>
     </div>
     <!-- Top Controls (Hidden when in Full Preview) -->
-    <div id="showCardControls" class="max-w-4xl w-full mx-auto bg-stone-900 border border-stone-800 rounded-2xl p-3 sm:p-4 shadow-xl flex-shrink-0">
+    <div id="showCardControls" class="max-w-4xl w-full mx-auto bg-stone-900 border border-stone-800 rounded-2xl p-3 sm:p-4 shadow-xl flex-shrink-0 relative z-10">
       <div class="flex items-center justify-between gap-2 pb-3 border-b border-stone-800 mb-3">
         <div class="flex items-center gap-2 min-w-0">
           <span class="text-lg">🃏</span>
-          <h3 class="cinzel text-sm sm:text-base font-bold text-purple-300 truncate">Night Info Card Builder</h3>
+          <h3 class="cinzel text-sm sm:text-base font-bold text-purple-300 truncate">Night Info Card</h3>
         </div>
         <div class="flex items-center gap-1.5 flex-shrink-0">
+          <button id="clearShowCardTopBtn" type="button" class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold transition">Clear</button>
           <button id="hideShowCardControlsTopBtn" type="button" class="px-2.5 py-1 rounded-lg bg-purple-950 hover:bg-purple-900 text-purple-200 border border-purple-700/70 text-xs font-bold transition">👁️ Hide Menu</button>
-          <button id="closeShowCardModalBtn" class="px-3 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold">✕ Close</button>
+          <button id="closeShowCardModalBtn" class="px-3 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold">✕</button>
         </div>
       </div>
 
@@ -680,13 +681,13 @@
     </div>
 
     <!-- Giant Display Card Area -->
-    <div class="flex-grow flex flex-col items-center justify-center text-center px-4 py-6 min-h-[160px]">
-      <div id="showCardBannerText" class="cinzel text-3xl sm:text-5xl font-black tracking-wider text-amber-300 uppercase mb-8 max-w-3xl leading-tight"></div>
-      <div id="showCardTokensArea" class="flex flex-wrap items-center justify-center gap-6 max-w-4xl">
+    <div class="flex-shrink-0 sm:flex-1 flex flex-col items-center justify-start sm:justify-center text-center px-3 py-6 min-h-[140px]">
+      <div id="showCardBannerText" class="cinzel text-2xl sm:text-5xl font-black tracking-wider text-amber-300 uppercase mb-4 sm:mb-8 max-w-3xl leading-tight"></div>
+      <div id="showCardTokensArea" class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 max-w-4xl">
       </div>
     </div>
 
-    <div class="text-center flex-shrink-0 pb-2">
+    <div class="hidden sm:block text-center flex-shrink-0 pb-2">
       <button id="toggleShowCardControlsBtn" class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-stone-400 hover:text-stone-200 border border-stone-800 text-xs font-bold">
         👁️ Toggle Builder Controls
       </button>
@@ -5529,7 +5530,7 @@
           renderShowCardTokens();
         }
       });
-      document.getElementById('clearShowCardRolesBtn').addEventListener('click', () => {
+      const clearShowCard = () => {
         showCardSelectedRoles = [];
         showCardSelectedSeats = [];
         showCardSelectedBadges = [];
@@ -5537,7 +5538,9 @@
         const hSel = document.getElementById('showCardHeadlineSelect');
         if (hSel) hSel.value = '';
         renderShowCardTokens();
-      });
+      };
+      document.getElementById('clearShowCardRolesBtn').addEventListener('click', clearShowCard);
+      document.getElementById('clearShowCardTopBtn')?.addEventListener('click', clearShowCard);
       const syncShowCardControlsVisibility = (showControls) => {
         const ctrl = document.getElementById('showCardControls');
         const floatShow = document.getElementById('showShowCardControlsFloatingBtn');
