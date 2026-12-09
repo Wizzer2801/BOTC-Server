@@ -656,6 +656,7 @@
           <option value="CHOOSE A PLAYER &amp; CHARACTER">CHOOSE A PLAYER &amp; CHARACTER</option>
           <option value="MAKE YOUR CHOICE">MAKE YOUR CHOICE</option>
           <option value="TONIGHT YOU LEARN">TONIGHT YOU LEARN</option>
+          <option value="LIVE OR DIE?">LIVE OR DIE?</option>
           <option value="USE YOUR ABILITY?">USE YOUR ABILITY?</option>
           <option value="YOUR ALIGNMENT CHANGED">YOUR ALIGNMENT CHANGED</option>
           <option value="NO NEW INFORMATION">NO NEW INFORMATION</option>
@@ -964,6 +965,14 @@
       { label: "🥊 Goon: Drunk", color: "bg-amber-950 text-amber-300 border-amber-700" },
       { label: "🧩 Puzzledrunk", color: "bg-amber-950 text-amber-300 border-amber-700" },
       { label: "🎀 Sweetheart: Drunk", color: "bg-amber-950 text-amber-300 border-amber-700" },
+      { label: "🪱 Lleech Host", color: "bg-purple-950 text-purple-300 border-purple-700" },
+      { label: "🐍 Pukka: Poisoned", color: "bg-emerald-950 text-emerald-300 border-emerald-700" },
+      { label: "💀 Vigor: Keeps Ability", color: "bg-amber-950 text-amber-300 border-amber-700" },
+      { label: "🧪 Vigor: Poisoned", color: "bg-emerald-950 text-emerald-300 border-emerald-700" },
+      { label: "🦹 Thief (-1 Vote)", color: "bg-emerald-950 text-emerald-300 border-emerald-700" },
+      { label: "📋 Bureaucrat (3x Votes)", color: "bg-emerald-950 text-emerald-300 border-emerald-700" },
+      { label: "☕ Barista: 2x / Sober", color: "bg-emerald-950 text-emerald-300 border-emerald-700" },
+      { label: "💀 Regained Ability", color: "bg-emerald-950 text-emerald-300 border-emerald-700" },
       { label: "👑 Master", color: "bg-sky-950 text-sky-300 border-sky-700" },
       { label: "🧟 Undead", color: "bg-emerald-950 text-emerald-300 border-emerald-700" },
       { label: "😱 Fear", color: "bg-rose-950 text-rose-300 border-rose-700" },
@@ -1723,6 +1732,13 @@
           const demonFlags = (isDemonSeat && (marionetteInfo || lunaticInfo || kingInPlay))
             ? { marionette: marionetteInfo, lunatic: lunaticInfo, kingInPlay }
             : null;
+          const isFirstNight = Number(state.dayNumber) === 0;
+          const hasSpyAccess = visibleRoleName === 'Spy'
+            || (['Alchemist', 'Philosopher', 'Apprentice'].includes(sec.role) && sec.believedRole === 'Spy')
+            || (isDemonSeat && activeBoffinAbility && activeBoffinAbility.role === 'Spy')
+            || (isFirstNight && (visibleRoleName === 'Widow'
+              || (['Alchemist', 'Philosopher', 'Apprentice'].includes(sec.role) && sec.believedRole === 'Widow')
+              || (isDemonSeat && activeBoffinAbility && activeBoffinAbility.role === 'Widow')));
           map[p.id] = {
             role: visibleRoleName,
             icon: roleObj ? roleObj.icon : (isDeceived ? (sec.believedIcon || '🎭') : (sec.icon || '🎭')),
@@ -1732,7 +1748,7 @@
             madRole: exposedMadRole,
             madIcon: madRoleObj ? madRoleObj.icon : ((!isDeceived && !hideBelievedFromPhone && sec.believedIcon) ? sec.believedIcon : ''),
             bluffs: (visibleTeam === 'Minion' || visibleTeam === 'Demon' || visibleAlignment === 'evil') ? activeBluffs : [],
-            hasSpyAbility: visibleRoleName === 'Spy' || (['Alchemist', 'Philosopher', 'Apprentice'].includes(sec.role) && sec.believedRole === 'Spy') || (isDemonSeat && activeBoffinAbility && activeBoffinAbility.role === 'Spy'),
+            hasSpyAbility: hasSpyAccess,
             boffinAbility: isDemonSeat ? activeBoffinAbility : null,
             goodTwin: sec.role === 'Evil Twin' ? goodTwinInfo : null,
             grandchild: sec.role === 'Grandmother' ? grandchildInfo : null,
@@ -2399,7 +2415,20 @@
         }
         roleToastShown = true;
       };
+      // Clear Widow's First Night Grimoire snapshot at Day 1 unless a Spy is in play
+      if (Number(prevDayNum) === 0 && state.spyGrimoireSnapshot) {
+        const hasSpyInPlay = Object.values(grimoireSecret.seats || {}).some(s => s && (s.role === 'Spy' || s.believedRole === 'Spy'));
+        if (!hasSpyInPlay) {
+          state.spyGrimoireSnapshot = null;
+        }
+      }
+
       const aliveCountNow = state.players.filter(p => p && p.alive).length;
+      const aliveNonTravelerCount = state.players.filter(p => {
+        if (!p || !p.alive) return false;
+        const s = getSeatSecret(p.id);
+        return !s || s.team !== 'Traveler';
+      }).length;
       const isRoleAlive = (roleName) => Object.keys(grimoireSecret.seats || {}).some(sid => {
         const s = grimoireSecret.seats[sid];
         const p = state.players.find(pl => parseInt(pl.id, 10) === parseInt(sid, 10));
@@ -2421,11 +2450,14 @@
             notifyRule(withHereticCheck(`🏆 Good Wins! Zombuul (#${executedPlayer.id} ${executedPlayer.name}) was executed a 2nd time!`), '🏆');
           }
         } else if (execSec && execSec.team === 'Demon') {
-          const swSaved = aliveCountNow >= 5 && isRoleAlive('Scarlet Woman');
+          const swSeat = state.players.find(p => p && p.alive && getSeatSecret(p.id).role === 'Scarlet Woman');
+          const swSaved = aliveNonTravelerCount >= 5 && !!swSeat;
           const mmAlive = isRoleAlive('Mastermind');
           if (mmAlive) {
             notifyRule(`🍷 Mastermind: Demon (#${executedPlayer.id} ${executedPlayer.name}) executed — play 1 more day!`, '🍷');
-          } else if (!swSaved) {
+          } else if (swSaved) {
+            notifyRule(`💃 Scarlet Woman triggers! Change Seat #${swSeat.id} (${swSeat.name}) to ${execSec.role || 'Demon'} and show YOU ARE + ${execSec.role || 'Demon'}!`, '💃');
+          } else {
             notifyRule(withHereticCheck(`🏆 Good Wins! The Demon (#${executedPlayer.id} ${executedPlayer.name}) was executed!`), '🏆');
           }
         } else if (execSec && execSec.role === 'Saint') {
@@ -2440,7 +2472,7 @@
             notifyRule(withHereticCheck(`👥 Evil Twin Alert: Good Twin (#${executedPlayer.id} ${executedPlayer.name}) was executed while Evil Twin is alive — Evil Wins!`), '👥');
           } else {
             const hasProtToken = execSec && Array.isArray(execSec.tokens) && execSec.tokens.some(t => /protect|da |tea|sailor|lleech/i.test(String(t)));
-            const protRoles = ['Pacifist', "Devil's Advocate", 'Tea Lady', 'Sailor'].filter(r => isRoleAlive(r));
+            const protRoles = ['Pacifist', "Devil's Advocate", 'Tea Lady', 'Sailor', 'Vizier'].filter(r => isRoleAlive(r));
             if (hasProtToken || protRoles.length > 0) {
               const why = protRoles.length ? protRoles.join('/') : 'Protected token';
               notifyRule(`🛡️ Protection check (${why}): tap ❤️ Alive if #${executedPlayer.id} ${executedPlayer.name} survives execution!`, '🛡️');
@@ -2471,6 +2503,10 @@
     function setStage(index) {
       if (index === 2) {
         dayExecutionResolved = false;
+        const voudonAlive = state.players.some(p => p && p.alive && getSeatSecret(p.id).role === 'Voudon' && !isSeatImpaired(getSeatSecret(p.id)));
+        if (voudonAlive) {
+          showToast('🦴 Voudon Active: Only Voudon & Dead can vote (no 50% majority needed)!', '🦴', 6000);
+        }
       }
       if (index === 3 && !dayExecutionResolved && (state.dayNumber > 0 || (state.nomination && (state.nomination.nomineeId || state.nomination.prevBlock)))) {
         const res = resolveEndOfNomsExecution();
@@ -3160,9 +3196,9 @@
           ? 'bg-emerald-950/80 border-emerald-700/70 text-emerald-300'
           : 'bg-stone-900 border-stone-700 text-stone-400';
 
-        const isSpyStep = step.role && step.role.toLowerCase() === 'spy';
+        const isSpyStep = step.role && (step.role.toLowerCase() === 'spy' || (step.role.toLowerCase() === 'widow' && nightState.tab === 'first'));
         const spySnapBtnHtml = isSpyStep
-          ? `<button type="button" class="spy-snap-btn px-1.5 py-0.5 rounded bg-purple-950 hover:bg-purple-800 text-purple-200 border border-purple-600/80 text-[9px] font-bold transition active:scale-95" title="Capture a frozen Grimoire snapshot for the Spy's phone">📸 Snapshot</button>`
+          ? `<button type="button" class="spy-snap-btn px-1.5 py-0.5 rounded bg-purple-950 hover:bg-purple-800 text-purple-200 border border-purple-600/80 text-[9px] font-bold transition active:scale-95" title="Capture a frozen Grimoire snapshot for their phone">📸 Snapshot</button>`
           : '';
 
         const roleLower = (step.role || '').toLowerCase();
@@ -3219,6 +3255,38 @@
         if (step.type === 'outsider') {
           const hermitSeat = state.players.find(p => p.alive && getSeatSecret(p.id).role === 'Hermit');
           if (hermitSeat) helperPills.push(`<span class="px-1.5 py-0.2 rounded bg-amber-950 text-amber-200 border border-amber-700 text-[9px] font-bold">🗼 Hermit: Seat ${hermitSeat.id} (${hermitSeat.name})</span>`);
+        }
+        if (roleLower === 'lleech' && matchingSeats.length > 0) {
+          const lh = findTokenSeat(/lleech\s*host/i);
+          if (lh) helperPills.push(`<span class="px-1.5 py-0.2 rounded bg-purple-950 text-purple-200 border border-purple-700 text-[9px] font-bold">🪱 Host: Seat ${lh.id} (${lh.name})</span>`);
+        }
+        if (roleLower === 'no dashii' && matchingSeats.length > 0) {
+          const ndPoisoned = state.players.filter(p => (getSeatSecret(p.id).tokens || []).some(t => /no\s*dashii:\s*poisoned/i.test(String(t))));
+          if (ndPoisoned.length) helperPills.push(`<span class="px-1.5 py-0.2 rounded bg-emerald-950 text-emerald-200 border border-emerald-700 text-[9px] font-bold">🧪 Poisoned: ${ndPoisoned.map(p => 'Seat ' + p.id).join(' & ')}</span>`);
+        }
+        if (roleLower === 'pukka' && matchingSeats.length > 0) {
+          const pk = findTokenSeat(/pukka:\s*poisoned/i);
+          if (pk) helperPills.push(`<span class="px-1.5 py-0.2 rounded bg-emerald-950 text-emerald-200 border border-emerald-700 text-[9px] font-bold">🐍 Dies Tonight: Seat ${pk.id} (${pk.name})</span>`);
+        }
+        if (roleLower === 'godfather' && matchingSeats.length > 0) {
+          const outs = state.players.filter(p => getSeatSecret(p.id).team === 'Outsider');
+          if (nightState.tab === 'first') {
+            const outTxt = outs.length ? outs.map(p => `${getSeatSecret(p.id).role} (#${p.id})`).join(', ') : 'None';
+            helperPills.push(`<span class="px-1.5 py-0.2 rounded bg-cyan-950 text-cyan-200 border border-cyan-700 text-[9px] font-bold">🎩 Outsiders: ${outTxt}</span>`);
+          } else if (outs.some(p => !p.alive)) {
+            helperPills.push(`<span class="px-1.5 py-0.2 rounded bg-rose-950 text-rose-200 border border-rose-700 text-[9px] font-bold">🎩 Outsider died — Godfather kills tonight</span>`);
+          }
+        }
+        if (roleLower === 'widow' && nightState.tab === 'first' && matchingSeats.length > 0) {
+          helperPills.push(`<span class="px-1.5 py-0.2 rounded bg-purple-950 text-purple-200 border border-purple-700 text-[9px] font-bold">🕷️ Poison 1 player & tell 1 Good player Widow is in play</span>`);
+        }
+        if (roleLower === 'thief' && matchingSeats.length > 0) {
+          const th = findTokenSeat(/thief\s*\(-1/i);
+          if (th) helperPills.push(`<span class="px-1.5 py-0.2 rounded bg-emerald-950 text-emerald-200 border border-emerald-700 text-[9px] font-bold">🦹 -1 Vote: Seat ${th.id} (${th.name})</span>`);
+        }
+        if (roleLower === 'bureaucrat' && matchingSeats.length > 0) {
+          const bu = findTokenSeat(/bureaucrat\s*\(3x/i);
+          if (bu) helperPills.push(`<span class="px-1.5 py-0.2 rounded bg-emerald-950 text-emerald-200 border border-emerald-700 text-[9px] font-bold">📋 3x Votes: Seat ${bu.id} (${bu.name})</span>`);
         }
         const helperPillsHtml = helperPills.join(' ');
 
@@ -3469,14 +3537,14 @@
 
     function clearMinstrelDrunkTokensIfDue(stageIndex) {
       if (stageIndex >= 1) {
-        let goonCleared = false;
+        let duskCleared = false;
         Object.values(grimoireSecret.seats || {}).forEach(s => {
-          if (s && Array.isArray(s.tokens) && s.tokens.some(t => /goon:\s*drunk/i.test(String(t)))) {
-            s.tokens = s.tokens.filter(t => !/goon:\s*drunk/i.test(String(t)));
-            goonCleared = true;
+          if (s && Array.isArray(s.tokens) && s.tokens.some(t => /goon:\s*drunk|barista:\s*2x|regained ability/i.test(String(t)))) {
+            s.tokens = s.tokens.filter(t => !/goon:\s*drunk|barista:\s*2x|regained ability/i.test(String(t)));
+            duskCleared = true;
           }
         });
-        if (goonCleared) saveSecretGrimoire();
+        if (duskCleared) saveSecretGrimoire();
       }
       if (!state.minstrelDrunkUntilDay || Number(state.dayNumber) < Number(state.minstrelDrunkUntilDay)) return;
       if (stageIndex < 1) return;
@@ -3514,6 +3582,29 @@
       reconcileCannibalOnExecution(executedSeatId);
       const targetDusk = opts.targetDuskDay || (Number(state.dayNumber) + 1);
       reconcileMinstrelOnExecution(executedSeatId, targetDusk);
+
+      // Lleech Host / Lleech checks on execution
+      if (execSec && Array.isArray(execSec.tokens) && execSec.tokens.some(t => /lleech\s*host/i.test(String(t)))) {
+        const lleechPlayer = state.players.find(p => p && p.alive && getSeatSecret(p.id).role === 'Lleech');
+        if (lleechPlayer) {
+          lleechPlayer.alive = false;
+          lleechPlayer.deathReason = 'executed';
+          lleechPlayer.hasGhostVote = true;
+          addPrivateNoteLine(`🧙‍♂️ Lleech Host (#${executedSeatId}) died — Lleech (#${lleechPlayer.id} ${lleechPlayer.name}) also dies`);
+          showToast(withHereticCheck(`🧙‍♂️ Lleech Host died — Lleech (Seat #${lleechPlayer.id} ${lleechPlayer.name}) also dies!`), '🧙‍♂️', 7000);
+        }
+      } else if (execSec && execSec.role === 'Lleech') {
+        const hostAlive = state.players.find(p => p && p.alive && (getSeatSecret(p.id).tokens || []).some(t => /lleech\s*host/i.test(String(t))));
+        if (hostAlive) {
+          showToast(`🧙‍♂️ Lleech can't die while their Host (Seat #${hostAlive.id} ${hostAlive.name}) is alive!`, '🧙‍♂️', 6000);
+        }
+      }
+      if (execSec && execSec.role === 'Vizier' && !isSeatImpaired(execSec)) {
+        showToast('👑 Vizier reminder: Vizier cannot die during the day (unless drunk/poisoned)!', '👑', 6000);
+      }
+      if (execSec && execSec.role === 'No Dashii') {
+        reconcileNoDashiiPoison();
+      }
       if (execSec && execSec.role === 'Poppy Grower') {
         showToast('🌺 Poppy Grower died! Wake Minions & Demon tonight so they learn who each other are.', '🌺', 6500);
       } else if (execSec && execSec.role === 'Barber' && !isSeatImpaired(execSec)) {
@@ -3566,6 +3657,58 @@
         showToast('🎀 Sweetheart died! Choose 1 player to mark 🎀 Sweetheart: Drunk from now on.', '🎀', 6500);
       } else if (sec && sec.role === 'Goon' && !isSeatImpaired(sec)) {
         showToast('🥊 Goon chosen at night — remember 1st chooser is drunk until Dusk & Goon flips to their alignment!', '🥊', 6000);
+      } else if (sec && sec.role === 'Imp') {
+        const aliveMinion = state.players.find(p => p && p.alive && getSeatSecret(p.id).team === 'Minion');
+        if (aliveMinion) {
+          showToast(`👹 Imp died at night (Star-Pass)! If Imp killed themselves, change an alive Minion (e.g. Seat #${aliveMinion.id}) to Imp!`, '👹', 6500);
+        }
+      } else if (sec && sec.role === 'Lleech') {
+        const hostAlive = state.players.find(p => p && p.alive && (getSeatSecret(p.id).tokens || []).some(t => /lleech\s*host/i.test(String(t))));
+        if (hostAlive) {
+          showToast(`🧙‍♂️ Lleech can't die while their Host (Seat #${hostAlive.id} ${hostAlive.name}) is alive!`, '🧙‍♂️', 6000);
+        }
+      }
+
+      // Lleech Host night kill -> Lleech dies too
+      if (sec && Array.isArray(sec.tokens) && sec.tokens.some(t => /lleech\s*host/i.test(String(t)))) {
+        const lleechPlayer = state.players.find(p => p && p.alive && getSeatSecret(p.id).role === 'Lleech');
+        if (lleechPlayer) {
+          lleechPlayer.alive = false;
+          lleechPlayer.deathReason = 'demon';
+          lleechPlayer.hasGhostVote = true;
+          addPrivateNoteLine(`🧙‍♂️ Lleech Host (#${player.id}) died — Lleech (#${lleechPlayer.id} ${lleechPlayer.name}) also dies`);
+          saveSecretGrimoire();
+          showToast(withHereticCheck(`🧙‍♂️ Lleech Host died — Lleech (Seat #${lleechPlayer.id} ${lleechPlayer.name}) also dies!`), '🧙‍♂️', 7000);
+        }
+      }
+
+      // Fang Gu jump on Outsider night kill
+      if (sec && sec.team === 'Outsider') {
+        const fgPlayer = state.players.find(p => p && p.alive && getSeatSecret(p.id).role === 'Fang Gu' && !isSeatImpaired(getSeatSecret(p.id)) && !(getSeatSecret(p.id).tokens || []).some(t => /no\s*ability/i.test(String(t))));
+        if (fgPlayer) {
+          showToast(`🐉 Fang Gu Jump? If Fang Gu killed Outsider #${player.id}, change Seat #${player.id} to Evil Fang Gu, kill Seat #${fgPlayer.id}, and tag 🚫 No Ability!`, '🐉', 7000);
+        }
+      }
+
+      // Vigormortis Minion kill reminder
+      if (sec && sec.team === 'Minion') {
+        const vigorAlive = state.players.some(p => p && p.alive && getSeatSecret(p.id).role === 'Vigormortis');
+        if (vigorAlive) {
+          showToast('💀 Vigormortis in play! If Vigormortis killed this Minion, mark 💀 Vigor: Keeps Ability and 🧪 Vigor: Poisoned on 1 Townsfolk neighbor.', '💀', 6500);
+        }
+      }
+
+      // Scarlet Woman trigger on non-Zombuul Demon night kill
+      if (sec && sec.team === 'Demon' && sec.role !== 'Zombuul') {
+        const aliveNonTrav = state.players.filter(p => p && p.alive && getSeatSecret(p.id).team !== 'Traveler').length;
+        const swSeat = state.players.find(p => p && p.alive && getSeatSecret(p.id).role === 'Scarlet Woman');
+        if (aliveNonTrav >= 5 && swSeat) {
+          showToast(`💃 Scarlet Woman triggers! Change Seat #${swSeat.id} (${swSeat.name}) to ${sec.role} and show YOU ARE + ${sec.role}!`, '💃', 7000);
+        }
+      }
+
+      if (sec && sec.role === 'No Dashii') {
+        reconcileNoDashiiPoison();
       }
 
       // Grandmother / Grandchild check
@@ -3601,6 +3744,36 @@
       if (lycanAlive && sec && sec.role !== 'Lycanthrope') {
         showToast('🐺 Lycanthrope in play: If this Good death was the Lycanthrope\'s kill, the Demon cannot kill tonight!', '🐺', 5500);
       }
+    }
+
+    function reconcileNoDashiiPoison() {
+      const seats = grimoireSecret.seats || {};
+      Object.values(seats).forEach(s => {
+        if (s && Array.isArray(s.tokens)) {
+          s.tokens = s.tokens.filter(t => !/no\s*dashii:\s*poisoned/i.test(String(t)));
+        }
+      });
+      const ndIdx = state.players.findIndex(p => p && p.alive && seats[p.id] && seats[p.id].role === 'No Dashii');
+      const n = state.players.length;
+      if (ndIdx < 0 || n < 2) return;
+      const markClosestTownsfolk = (dir) => {
+        for (let step = 1; step < n; step++) {
+          const idx = (ndIdx + dir * step + n) % n;
+          const p = state.players[idx];
+          const s = p && seats[p.id];
+          if (s && s.team === 'Townsfolk') {
+            s.tokens = Array.isArray(s.tokens) ? s.tokens : [];
+            if (!s.tokens.some(t => /no\s*dashii:\s*poisoned/i.test(String(t)))) {
+              s.tokens.push('🧪 No Dashii: Poisoned');
+            }
+            return p.id;
+          }
+        }
+        return null;
+      };
+      const leftId = markClosestTownsfolk(-1);
+      const rightId = markClosestTownsfolk(1);
+      if (rightId && rightId === leftId) return;
     }
 
     function reconcilePhilosopherDrunk(notify = true) {
@@ -3753,6 +3926,7 @@
                 showToast(`Select which character ${c.name} thinks they are / gains above!`, c.icon || '🎭');
               } else if (g.team === 'Traveler') {
                 if (typeof reconcilePhilosopherDrunk === 'function') reconcilePhilosopherDrunk(false);
+                if (typeof reconcileNoDashiiPoison === 'function') reconcileNoDashiiPoison();
                 if (typeof reconcileSetupTokens === 'function') reconcileSetupTokens({ autoPlace: false, warnManual: c.name === 'Fortune Teller' });
                 saveSecretGrimoire();
                 updateCalculations();
@@ -3761,6 +3935,7 @@
                 showToast(`Assigned Traveler: ${c.name} (${sec.alignment === 'evil' ? 'Evil' : 'Good'}) — toggle Good/Evil above or close`, '🧳');
               } else {
                 if (typeof reconcilePhilosopherDrunk === 'function') reconcilePhilosopherDrunk(false);
+                if (typeof reconcileNoDashiiPoison === 'function') reconcileNoDashiiPoison();
                 if (typeof reconcileSetupTokens === 'function') reconcileSetupTokens({ autoPlace: false, warnManual: c.name === 'Fortune Teller' });
                 saveSecretGrimoire();
                 updateCalculations();
@@ -4018,6 +4193,7 @@
       }
 
       if (typeof reconcilePhilosopherDrunk === 'function') reconcilePhilosopherDrunk(false);
+      if (typeof reconcileNoDashiiPoison === 'function') reconcileNoDashiiPoison();
       if (typeof reconcileSetupTokens === 'function') reconcileSetupTokens({ autoPlace: true });
       saveSecretGrimoire();
       autoPickDemonBluffs();
