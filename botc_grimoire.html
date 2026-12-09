@@ -3268,7 +3268,7 @@
           if (lh) helperPills.push(`<span class="px-1.5 py-0.2 rounded bg-purple-950 text-purple-200 border border-purple-700 text-[9px] font-bold">🪱 Host: Seat ${lh.id} (${lh.name})</span>`);
         }
         if (roleLower === 'no dashii' && matchingSeats.length > 0) {
-          const ndPoisoned = state.players.filter(p => (getSeatSecret(p.id).tokens || []).some(t => /no\s*dashii:\s*poisoned/i.test(String(t))));
+          const ndPoisoned = state.players.filter(p => (getSeatSecret(p.id).tokens || []).some(t => /no\s*dashii/i.test(String(t))));
           if (ndPoisoned.length) helperPills.push(`<span class="px-1.5 py-0.2 rounded bg-emerald-950 text-emerald-200 border border-emerald-700 text-[9px] font-bold">🧪 Poisoned: ${ndPoisoned.map(p => 'Seat ' + p.id).join(' & ')}</span>`);
         }
         if (roleLower === 'pukka' && matchingSeats.length > 0) {
@@ -3757,7 +3757,7 @@
       const seats = grimoireSecret.seats || {};
       Object.values(seats).forEach(s => {
         if (s && Array.isArray(s.tokens)) {
-          s.tokens = s.tokens.filter(t => !/no\s*dashii:\s*poisoned/i.test(String(t)));
+          s.tokens = s.tokens.filter(t => !/no\s*dashii/i.test(String(t)));
         }
       });
       const ndIdx = state.players.findIndex(p => p && p.alive && seats[p.id] && seats[p.id].role === 'No Dashii');
@@ -3770,8 +3770,8 @@
           const s = p && seats[p.id];
           if (s && s.team === 'Townsfolk') {
             s.tokens = Array.isArray(s.tokens) ? s.tokens : [];
-            if (!s.tokens.some(t => /no\s*dashii:\s*poisoned/i.test(String(t)))) {
-              s.tokens.push('🧪 No Dashii: Poisoned');
+            if (!s.tokens.some(t => /no\s*dashii/i.test(String(t)))) {
+              s.tokens.push('🧪 No Dashii');
             }
             return p.id;
           }

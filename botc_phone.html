@@ -2543,6 +2543,42 @@
             break;
           }
         }
+        if (!resolvedRole && window.SCRIPT_CHARACTERS) {
+          for (const sk of Object.keys(window.SCRIPT_CHARACTERS)) {
+            const sc = window.SCRIPT_CHARACTERS[sk];
+            if (!sc) continue;
+            const sGroups = [
+              { team: 'Townsfolk', list: sc.townsfolk || [] },
+              { team: 'Outsider',  list: sc.outsiders || [] },
+              { team: 'Minion',    list: sc.minions   || [] },
+              { team: 'Demon',     list: sc.demons    || [] }
+            ];
+            for (const g of sGroups) {
+              const found = g.list.find(c => c.name === info.role);
+              if (found) {
+                resolvedRole = {
+                  role: found.name,
+                  icon: found.icon || info.icon || '🎭',
+                  team: g.team,
+                  alignment: info.alignment || (g.team === 'Minion' || g.team === 'Demon' ? 'evil' : 'good'),
+                  desc: found.desc || info.desc || '',
+                  madRole: info.madRole || '',
+                  madIcon: info.madIcon || '',
+                  madDesc: '',
+                  bluffs: Array.isArray(info.bluffs) ? info.bluffs : [],
+                  hasSpyAbility: info.hasSpyAbility || found.name === 'Spy',
+                  boffinAbility: info.boffinAbility || null,
+                  grandchild: info.grandchild || null,
+                  goodTwin: info.goodTwin || null,
+                  demonFlags: info.demonFlags || null,
+                  damselInPlay: !!info.damselInPlay
+                };
+                break;
+              }
+            }
+            if (resolvedRole) break;
+          }
+        }
         if (!resolvedRole) {
           resolvedRole = {
             ...info,
