@@ -8,15 +8,12 @@
   <script src="vendor/tailwindcss.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Cormorant+Garamond:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
   <script src="botc_data.js?v=25"></script>
   <style>
-    body {
-      font-family: 'Inter', sans-serif;
-    }
-    .cinzel {
-      font-family: 'Cinzel', serif;
-    }
+    html { font-size: 20px; }
+    body { font-family: 'EB Garamond', Georgia, 'Times New Roman', serif; }
+    .cinzel { font-family: 'Cormorant Garamond', 'Cinzel', Georgia, serif; letter-spacing: 0.03em; }
   </style>
 </head>
 <body class="bg-stone-950 text-stone-200 min-h-screen flex flex-col p-4 sm:p-6 selection:bg-rose-900 selection:text-white">
@@ -30,8 +27,8 @@
       </a>
       <div>
         <div class="flex items-center gap-2">
-          <span class="text-[10px] px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800 font-bold uppercase tracking-wider">Custom Script</span>
-          <span id="roleCountBadge" class="text-[10px] px-2 py-0.5 rounded bg-stone-900 text-stone-400 border border-stone-800 font-semibold"></span>
+          <span class="text-xs px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800 font-bold uppercase tracking-wider">Custom Script</span>
+          <span id="roleCountBadge" class="text-xs px-2 py-0.5 rounded bg-stone-900 text-stone-400 border border-stone-800 font-semibold"></span>
         </div>
         <h1 class="cinzel text-xl sm:text-2xl font-black tracking-wider text-stone-100 mt-0.5">
           Revenge of the Martian Vampires
@@ -41,7 +38,7 @@
 
     <div class="flex items-center gap-2">
       <a href="botc_display.html" class="px-3.5 py-2 rounded-xl bg-rose-900/90 hover:bg-rose-800 text-stone-100 border border-rose-700 text-xs font-bold transition active:scale-95 flex items-center gap-2 shadow">
-        <span>📺</span>
+        <span><span data-botc-icon="tv" data-botc-icon-class="w-3.5 h-3.5"></span></span>
         <span>Launch Main Display</span>
       </a>
     </div>

@@ -6,17 +6,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Blood on the Clocktower - Town Square Portal</title>
   <script src="vendor/tailwindcss.js"></script>
-  <script src="botc_data.js?v=28"></script>
+  <script src="botc_data.js?v=30"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Cormorant+Garamond:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
   <style>
+    html { font-size: 17px; }
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: 'EB Garamond', Georgia, 'Times New Roman', serif;
       user-select: none;
     }
     .cinzel {
-      font-family: 'Cinzel', serif;
+      font-family: 'Cormorant Garamond', 'Cinzel', Georgia, serif;
+      letter-spacing: 0.03em;
     }
     @keyframes pulse-slow {
       0%, 100% { opacity: 0.35; transform: scale(1); }
@@ -27,16 +29,16 @@
     }
   </style>
 </head>
-<body class="bg-stone-950 text-stone-200 min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 relative overflow-x-hidden selection:bg-rose-900 selection:text-white">
+<body class="bg-stone-950 text-stone-200 min-h-screen flex flex-col items-center justify-start p-4 sm:p-6 pt-4 sm:pt-8 relative overflow-x-hidden selection:bg-rose-900 selection:text-white">
 
   <!-- Atmospheric Crimson Glow -->
   <div class="glow-backdrop pointer-events-none fixed w-[550px] h-[550px] rounded-full bg-rose-950/40 blur-3xl -z-10"></div>
   <div class="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_center,transparent_20%,#0c0a09_85%)] -z-10"></div>
 
   <!-- Main Portal Card -->
-  <main class="botc-brass-card w-full max-w-3xl bg-stone-900/90 border border-stone-800 rounded-2xl p-6 sm:p-8 shadow-2xl text-center relative my-6">
+  <main class="botc-brass-card w-full max-w-3xl bg-stone-900/90 border border-stone-800 rounded-2xl p-6 sm:p-8 shadow-2xl text-center relative mx-auto mb-6">
     <button type="button" data-theme-toggle class="botc-brass-btn absolute top-3 right-3 px-2.5 py-1 rounded-lg text-xs font-semibold transition active:scale-95 flex items-center gap-1 shadow">
-      <span data-theme-icon>📜</span>
+      <span data-theme-icon><span data-botc-icon="scroll" data-botc-icon-class="w-3.5 h-3.5"></span></span>
       <span data-theme-text class="hidden sm:inline">Parchment</span>
     </button>
     <!-- Top Decorative Wax Seal Crest -->
@@ -80,11 +82,11 @@
                  class="botc-recessed flex-1 min-w-[120px] px-3 py-2 rounded-xl border focus:border-amber-500 focus:outline-none font-mono text-xs sm:text-sm font-bold text-amber-300 tracking-wide">
           <label class="botc-brass-btn inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition shrink-0" title="Optional: protect this room with a password">
             <input id="roomPasswordCheck" type="checkbox" class="accent-amber-500 w-3.5 h-3.5 cursor-pointer">
-            <span id="roomPasswordLabel">🔒 Password</span>
+            <span id="roomPasswordLabel"><span data-botc-icon="lock" data-botc-icon-class="w-3.5 h-3.5"></span> Password</span>
           </label>
           <button id="newRoomBtn" type="button" title="Generate a fresh random room code"
                   class="botc-gold-btn px-3 py-2 rounded-xl text-xs font-extrabold transition active:scale-95 shrink-0 flex items-center gap-1.5">
-            <span>🎲</span>
+            <span><span data-botc-icon="dice" data-botc-icon-class="w-3.5 h-3.5"></span></span>
             <span>New</span>
           </button>
           <button id="copyRoomUrlBtn" type="button" title="Copy shareable room link"
@@ -165,7 +167,7 @@
             </span>
             <div class="min-w-0">
               <div class="cinzel text-xs sm:text-sm font-bold text-amber-100 group-hover:text-amber-300 transition-colors truncate">Loaded Game Scripts</div>
-              <div class="text-[10px] text-stone-400">16 Scripts (3 Base + 13 Custom)</div>
+              <div class="text-[10px] text-stone-400">22 Scripts (3 Base + 19 Custom)</div>
             </div>
           </div>
           <span class="text-amber-400 group-hover:translate-x-1 transition-all text-xs font-bold ml-2 whitespace-nowrap">Browse →</span>
@@ -238,7 +240,7 @@
 
     <!-- Footer Metadata -->
     <footer class="mt-8 pt-4 border-t border-amber-900/30 flex items-center justify-between text-[10px] text-stone-500 font-medium">
-      <span>16 Official &amp; Custom Scripts</span>
+      <span>22 Official &amp; Custom Scripts</span>
       <span>•</span>
       <span>Click any script for full character reference</span>
     </footer>
@@ -250,10 +252,10 @@
       <div class="flex items-start justify-between gap-3 border-b border-stone-800 pb-3">
         <div>
           <h3 class="cinzel text-base sm:text-lg font-extrabold text-rose-300 flex items-center gap-2">
-            <span>📜</span>
+            <span><span data-botc-icon="scroll" data-botc-icon-class="w-3.5 h-3.5"></span></span>
             <span>Loaded Game Scripts</span>
           </h3>
-          <p class="text-[11px] text-stone-400 mt-0.5">Select any script to view its full character sheet &amp; Almanac links (16 Scripts Available)</p>
+          <p class="text-[11px] text-stone-400 mt-0.5">Select any script to view its full character sheet &amp; Almanac links (22 Scripts Available)</p>
         </div>
         <button id="closeScriptsModalTopBtn" type="button" class="text-stone-400 hover:text-stone-100 text-lg font-bold px-2 leading-none">✕</button>
       </div>
@@ -294,7 +296,7 @@
       <!-- Custom Scripts -->
       <div>
         <div class="text-[10px] font-bold uppercase tracking-widest text-rose-400/90 mb-2 flex items-center gap-1.5">
-          <span>✨</span>
+          <span><span data-botc-icon="sparkles" data-botc-icon-class="w-3.5 h-3.5"></span></span>
           <span>Custom Scripts</span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -377,6 +379,38 @@
             </div>
             <span class="text-stone-500 group-hover:text-rose-300 group-hover:translate-x-0.5 transition-all text-xs ml-2">→</span>
           </a>
+
+          <a href="script_twv.html" class="group p-3 rounded-xl bg-stone-950/90 hover:bg-stone-800/80 border border-stone-800 hover:border-amber-700/70 transition flex items-center justify-between shadow-sm active:scale-[0.98]">
+            <div class="min-w-0">
+              <div class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-amber-300 transition-colors truncate">Trouble with Violets</div>
+              <div class="text-[10px] text-stone-400">Custom • 25 Roles</div>
+            </div>
+            <span class="text-stone-500 group-hover:text-amber-300 group-hover:translate-x-0.5 transition-all text-xs ml-2">→</span>
+          </a>
+
+          <a href="script_ud.html" class="group p-3 rounded-xl bg-stone-950/90 hover:bg-stone-800/80 border border-stone-800 hover:border-amber-700/70 transition flex items-center justify-between shadow-sm active:scale-[0.98]">
+            <div class="min-w-0">
+              <div class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-amber-300 transition-colors truncate">Uncertain Death</div>
+              <div class="text-[10px] text-stone-400">Custom • 24 Roles</div>
+            </div>
+            <span class="text-stone-500 group-hover:text-amber-300 group-hover:translate-x-0.5 transition-all text-xs ml-2">→</span>
+          </a>
+
+          <a href="script_hhr.html" class="group p-3 rounded-xl bg-stone-950/90 hover:bg-stone-800/80 border border-stone-800 hover:border-amber-700/70 transition flex items-center justify-between shadow-sm active:scale-[0.98]">
+            <div class="min-w-0">
+              <div class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-amber-300 transition-colors truncate">Harold Holt's Revenge</div>
+              <div class="text-[10px] text-stone-400">Custom • 20 Roles</div>
+            </div>
+            <span class="text-stone-500 group-hover:text-amber-300 group-hover:translate-x-0.5 transition-all text-xs ml-2">→</span>
+          </a>
+
+          <a href="script_has.html" class="group p-3 rounded-xl bg-stone-950/90 hover:bg-stone-800/80 border border-stone-800 hover:border-amber-700/70 transition flex items-center justify-between shadow-sm active:scale-[0.98]">
+            <div class="min-w-0">
+              <div class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-amber-300 transition-colors truncate">Hide and Seek</div>
+              <div class="text-[10px] text-stone-400">Custom • 22 Roles</div>
+            </div>
+            <span class="text-stone-500 group-hover:text-amber-300 group-hover:translate-x-0.5 transition-all text-xs ml-2">→</span>
+          </a>
         </div>
       </div>
 
@@ -406,6 +440,22 @@
           <a href="script_oti.html" class="group p-3 rounded-xl bg-stone-950/90 hover:bg-stone-800/80 border border-stone-800 hover:border-emerald-700/70 transition flex items-center justify-between shadow-sm active:scale-[0.98]">
             <div class="min-w-0">
               <div class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-emerald-300 transition-colors truncate">On Thin Ice</div>
+              <div class="text-[10px] text-stone-400">Teensyville • 11 Roles</div>
+            </div>
+            <span class="text-stone-500 group-hover:text-emerald-300 group-hover:translate-x-0.5 transition-all text-xs ml-2">→</span>
+          </a>
+
+          <a href="script_rtb.html" class="group p-3 rounded-xl bg-stone-950/90 hover:bg-stone-800/80 border border-stone-800 hover:border-emerald-700/70 transition flex items-center justify-between shadow-sm active:scale-[0.98]">
+            <div class="min-w-0">
+              <div class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-emerald-300 transition-colors truncate">Race to the Bottom</div>
+              <div class="text-[10px] text-stone-400">Teensyville • 11 Roles</div>
+            </div>
+            <span class="text-stone-500 group-hover:text-emerald-300 group-hover:translate-x-0.5 transition-all text-xs ml-2">→</span>
+          </a>
+
+          <a href="script_alod.html" class="group p-3 rounded-xl bg-stone-950/90 hover:bg-stone-800/80 border border-stone-800 hover:border-emerald-700/70 transition flex items-center justify-between shadow-sm active:scale-[0.98]">
+            <div class="min-w-0">
+              <div class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-emerald-300 transition-colors truncate">A Lleech of Distrust</div>
               <div class="text-[10px] text-stone-400">Teensyville • 11 Roles</div>
             </div>
             <span class="text-stone-500 group-hover:text-emerald-300 group-hover:translate-x-0.5 transition-all text-xs ml-2">→</span>
@@ -443,7 +493,7 @@
         <!-- Offline / Local LAN Mode -->
         <div class="p-3.5 rounded-xl bg-stone-950/90 border border-emerald-800/70 space-y-1.5">
           <div class="font-bold text-emerald-300 flex items-center justify-between">
-            <span class="flex items-center gap-1.5"><span>🏠</span> <span>Offline / Local LAN Mode (Recommended for Game Night)</span></span>
+            <span class="flex items-center gap-1.5"><span><span data-botc-icon="home" data-botc-icon-class="w-3.5 h-3.5"></span></span> <span>Offline / Local LAN Mode (Recommended for Game Night)</span></span>
             <span class="text-[9px] uppercase px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800">No Internet Needed</span>
           </div>
           <ul class="text-stone-300 space-y-1 text-[11px] leading-relaxed list-disc pl-4">
@@ -515,7 +565,7 @@
     <div class="w-full max-w-sm rounded-2xl bg-stone-900 border border-amber-700/70 shadow-2xl p-5 space-y-4 text-left">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2">
-          <span class="text-xl">🔒</span>
+          <span class="text-xl"><span data-botc-icon="lock" data-botc-icon-class="w-3.5 h-3.5"></span></span>
           <div>
             <h3 id="roomPwModalTitle" class="cinzel text-sm font-extrabold text-amber-200">Set Room Password</h3>
             <p id="roomPwModalSub" class="text-[11px] text-stone-400">Protect room <code id="roomPwTargetCode" class="text-amber-300 font-mono"></code> from uninvited guests.</p>

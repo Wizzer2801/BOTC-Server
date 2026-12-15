@@ -8,16 +8,13 @@
   <script src="vendor/tailwindcss.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Cormorant+Garamond:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
   <script src="botc_data.js?v=25"></script>
   <script src="botc_almanac.js?v=4"></script>
   <style>
-    body {
-      font-family: 'Inter', sans-serif;
-    }
-    .cinzel {
-      font-family: 'Cinzel', serif;
-    }
+    html { font-size: 20px; }
+    body { font-family: 'EB Garamond', Georgia, 'Times New Roman', serif; }
+    .cinzel { font-family: 'Cormorant Garamond', 'Cinzel', Georgia, serif; letter-spacing: 0.03em; }
   </style>
 </head>
 <body class="bg-stone-950 text-stone-200 min-h-screen flex flex-col p-4 sm:p-6 selection:bg-rose-900 selection:text-white">
@@ -31,11 +28,11 @@
       </a>
       <div>
         <div class="flex items-center gap-2">
-          <span class="text-[10px] px-2 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-700 font-bold uppercase tracking-wider">Complete Almanac Index</span>
-          <span id="charCountBadge" class="text-[10px] px-2 py-0.5 rounded bg-stone-900 text-stone-400 border border-stone-800 font-semibold"></span>
+          <span class="text-xs px-2 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-700 font-bold uppercase tracking-wider">Complete Almanac Index</span>
+          <span id="charCountBadge" class="text-xs px-2 py-0.5 rounded bg-stone-900 text-stone-400 border border-stone-800 font-semibold"></span>
         </div>
         <h1 class="cinzel text-xl sm:text-2xl font-black tracking-wider text-stone-100 mt-0.5 flex items-center gap-2">
-          <span>🎭</span>
+          <span><span data-botc-icon="mask" data-botc-icon-class="w-3.5 h-3.5"></span></span>
           <span>All Characters</span>
         </h1>
       </div>
@@ -43,7 +40,7 @@
 
     <div class="flex items-center gap-2">
       <a href="botc_display.html" class="px-3.5 py-2 rounded-xl bg-rose-900/90 hover:bg-rose-800 text-stone-100 border border-rose-700 text-xs font-bold transition active:scale-95 flex items-center gap-1.5 shadow">
-        <span>📺</span>
+        <span><span data-botc-icon="tv" data-botc-icon-class="w-3.5 h-3.5"></span></span>
         <span>Main Display</span>
       </a>
     </div>
@@ -53,7 +50,7 @@
   <section class="max-w-6xl w-full mx-auto mb-5 bg-stone-900/90 border border-stone-800 rounded-2xl p-3.5 sm:p-4 shadow-xl space-y-3">
     <div class="flex flex-col sm:flex-row sm:items-center gap-3">
       <div class="relative flex-1">
-        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-stone-500 text-xs">🔍</span>
+        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-stone-500 text-xs"><span data-botc-icon="eye" data-botc-icon-class="w-3.5 h-3.5"></span></span>
         <input id="charSearchInput" type="text" placeholder="Search by character name, ability, or script..."
                class="w-full pl-8 pr-3 py-2 rounded-xl bg-stone-950 border border-stone-700 focus:border-purple-500 focus:outline-none text-xs sm:text-sm text-stone-100 placeholder-stone-500">
       </div>
@@ -219,7 +216,7 @@
                 <span class="text-base">${meta.icon}</span>
                 <h2 class="cinzel text-sm sm:text-base font-bold ${meta.text} uppercase tracking-wider">${(team === 'Townsfolk' || team === 'Fabled') ? team : team + 's'}</h2>
               </div>
-              <span class="text-[10px] px-2 py-0.5 rounded border ${meta.badge} font-bold">${group.length}</span>
+              <span class="text-xs px-2 py-0.5 rounded border ${meta.badge} font-bold">${group.length}</span>
             </div>
           `;
 
@@ -242,11 +239,11 @@
                     ${window.renderBotcIcon(c.name, c.icon, 'w-6 h-6')}
                     <span class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-amber-200 transition-colors truncate">${c.name}</span>
                   </div>
-                  <span class="text-[9px] px-1.5 py-0.5 rounded border ${meta.badge} font-bold uppercase shrink-0">${c.team}</span>
+                  <span class="text-xs px-1.5 py-0.5 rounded border ${meta.badge} font-bold uppercase shrink-0">${c.team}</span>
                 </div>
-                <p class="text-[11px] text-stone-300 leading-relaxed line-clamp-2">${c.desc || 'Click to view full Almanac entry.'}</p>
+                <p class="text-sm text-stone-300 leading-relaxed line-clamp-2">${c.desc || 'Click to view full Almanac entry.'}</p>
               </div>
-              <div class="text-[10px] text-stone-500 font-medium truncate pt-1 border-t border-stone-800/70">
+              <div class="text-xs text-stone-500 font-medium truncate pt-1 border-t border-stone-800/70">
                 ${scriptsLine}
               </div>
             `;

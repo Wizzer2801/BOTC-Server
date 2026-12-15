@@ -46,6 +46,18 @@ window.getMajorityVotesNeeded = function(players, isExile = false) {
   return Math.max(1, Math.ceil(living / 2));
 };
 
+window.normalizeNomineeId = function(id) {
+  if (String(id || '').toLowerCase() === 'storyteller') return 'storyteller';
+  const n = parseInt(id, 10);
+  return n > 0 ? n : null;
+};
+
+window.scriptHasAtheist = function(scriptKey) {
+  const s = window.SCRIPT_CHARACTERS && window.SCRIPT_CHARACTERS[scriptKey];
+  if (!s) return false;
+  return (s.townsfolk || []).some(c => c && c.name === 'Atheist');
+};
+
 window.computeEffectiveBlock = function(nomination, players) {
   const nom = nomination && typeof nomination === 'object' ? nomination : {};
   const isExile = !!nom.isExile;
@@ -57,11 +69,11 @@ window.computeEffectiveBlock = function(nomination, players) {
   }, 0);
   const prev = nom.prevBlock && typeof nom.prevBlock === 'object' ? nom.prevBlock : null;
   let leader = prev
-    ? { seatId: prev.seatId || null, votes: prev.votes || 0, tied: !!prev.tied }
+    ? { seatId: window.normalizeNomineeId(prev.seatId), votes: prev.votes || 0, tied: !!prev.tied }
     : { seatId: null, votes: 0, tied: false };
 
-  if (!isExile && nom.nomineeId && curVotes >= majority) {
-    const nomId = parseInt(nom.nomineeId, 10);
+  const nomId = window.normalizeNomineeId(nom.nomineeId);
+  if (!isExile && nomId && curVotes >= majority) {
     if (!leader.votes) {
       leader = { seatId: nomId, votes: curVotes, tied: false };
     } else if (curVotes > leader.votes) {
@@ -70,13 +82,13 @@ window.computeEffectiveBlock = function(nomination, players) {
       leader = { seatId: null, votes: curVotes, tied: true };
     }
   }
-  return { leader, curVotes, majority, isExile, exilePassed: isExile && !!(nom.nomineeId && curVotes >= majority) };
+  return { leader, curVotes, majority, isExile, exilePassed: isExile && !!(nomId && curVotes >= majority) };
 };
 
 window.finalizeCurrentNomination = function(nomination, players, newNomineeId, newNominatorId, opts = {}) {
   const { leader } = window.computeEffectiveBlock(nomination, players);
   return {
-    nomineeId: parseInt(newNomineeId, 10) || null,
+    nomineeId: window.normalizeNomineeId(newNomineeId),
     nominatorId: parseInt(newNominatorId, 10) || null,
     votes: {},
     prevBlock: leader.votes > 0 ? leader : null,
@@ -86,10 +98,13 @@ window.finalizeCurrentNomination = function(nomination, players, newNomineeId, n
 };
 
 window.resolveBlockExecution = function(stateObj) {
-  if (!stateObj || !stateObj.nomination) return { executedPlayer: null, tied: false };
+  if (!stateObj || !stateObj.nomination) return { executedPlayer: null, executedStoryteller: false, tied: false };
   const { leader } = window.computeEffectiveBlock(stateObj.nomination, stateObj.players);
   let executedPlayer = null;
-  if (leader.seatId && !leader.tied) {
+  let executedStoryteller = false;
+  if (leader.seatId === 'storyteller' && !leader.tied) {
+    executedStoryteller = true;
+  } else if (leader.seatId && !leader.tied) {
     executedPlayer = (stateObj.players || []).find(p => parseInt(p.id, 10) === parseInt(leader.seatId, 10)) || null;
     if (executedPlayer) {
       executedPlayer.alive = false;
@@ -98,7 +113,7 @@ window.resolveBlockExecution = function(stateObj) {
     }
   }
   stateObj.nomination = { nomineeId: null, nominatorId: null, votes: {}, prevBlock: null, isExile: false, secretVote: false };
-  return { executedPlayer, tied: !!leader.tied };
+  return { executedPlayer, executedStoryteller, tied: !!leader.tied };
 };
 
 window.normalizeNomination = function(incomingNom) {
@@ -996,6 +1011,185 @@ window.SCRIPT_CHARACTERS = {
     demons: [
       { name: "Pukka", icon: "🐍", desc: "Each night, choose a player: they are poisoned. The previously poisoned player dies then becomes healthy." }
     ]
+  },
+  twv: {
+    name: "Trouble with Violets",
+    townsfolk: [
+      { name: "Librarian", icon: "📚", desc: "You start knowing that 1 of 2 players is a particular Outsider. (Or that zero are in play.)" },
+      { name: "Investigator", icon: "🔍", desc: "You start knowing that 1 of 2 players is a particular Minion." },
+      { name: "Chef", icon: "👨‍🍳", desc: "You start knowing how many pairs of evil players there are." },
+      { name: "Empath", icon: "🤝", desc: "Each night, you learn how many of your 2 alive neighbors are evil." },
+      { name: "Fortune Teller", icon: "🔮", desc: "Each night, choose 2 players: you learn if either is a Demon. There is a good player that registers as a Demon to you." },
+      { name: "Undertaker", icon: "⚰️", desc: "Each night*, you learn which character died by execution today." },
+      { name: "Monk", icon: "🛡️", desc: "Each night*, choose a player (not yourself): they are safe from the Demon tonight." },
+      { name: "Ravenkeeper", icon: "🦅", desc: "If you die at night, you are woken to choose a player: you learn their character." },
+      { name: "Virgin", icon: "🕊️", desc: "The 1st time you are nominated, if the nominator is a Townsfolk, they are executed immediately." },
+      { name: "Slayer", icon: "🏹", desc: "Once per game, during the day, publicly choose a player: if they are the Demon, they die." },
+      { name: "Soldier", icon: "⚔️", desc: "You are safe from the Demon." },
+      { name: "Mayor", icon: "🏛️", desc: "If only 3 players live & no execution occurs, your team wins. If you die at night, another player might die instead." }
+    ],
+    outsiders: [
+      { name: "Sweetheart", icon: "🎀", desc: "When you die, 1 player is drunk from now on." },
+      { name: "Drunk", icon: "🍺", desc: "You do not know you are the Drunk. You think you are a Townsfolk character, but you are not." },
+      { name: "Recluse", icon: "🦎", desc: "You might register as evil & as a Minion or Demon, even if dead." },
+      { name: "Saint", icon: "😇", desc: "If you die by execution, your team loses." }
+    ],
+    minions: [
+      { name: "Witch", icon: "🧙‍♀️", desc: "Each night, choose a player: if they nominate tomorrow, they die. If just 3 players live, you lose this ability." },
+      { name: "Cerenovus", icon: "🧠", desc: "Each night, choose a player and a good character: they are 'mad' they are this character tomorrow, or might be executed." },
+      { name: "Pit-Hag", icon: "🍲", desc: "Each night*, choose a player & a character they become (if not in play). If a Demon is made, deaths tonight are arbitrary." },
+      { name: "Evil Twin", icon: "👥", desc: "You & an opposing player know each other. If the good player is executed, evil wins. Good can't win if you both live." }
+    ],
+    demons: [
+      { name: "Imp", icon: "👹", desc: "Each night*, choose a player: they die. If you kill yourself this way, a Minion becomes the Imp." },
+      { name: "No Dashii", icon: "👺", desc: "Each night*, choose a player: they die. Your 2 Townsfolk neighbors are poisoned." },
+      { name: "Vortox", icon: "🌀", desc: "Each night*, choose a player: they die. Townsfolk abilities yield false info. Each day, if no-one is executed, evil wins." },
+      { name: "Vigormortis", icon: "💀", desc: "Each night*, choose a player: they die. Minions you kill keep their ability and poison 1 Townsfolk neighbor. [-1 Outsider]" },
+      { name: "Fang Gu", icon: "🐉", desc: "Each night*, choose a player: they die. The 1st Outsider this kills becomes an evil Fang Gu & you die instead. [+1 Outsider]" }
+    ]
+  },
+  ud: {
+    name: "Uncertain Death",
+    townsfolk: [
+      { name: "Clockmaker", icon: "🕰️", desc: "You start knowing how many steps from the Demon to its nearest Minion." },
+      { name: "Grandmother", icon: "👵", desc: "You start knowing a good player & their character. If the Demon kills them, you die too." },
+      { name: "Librarian", icon: "📚", desc: "You start knowing that 1 of 2 players is a particular Outsider. (Or that zero are in play.)" },
+      { name: "Empath", icon: "🤝", desc: "Each night, you learn how many of your 2 alive neighbors are evil." },
+      { name: "Fortune Teller", icon: "🔮", desc: "Each night, choose 2 players: you learn if either is a Demon. There is a good player that registers as a Demon to you." },
+      { name: "Flowergirl", icon: "🌸", desc: "Each night*, you learn if a Demon voted today." },
+      { name: "Oracle", icon: "🪞", desc: "Each night*, you learn how many dead players are evil." },
+      { name: "Undertaker", icon: "⚰️", desc: "Each night*, you learn which character died by execution today." },
+      { name: "Monk", icon: "🛡️", desc: "Each night*, choose a player (not yourself): they are safe from the Demon tonight." },
+      { name: "Ravenkeeper", icon: "🦅", desc: "If you die at night, you are woken to choose a player: you learn their character." },
+      { name: "Seamstress", icon: "🪡", desc: "Once per game, at night, choose 2 players (not yourself): you learn if they are the same alignment." },
+      { name: "Artist", icon: "🎨", desc: "Once per game, during the day, privately ask the Storyteller any yes/no question." },
+      { name: "Slayer", icon: "🏹", desc: "Once per game, during the day, publicly choose a player: if they are the Demon, they die." }
+    ],
+    outsiders: [
+      { name: "Mutant", icon: "🎪", desc: "If you are 'mad' about being an Outsider, you might be executed." },
+      { name: "Recluse", icon: "🦎", desc: "You might register as evil & as a Minion or Demon, even if dead." },
+      { name: "Sweetheart", icon: "🎀", desc: "When you die, 1 player is drunk from now on." }
+    ],
+    minions: [
+      { name: "Godfather", icon: "🎩", desc: "You start knowing which Outsiders are in play. If 1 died today, choose a player tonight: they die. [-1 or +1 Outsider]" },
+      { name: "Assassin", icon: "🗡️", desc: "Once per game, at night*, choose a player: they die, even if for some reason they could not." },
+      { name: "Scarlet Woman", icon: "💃", desc: "If there are 5 or more players alive & the Demon dies, you become the Demon. (Travellers don't count.)" },
+      { name: "Marionette", icon: "🎎", desc: "You think you are a good character, but you are not. The Demon knows who you are. [You neighbor the Demon]" }
+    ],
+    demons: [
+      { name: "Pukka", icon: "🐍", desc: "Each night, choose a player: they are poisoned. The previously poisoned player dies then becomes healthy." },
+      { name: "Imp", icon: "👹", desc: "Each night*, choose a player: they die. If you kill yourself this way, a Minion becomes the Imp." },
+      { name: "No Dashii", icon: "👺", desc: "Each night*, choose a player: they die. Your 2 Townsfolk neighbors are poisoned." },
+      { name: "Po", icon: "👹", desc: "Each night*, you may choose a player: they die. If your last choice was no-one, choose 3 players tonight." }
+    ]
+  },
+  hhr: {
+    name: "Harold Holt's Revenge",
+    townsfolk: [
+      { name: "Shugenja", icon: "⛩️", desc: "You start knowing if your closest evil player is clockwise or anti-clockwise. If equidistant, this info is arbitrary." },
+      { name: "Balloonist", icon: "🎈", desc: "Each night, you learn a player of a different character type than last night. [+0 or +1 Outsider]" },
+      { name: "Dreamer", icon: "🌙", desc: "Each night, choose a player (not yourself or Travellers): you learn 1 good and 1 evil character, 1 of which is correct." },
+      { name: "Snake Charmer", icon: "🐍", desc: "Each night, choose an alive player: a chosen Demon swaps characters and alignments with you and is then poisoned." },
+      { name: "Town Crier", icon: "📢", desc: "Each night*, you learn if a Minion nominated today." },
+      { name: "Slayer", icon: "🏹", desc: "Once per game, during the day, publicly choose a player: if they are the Demon, they die." },
+      { name: "Savant", icon: "🦼", desc: "Each day, you may visit the Storyteller to learn 2 things in private: 1 is true and 1 is false." },
+      { name: "Amnesiac", icon: "❓", desc: "You do not know what your ability is. Each day, privately guess what it is: you learn how accurate you are." },
+      { name: "Seamstress", icon: "🪡", desc: "Once per game, at night, choose 2 players (not yourself): you learn if they are the same alignment." },
+      { name: "Courtier", icon: "👑", desc: "Once per game, at night, choose a character: they are drunk for 3 nights & 3 days." },
+      { name: "Magician", icon: "🎩", desc: "The Demon thinks you are a Minion. Minions think you are a Demon." }
+    ],
+    outsiders: [
+      { name: "Mutant", icon: "🎪", desc: "If you are 'mad' about being an Outsider, you might be executed." },
+      { name: "Damsel", icon: "👠", desc: "All Minions know a Damsel is in play. If a Minion publicly guesses you (once), your team loses." },
+      { name: "Lunatic", icon: "🌘", desc: "You think you are a Demon, but you are not. The Demon knows who you are & who you choose at night." },
+      { name: "Politician", icon: "🏛️", desc: "If you were the player most responsible for your team losing, you change alignment and win, even if dead." }
+    ],
+    minions: [
+      { name: "Cerenovus", icon: "🧠", desc: "Each night, choose a player and a good character: they are 'mad' they are this character tomorrow, or might be executed." },
+      { name: "Pit-Hag", icon: "🍲", desc: "Each night*, choose a player & a character they become (if not in play). If a Demon is made, deaths tonight are arbitrary." },
+      { name: "Marionette", icon: "🎎", desc: "You think you are a good character, but you are not. The Demon knows who you are. [You neighbor the Demon]" },
+      { name: "Baron", icon: "🎩", desc: "There are extra Outsiders in play. [+2 Outsiders]" }
+    ],
+    demons: [
+      { name: "Leviathan", icon: "🐋", desc: "If more than 1 good player is executed, evil wins. All players know you are in play. After day 5, evil wins." }
+    ]
+  },
+  has: {
+    name: "Hide and Seek",
+    townsfolk: [
+      { name: "Washerwoman", icon: "🧺", desc: "You start knowing that 1 of 2 players is a particular Townsfolk." },
+      { name: "Investigator", icon: "🔍", desc: "You start knowing that 1 of 2 players is a particular Minion." },
+      { name: "Chef", icon: "👨‍🍳", desc: "You start knowing how many pairs of evil players there are." },
+      { name: "Empath", icon: "🤝", desc: "Each night, you learn how many of your 2 alive neighbors are evil." },
+      { name: "Fortune Teller", icon: "🔮", desc: "Each night, choose 2 players: you learn if either is a Demon. There is a good player that registers as a Demon to you." },
+      { name: "Undertaker", icon: "⚰️", desc: "Each night*, you learn which character died by execution today." },
+      { name: "Monk", icon: "🛡️", desc: "Each night*, choose a player (not yourself): they are safe from the Demon tonight." },
+      { name: "Ravenkeeper", icon: "🦅", desc: "If you die at night, you are woken to choose a player: you learn their character." },
+      { name: "Virgin", icon: "🕊️", desc: "The 1st time you are nominated, if the nominator is a Townsfolk, they are executed immediately." },
+      { name: "Huntsman", icon: "🏹", desc: "Once per game, at night, choose a living player: the Damsel, if chosen, becomes a not-in-play Townsfolk. [+the Damsel]" }
+    ],
+    outsiders: [
+      { name: "Damsel", icon: "👠", desc: "All Minions know a Damsel is in play. If a Minion publicly guesses you (once), your team loses." },
+      { name: "Drunk", icon: "🍺", desc: "You do not know you are the Drunk. You think you are a Townsfolk character, but you are not." },
+      { name: "Mutant", icon: "🎪", desc: "If you are 'mad' about being an Outsider, you might be executed." },
+      { name: "Goon", icon: "🥊", desc: "Each night, the 1st player to choose you with their ability is drunk until dusk. You become their alignment." }
+    ],
+    minions: [
+      { name: "Godfather", icon: "🎩", desc: "You start knowing which Outsiders are in play. If 1 died today, choose a player tonight: they die. [-1 or +1 Outsider]" },
+      { name: "Mezepheles", icon: "🪶", desc: "You start knowing a secret word. The 1st good player to say this word becomes evil that night." },
+      { name: "Poisoner", icon: "🧪", desc: "Each night, choose a player: they are poisoned tonight and tomorrow day." },
+      { name: "Cerenovus", icon: "🧠", desc: "Each night, choose a player and a good character: they are 'mad' they are this character tomorrow, or might be executed." }
+    ],
+    demons: [
+      { name: "Pukka", icon: "🐍", desc: "Each night, choose a player: they are poisoned. The previously poisoned player dies then becomes healthy." },
+      { name: "Vigormortis", icon: "💀", desc: "Each night*, choose a player: they die. Minions you kill keep their ability and poison 1 Townsfolk neighbor. [-1 Outsider]" },
+      { name: "Imp", icon: "👹", desc: "Each night*, choose a player: they die. If you kill yourself this way, a Minion becomes the Imp." },
+      { name: "Ojo", icon: "👁️‍🗨️", desc: "Each night*, choose a character: they die. If they are not in play, the Storyteller chooses who dies." }
+    ]
+  },
+  rtb: {
+    name: "Race to the Bottom",
+    townsfolk: [
+      { name: "Clockmaker", icon: "🕰️", desc: "You start knowing how many steps from the Demon to its nearest Minion." },
+      { name: "Empath", icon: "🤝", desc: "Each night, you learn how many of your 2 alive neighbors are evil." },
+      { name: "Dreamer", icon: "🌙", desc: "Each night, choose a player (not yourself or Travellers): you learn 1 good and 1 evil character, 1 of which is correct." },
+      { name: "Slayer", icon: "🏹", desc: "Once per game, during the day, publicly choose a player: if they are the Demon, they die." },
+      { name: "Courtier", icon: "👑", desc: "Once per game, at night, choose a character: they are drunk for 3 nights & 3 days." },
+      { name: "Mayor", icon: "🏛️", desc: "If only 3 players live & no execution occurs, your team wins. If you die at night, another player might die instead." }
+    ],
+    outsiders: [
+      { name: "Lunatic", icon: "🌘", desc: "You think you are a Demon, but you are not. The Demon knows who you are & who you choose at night." },
+      { name: "Klutz", icon: "🍌", desc: "When you learn that you died, publicly choose 1 alive player: if they are evil, your team loses." }
+    ],
+    minions: [
+      { name: "Scarlet Woman", icon: "💃", desc: "If there are 5 or more players alive & the Demon dies, you become the Demon. (Travellers don't count.)" },
+      { name: "Spy", icon: "👁️", desc: "Each night, you see the Grimoire. You might register as good & as a Townsfolk or Outsider, even if dead." }
+    ],
+    demons: [
+      { name: "Vortox", icon: "🌀", desc: "Each night*, choose a player: they die. Townsfolk abilities yield false info. Each day, if no-one is executed, evil wins." }
+    ]
+  },
+  alod: {
+    name: "A Lleech of Distrust",
+    townsfolk: [
+      { name: "Pixie", icon: "🧸", desc: "You start knowing 1 in-play Townsfolk. If you were mad that you were this character, you gain their ability when they die." },
+      { name: "Undertaker", icon: "⚰️", desc: "Each night*, you learn which character died by execution today." },
+      { name: "Exorcist", icon: "✝️", desc: "Each night*, choose a player (different to last night): the Demon, if chosen, learns who you are then doesn't wake tonight." },
+      { name: "Fisherman", icon: "🎣", desc: "Once per game, during the day, visit the Storyteller for some advice to help your team win." },
+      { name: "Slayer", icon: "🏹", desc: "Once per game, during the day, publicly choose a player: if they are the Demon, they die." },
+      { name: "Juggler", icon: "🤹", desc: "On your 1st day, publicly guess up to 5 players' characters. That night, you learn how many you got correct." }
+    ],
+    outsiders: [
+      { name: "Drunk", icon: "🍺", desc: "You do not know you are the Drunk. You think you are a Townsfolk character, but you are not." },
+      { name: "Lunatic", icon: "🌘", desc: "You think you are a Demon, but you are not. The Demon knows who you are & who you choose at night." }
+    ],
+    minions: [
+      { name: "Devil's Advocate", icon: "⚖️", desc: "Each night, choose a living player (different to last night): they survive execution tomorrow." },
+      { name: "Marionette", icon: "🎎", desc: "You think you are a good character, but you are not. The Demon knows who you are. [You neighbor the Demon]" }
+    ],
+    demons: [
+      { name: "Lleech", icon: "🧙‍♂️", desc: "Each night*, choose a player: they die. You start by choosing a player: they are poisoned. You die if and only if they are dead." }
+    ]
   }
 };
 
@@ -1536,6 +1730,174 @@ window.NIGHT_ORDERS = {
       { role: "Professor", type: "townsfolk", icon: "🔬", prompt: "Once per game, choose 1 dead player: if Townsfolk, they are resurrected." },
       { role: "Seamstress", type: "townsfolk", icon: "🪡", prompt: "If not used yet: choose 2 players to learn alignment match." }
     ]
+  },
+  twv: {
+    name: "Trouble with Violets",
+    first: [
+      { role: "Minion Info", type: "system", icon: "🗡️", prompt: "Wake all Minions together. Show them each other, and who the Demon is." },
+      { role: "Demon Info", type: "system", icon: "👹", prompt: "Wake the Demon. Show them who the Minions are and 3 not-in-play good character bluffs." },
+      { role: "Evil Twin", type: "minion", icon: "👥", prompt: "Wake Evil Twin & Good Twin. Show them each other and the good twin's role." },
+      { role: "Witch", type: "minion", icon: "🧙‍♀️", prompt: "Points to 1 player. If they nominate tomorrow, they die immediately." },
+      { role: "Cerenovus", type: "minion", icon: "🧠", prompt: "Chooses 1 player and 1 good role. They must madly claim to be that role tomorrow." },
+      { role: "Librarian", type: "townsfolk", icon: "📚", prompt: "Show 2 players and 1 Outsider character token (or 0 if no Outsiders)." },
+      { role: "Investigator", type: "townsfolk", icon: "🔍", prompt: "Show 2 players and 1 Minion character token. One of them is that Minion." },
+      { role: "Chef", type: "townsfolk", icon: "👨‍🍳", prompt: "Show fingers (0, 1, 2...) for number of pairs of evil players sitting adjacent." },
+      { role: "Empath", type: "townsfolk", icon: "🤝", prompt: "Show fingers (0, 1, 2) for how many alive neighbors are evil." },
+      { role: "Fortune Teller", type: "townsfolk", icon: "🔮", prompt: "Points to 2 players. Nod 'yes' if either is the Demon (or Red Herring), else 'no'." }
+    ],
+    other: [
+      { role: "Witch", type: "minion", icon: "🧙‍♀️", prompt: "Points to 1 player to curse if they nominate tomorrow." },
+      { role: "Cerenovus", type: "minion", icon: "🧠", prompt: "Chooses 1 player and 1 good role to force madness." },
+      { role: "Pit-Hag", type: "minion", icon: "🍲", prompt: "Chooses 1 player and 1 character. They become that character. (If Demon created, deaths tonight are arbitrary)." },
+      { role: "Monk", type: "townsfolk", icon: "🛡️", prompt: "Points to 1 player (not self). Protected from Demon attacks tonight." },
+      { role: "Imp", type: "demon", icon: "👹", prompt: "Points to 1 player to kill (if self, they die and a Minion becomes the new Imp)." },
+      { role: "No Dashii", type: "demon", icon: "🐙", prompt: "Points to 1 player to kill (2 Townsfolk neighbors are poisoned)." },
+      { role: "Vortox", type: "demon", icon: "🌀", prompt: "Points to 1 player: that player dies." },
+      { role: "Vigormortis", type: "demon", icon: "💀", prompt: "Chooses 1 player to die. Minions killed this way keep ability and poison 1 Townsfolk neighbor." },
+      { role: "Fang Gu", type: "demon", icon: "👾", prompt: "Points to 1 player: that player dies (if Outsider, becomes evil Fang Gu & old Fang Gu dies)." },
+      { role: "Undertaker", type: "townsfolk", icon: "⚰️", prompt: "Show character of player executed today." },
+      { role: "Empath", type: "townsfolk", icon: "🤝", prompt: "Show fingers (0, 1, 2) for how many alive neighbors are evil." },
+      { role: "Fortune Teller", type: "townsfolk", icon: "🔮", prompt: "Points to 2 players. Nod 'yes' if either is the Demon (or Red Herring), else 'no'." },
+      { role: "Ravenkeeper", type: "townsfolk", icon: "🦅", prompt: "If killed tonight: wakes, points to 1 player. Show that player's true character." }
+    ]
+  },
+  ud: {
+    name: "Uncertain Death",
+    first: [
+      { role: "Minion Info", type: "system", icon: "🗡️", prompt: "Wake all Minions together. Show them each other, and who the Demon is." },
+      { role: "Demon Info", type: "system", icon: "👹", prompt: "Wake the Demon. Show them who the Minions are and 3 not-in-play good character bluffs." },
+      { role: "Godfather", type: "minion", icon: "🎩", prompt: "Show which Outsiders are in play." },
+      { role: "Marionette", type: "minion", icon: "🎎", prompt: "Marionette thinks they are good and neighbors the Demon. Show Demon who Marionette is." },
+      { role: "Pukka", type: "demon", icon: "🐍", prompt: "Chooses 1 player: that player is poisoned." },
+      { role: "Grandmother", type: "townsfolk", icon: "👵", prompt: "Show their Grandchild and their character." },
+      { role: "Clockmaker", type: "townsfolk", icon: "🕰️", prompt: "Show fingers for how many steps from Demon to nearest Minion." },
+      { role: "Librarian", type: "townsfolk", icon: "📚", prompt: "Show 2 players and 1 Outsider character token (or 0 if no Outsiders)." },
+      { role: "Empath", type: "townsfolk", icon: "🤝", prompt: "Show fingers (0, 1, 2) for how many alive neighbors are evil." },
+      { role: "Fortune Teller", type: "townsfolk", icon: "🔮", prompt: "Points to 2 players. Nod 'yes' if either is the Demon (or Red Herring), else 'no'." },
+      { role: "Seamstress", type: "townsfolk", icon: "🪡", prompt: "May choose 2 players. Nod 'yes' if same alignment, 'no' if different." }
+    ],
+    other: [
+      { role: "Scarlet Woman", type: "minion", icon: "💃", prompt: "If the Demon died today and 5+ players live, show 'You are' + Demon token." },
+      { role: "Godfather", type: "minion", icon: "🎩", prompt: "If an Outsider died today: chooses 1 player to die tonight." },
+      { role: "Assassin", type: "minion", icon: "🗡️", prompt: "Once per game, may choose 1 player to die (bypasses all protection)." },
+      { role: "Monk", type: "townsfolk", icon: "🛡️", prompt: "Points to 1 player (not self). Protected from Demon attacks tonight." },
+      { role: "Pukka", type: "demon", icon: "🐍", prompt: "Points to 1 player to poison. Previously poisoned player dies, then becomes healthy." },
+      { role: "Imp", type: "demon", icon: "👹", prompt: "Points to 1 player to kill (if self, they die and a Minion becomes the new Imp)." },
+      { role: "No Dashii", type: "demon", icon: "🐙", prompt: "Points to 1 player to kill (2 Townsfolk neighbors are poisoned)." },
+      { role: "Po", type: "demon", icon: "👹", prompt: "Points to 1 player (or 3 if charged last night), or nobody to charge." },
+      { role: "Grandmother", type: "townsfolk", icon: "👵", prompt: "If the Demon killed their Grandchild tonight, the Grandmother dies too." },
+      { role: "Undertaker", type: "townsfolk", icon: "⚰️", prompt: "Show character of player executed today." },
+      { role: "Empath", type: "townsfolk", icon: "🤝", prompt: "Show fingers (0, 1, 2) for how many alive neighbors are evil." },
+      { role: "Fortune Teller", type: "townsfolk", icon: "🔮", prompt: "Points to 2 players. Nod 'yes' if either is the Demon (or Red Herring), else 'no'." },
+      { role: "Flowergirl", type: "townsfolk", icon: "🌸", prompt: "Nod 'yes' if the Demon voted today, else 'no'." },
+      { role: "Oracle", type: "townsfolk", icon: "🪞", prompt: "Show fingers for how many dead players are evil." },
+      { role: "Ravenkeeper", type: "townsfolk", icon: "🦅", prompt: "If killed tonight: wakes, points to 1 player. Show that player's true character." },
+      { role: "Seamstress", type: "townsfolk", icon: "🪡", prompt: "If not used yet: choose 2 players to learn if same alignment." }
+    ]
+  },
+  hhr: {
+    name: "Harold Holt's Revenge",
+    first: [
+      { role: "Minion Info", type: "system", icon: "🗡️", prompt: "Wake all Minions together. Show them each other, and who the Demon is." },
+      { role: "Demon Info", type: "system", icon: "👹", prompt: "Wake the Demon. Show them who the Minions are and 3 not-in-play good character bluffs." },
+      { role: "Cerenovus", type: "minion", icon: "🧠", prompt: "Chooses 1 player and 1 good role. They must madly claim to be that role tomorrow." },
+      { role: "Marionette", type: "minion", icon: "🎎", prompt: "Marionette thinks they are good and neighbors the Demon. Show Demon who Marionette is." },
+      { role: "Leviathan", type: "demon", icon: "🐋", prompt: "Announce to all players that the Leviathan is in play!" },
+      { role: "Lunatic", type: "outsider", icon: "🌘", prompt: "If 7+ players: show fake Minions & 3 bluffs. Lunatic chooses 1st night if applicable, then show Demon who Lunatic is." },
+      { role: "Dreamer", type: "townsfolk", icon: "🌙", prompt: "Chooses 1 player. Show 1 good and 1 evil role; one is correct." },
+      { role: "Snake Charmer", type: "townsfolk", icon: "🐍", prompt: "Chooses 1 player. If Demon, swaps characters and Demon becomes poisoned." },
+      { role: "Shugenja", type: "townsfolk", icon: "⛩️", prompt: "Point clockwise or anti-clockwise towards closest evil player (arbitrary if equidistant)." },
+      { role: "Balloonist", type: "townsfolk", icon: "🎈", prompt: "Show 1 player of character type 1 (Townsfolk/Outsider/Minion/Demon)." },
+      { role: "Courtier", type: "townsfolk", icon: "👑", prompt: "May choose 1 character. If chosen, that character is drunk for 3 nights & 3 days." },
+      { role: "Amnesiac", type: "townsfolk", icon: "❓", prompt: "If Amnesiac has a 1st-night ability: wake and resolve their secret ability." },
+      { role: "Seamstress", type: "townsfolk", icon: "🪡", prompt: "May choose 2 players. Nod 'yes' if same alignment, 'no' if different." }
+    ],
+    other: [
+      { role: "Cerenovus", type: "minion", icon: "🧠", prompt: "Chooses 1 player and 1 good role to force madness." },
+      { role: "Pit-Hag", type: "minion", icon: "🍲", prompt: "Chooses 1 player and 1 character. They become that character. (If Demon created, deaths tonight are arbitrary)." },
+      { role: "Courtier", type: "townsfolk", icon: "👑", prompt: "May choose 1 character to make drunk for 3 nights & 3 days." },
+      { role: "Leviathan", type: "demon", icon: "🐋", prompt: "Remind players of Day count. Evil wins after Day 5 or if >1 good player is executed." },
+      { role: "Lunatic", type: "outsider", icon: "🌘", prompt: "If Lunatic attacks: wakes and chooses target(s). Tell the real Demon who they chose." },
+      { role: "Town Crier", type: "townsfolk", icon: "📢", prompt: "Nod 'yes' if a Minion nominated today, else 'no'." },
+      { role: "Dreamer", type: "townsfolk", icon: "🌙", prompt: "Chooses 1 player. Show 1 good & 1 evil role." },
+      { role: "Snake Charmer", type: "townsfolk", icon: "🐍", prompt: "Chooses 1 player. If Demon, they swap alignments and characters!" },
+      { role: "Balloonist", type: "townsfolk", icon: "🎈", prompt: "Show 1 player of a different character type than previous night." },
+      { role: "Amnesiac", type: "townsfolk", icon: "❓", prompt: "If Amnesiac has a nightly ability: wake and resolve their secret ability." },
+      { role: "Seamstress", type: "townsfolk", icon: "🪡", prompt: "If not used yet: choose 2 players to learn if same alignment." }
+    ]
+  },
+  has: {
+    name: "Hide and Seek",
+    first: [
+      { role: "Minion Info", type: "system", icon: "🗡️", prompt: "Wake all Minions together. Show them each other, and who the Demon is." },
+      { role: "Demon Info", type: "system", icon: "👹", prompt: "Wake the Demon. Show them who the Minions are and 3 not-in-play good character bluffs." },
+      { role: "Poisoner", type: "minion", icon: "🧪", prompt: "Points to 1 player. That player is poisoned tonight and tomorrow day." },
+      { role: "Cerenovus", type: "minion", icon: "🧠", prompt: "Chooses 1 player and 1 good role. They must madly claim to be that role tomorrow." },
+      { role: "Godfather", type: "minion", icon: "🎩", prompt: "Show which Outsiders are in play." },
+      { role: "Mezepheles", type: "minion", icon: "🪶", prompt: "Show the Mezepheles secret trigger word to them." },
+      { role: "Pukka", type: "demon", icon: "🐍", prompt: "Chooses 1 player: that player is poisoned." },
+      { role: "Washerwoman", type: "townsfolk", icon: "🧺", prompt: "Show 2 players and 1 Townsfolk character token. One of them is that character." },
+      { role: "Investigator", type: "townsfolk", icon: "🔍", prompt: "Show 2 players and 1 Minion character token. One of them is that Minion." },
+      { role: "Chef", type: "townsfolk", icon: "👨‍🍳", prompt: "Show fingers (0, 1, 2...) for number of pairs of evil players sitting adjacent." },
+      { role: "Empath", type: "townsfolk", icon: "🤝", prompt: "Show fingers (0, 1, 2) for how many alive neighbors are evil." },
+      { role: "Fortune Teller", type: "townsfolk", icon: "🔮", prompt: "Points to 2 players. Nod 'yes' if either is the Demon (or Red Herring), else 'no'." },
+      { role: "Huntsman", type: "townsfolk", icon: "🏹", prompt: "May choose 1 living player. If Damsel, they become a not-in-play Townsfolk." }
+    ],
+    other: [
+      { role: "Poisoner", type: "minion", icon: "🧪", prompt: "Points to 1 player. That player is poisoned tonight and tomorrow day." },
+      { role: "Cerenovus", type: "minion", icon: "🧠", prompt: "Chooses 1 player and 1 good role to force madness." },
+      { role: "Godfather", type: "minion", icon: "🎩", prompt: "If an Outsider died today: chooses 1 player to die tonight." },
+      { role: "Monk", type: "townsfolk", icon: "🛡️", prompt: "Points to 1 player (not self). Protected from Demon attacks tonight." },
+      { role: "Pukka", type: "demon", icon: "🐍", prompt: "Points to 1 player to poison. Previously poisoned player dies, then becomes healthy." },
+      { role: "Imp", type: "demon", icon: "👹", prompt: "Points to 1 player to kill (if self, they die and a Minion becomes the new Imp)." },
+      { role: "Vigormortis", type: "demon", icon: "💀", prompt: "Chooses 1 player to die. Minions killed this way keep ability and poison 1 Townsfolk neighbor." },
+      { role: "Ojo", type: "demon", icon: "👁️‍🗨️", prompt: "Names a character: that character dies. If not in play, Storyteller chooses who dies." },
+      { role: "Undertaker", type: "townsfolk", icon: "⚰️", prompt: "Show character of player executed today." },
+      { role: "Empath", type: "townsfolk", icon: "🤝", prompt: "Show fingers (0, 1, 2) for how many alive neighbors are evil." },
+      { role: "Fortune Teller", type: "townsfolk", icon: "🔮", prompt: "Points to 2 players. Nod 'yes' if either is the Demon (or Red Herring), else 'no'." },
+      { role: "Ravenkeeper", type: "townsfolk", icon: "🦅", prompt: "If killed tonight: wakes, points to 1 player. Show that player's true character." },
+      { role: "Huntsman", type: "townsfolk", icon: "🏹", prompt: "If not used yet: may choose 1 player to turn Damsel into a Townsfolk." }
+    ]
+  },
+  rtb: {
+    name: "Race to the Bottom",
+    first: [
+      { role: "Teensyville Setup", type: "system", icon: "🏘️", prompt: "5–6 players: Minions & Demon do NOT wake to learn each other or bluffs (unless Toymaker Fabled is in play)." },
+      { role: "Spy", type: "minion", icon: "👁️", prompt: "Show the Grimoire for as long as they need." },
+      { role: "Lunatic", type: "outsider", icon: "🌘", prompt: "If 7+ players: show fake Minions & 3 bluffs. Lunatic chooses 1st night if applicable, then show Demon who Lunatic is." },
+      { role: "Clockmaker", type: "townsfolk", icon: "🕰️", prompt: "Show fingers for how many steps from Demon to nearest Minion." },
+      { role: "Empath", type: "townsfolk", icon: "🤝", prompt: "Show fingers (0, 1, 2) for how many alive neighbors are evil." },
+      { role: "Dreamer", type: "townsfolk", icon: "🌙", prompt: "Chooses 1 player. Show 1 good and 1 evil role; one is correct." },
+      { role: "Courtier", type: "townsfolk", icon: "👑", prompt: "May choose 1 character. If chosen, that character is drunk for 3 nights & 3 days." }
+    ],
+    other: [
+      { role: "Spy", type: "minion", icon: "👁️", prompt: "Show the Grimoire for as long as they need." },
+      { role: "Scarlet Woman", type: "minion", icon: "💃", prompt: "If the Demon died today and 5+ players live, show 'You are' + Demon token." },
+      { role: "Courtier", type: "townsfolk", icon: "👑", prompt: "May choose 1 character to make drunk for 3 nights & 3 days." },
+      { role: "Vortox", type: "demon", icon: "🌀", prompt: "Points to 1 player: that player dies." },
+      { role: "Lunatic", type: "outsider", icon: "🌘", prompt: "If Lunatic attacks: wakes and chooses target(s). Tell the real Demon who they chose." },
+      { role: "Empath", type: "townsfolk", icon: "🤝", prompt: "Show fingers (0, 1, 2) for how many alive neighbors are evil." },
+      { role: "Dreamer", type: "townsfolk", icon: "🌙", prompt: "Chooses 1 player. Show 1 good & 1 evil role." }
+    ]
+  },
+  alod: {
+    name: "A Lleech of Distrust",
+    first: [
+      { role: "Teensyville Setup", type: "system", icon: "🏘️", prompt: "5–6 players: Minions & Demon do NOT wake to learn each other or bluffs (unless Toymaker Fabled is in play)." },
+      { role: "Devil's Advocate", type: "minion", icon: "⚖️", prompt: "Chooses a living player (cannot repeat). That player survives execution tomorrow." },
+      { role: "Marionette", type: "minion", icon: "🎎", prompt: "Marionette thinks they are good and neighbors the Demon. Show Demon who Marionette is." },
+      { role: "Lleech", type: "demon", icon: "🧙‍♂️", prompt: "Lleech chooses 1 host player. That player is poisoned." },
+      { role: "Lunatic", type: "outsider", icon: "🌘", prompt: "If 7+ players: show fake Minions & 3 bluffs. Lunatic chooses 1st night if applicable, then show Demon who Lunatic is." },
+      { role: "Pixie", type: "townsfolk", icon: "🧸", prompt: "Show 1 in-play Townsfolk character token." }
+    ],
+    other: [
+      { role: "Devil's Advocate", type: "minion", icon: "⚖️", prompt: "Chooses 1 player to survive execution tomorrow." },
+      { role: "Exorcist", type: "townsfolk", icon: "✝️", prompt: "Chooses 1 player (different to last night). If Demon, Demon learns who Exorcist is and does not wake." },
+      { role: "Lleech", type: "demon", icon: "🪱", prompt: "Points to 1 player: that player dies." },
+      { role: "Lunatic", type: "outsider", icon: "🌘", prompt: "If Lunatic attacks: wakes and chooses target(s). Tell the real Demon who they chose." },
+      { role: "Undertaker", type: "townsfolk", icon: "⚰️", prompt: "Show character of player executed today." },
+      { role: "Juggler", type: "townsfolk", icon: "🤹", prompt: "If day 1 guesses occurred, show fingers for total correct character guesses." }
+    ]
   }
 };
 
@@ -1956,8 +2318,8 @@ window.initBotcDashboard = function(opts = {}) {
       lockBtn.title = isLocked ? 'Layout locked — tap to unlock dragging & resizing' : 'Lock tile layout to prevent accidental moves/scrolling';
       const iconEl = lockBtn.querySelector('[data-lock-icon]');
       const textEl = lockBtn.querySelector('[data-lock-text]');
-      if (iconEl) iconEl.textContent = isLocked ? '🔒' : '🔓';
-      else lockBtn.textContent = isLocked ? '🔒' : '🔓';
+      if (iconEl) iconEl.innerHTML = window.botcSvg ? window.botcSvg(isLocked ? 'lock' : 'unlock', 'w-3.5 h-3.5') : (isLocked ? '🔒' : '🔓');
+      else lockBtn.innerHTML = window.botcSvg ? window.botcSvg(isLocked ? 'lock' : 'unlock', 'w-3.5 h-3.5') : (isLocked ? '🔒' : '🔓');
       if (textEl) textEl.textContent = isLocked ? 'Locked' : 'Lock';
       lockBtn.classList.toggle('border-amber-600/80', isLocked);
       lockBtn.classList.toggle('text-amber-300', isLocked);
@@ -2101,7 +2463,7 @@ window.botcTheme = (function() {
         background-image: none !important;
         background-color: #fbf6ec !important;
       }
-      html.botc-parchment [class*="bg-stone-950"] {
+      html.botc-parchment :not(body)[class*="bg-stone-950"] {
         background-color: #efe4ce !important;
       }
       html.botc-parchment [class*="bg-stone-900"] {
@@ -2133,9 +2495,9 @@ window.botcTheme = (function() {
         color: #1c1917 !important;
         border-color: #a89474 !important;
       }
-      html.botc-parchment [class*="bg-rose-950"],
-      html.botc-parchment [class*="bg-red-950"],
-      html.botc-parchment [class*="bg-rose-900"] {
+      html.botc-parchment :not(body)[class*="bg-rose-950"],
+      html.botc-parchment :not(body)[class*="bg-red-950"],
+      html.botc-parchment :not(body)[class*="bg-rose-900"] {
         background-color: #fde8ea !important;
         border-color: #be123c !important;
       }
@@ -2149,7 +2511,7 @@ window.botcTheme = (function() {
       html.botc-parchment [class*="text-red-400"] {
         color: #881337 !important;
       }
-      html.botc-parchment [class*="bg-red-900"] {
+      html.botc-parchment :not(body)[class*="bg-red-900"] {
         background-color: #fde8ea !important;
         border-color: #be123c !important;
       }
@@ -2259,15 +2621,15 @@ window.botcTheme = (function() {
         }
       } catch (e) {}
     }
-    try { return localStorage.getItem(THEME_KEY) === 'parchment'; } catch (e) { return false; }
+    try { return localStorage.getItem(THEME_KEY) !== 'dark'; } catch (e) { return true; }
   }
 
   function updateButtons(parchment) {
     document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
       const iconEl = btn.querySelector('[data-theme-icon]');
       const textEl = btn.querySelector('[data-theme-text]');
-      if (iconEl) iconEl.textContent = parchment ? '🌙' : '📜';
-      else btn.textContent = parchment ? '🌙' : '📜';
+      if (iconEl) iconEl.innerHTML = window.botcSvg ? window.botcSvg(parchment ? 'moon' : 'scroll', 'w-3.5 h-3.5') : (parchment ? '🌙' : '📜');
+      else btn.innerHTML = window.botcSvg ? window.botcSvg(parchment ? 'moon' : 'scroll', 'w-3.5 h-3.5') : (parchment ? '🌙' : '📜');
       if (textEl) textEl.textContent = parchment ? 'Dark' : 'Parchment';
       btn.title = parchment ? 'Switch back to Dark mode' : 'Switch to Light Parchment mode (e-ink friendly)';
     });
@@ -2488,35 +2850,39 @@ window.initCircleZoomControls = function(storageKey, onZoomChange) {
     }
     html:not(.botc-parchment) .botc-seat-card.botc-seat-dead {
       background-image:
-        radial-gradient(circle at 5px 5px, rgba(160, 150, 140, 0.5) 1.2px, transparent 1.6px),
-        radial-gradient(circle at calc(100% - 5px) 5px, rgba(160, 150, 140, 0.5) 1.2px, transparent 1.6px),
-        radial-gradient(circle at 5px calc(100% - 5px), rgba(160, 150, 140, 0.5) 1.2px, transparent 1.6px),
-        radial-gradient(circle at calc(100% - 5px) calc(100% - 5px), rgba(160, 150, 140, 0.5) 1.2px, transparent 1.6px),
-        linear-gradient(180deg, #272524 0%, #181616 100%);
-      border-color: rgba(140, 132, 124, 0.65);
+        radial-gradient(circle at 5px 5px, rgba(220, 110, 120, 0.6) 1.2px, transparent 1.6px),
+        radial-gradient(circle at calc(100% - 5px) 5px, rgba(220, 110, 120, 0.6) 1.2px, transparent 1.6px),
+        radial-gradient(circle at 5px calc(100% - 5px), rgba(220, 110, 120, 0.6) 1.2px, transparent 1.6px),
+        radial-gradient(circle at calc(100% - 5px) calc(100% - 5px), rgba(220, 110, 120, 0.6) 1.2px, transparent 1.6px),
+        linear-gradient(180deg, #45161b 0%, #260c0f 100%);
+      border-color: rgba(190, 62, 74, 0.85);
       box-shadow:
-        inset 0 0 0 2px #191717,
-        inset 0 0 0 3px rgba(160, 152, 144, 0.2),
-        0 4px 10px rgba(0, 0, 0, 0.55);
+        inset 0 0 0 2px #21090c,
+        inset 0 0 0 3px rgba(205, 78, 90, 0.25),
+        0 4px 10px rgba(0, 0, 0, 0.6);
     }
     html.botc-parchment .botc-seat-card.botc-seat-dead {
-      background: linear-gradient(180deg, #e7e0d4 0%, #d6cec0 100%);
-      border-color: rgba(120, 113, 108, 0.65);
-      color: #44403c;
+      background: linear-gradient(180deg, #f3dadd 0%, #e5bfc4 100%);
+      border-color: rgba(159, 18, 57, 0.65);
+      color: #4c0519;
     }
     html:not(.botc-parchment) .botc-seat-card.botc-seat-night {
       background-image:
-        radial-gradient(circle at 5px 5px, rgba(180, 145, 210, 0.55) 1.2px, transparent 1.6px),
-        radial-gradient(circle at calc(100% - 5px) 5px, rgba(180, 145, 210, 0.55) 1.2px, transparent 1.6px),
-        radial-gradient(circle at 5px calc(100% - 5px), rgba(180, 145, 210, 0.55) 1.2px, transparent 1.6px),
-        radial-gradient(circle at calc(100% - 5px) calc(100% - 5px), rgba(180, 145, 210, 0.55) 1.2px, transparent 1.6px),
-        linear-gradient(180deg, #29222d 0%, #18141c 100%);
-      border-color: rgba(155, 118, 192, 0.68);
+        radial-gradient(circle at 5px 5px, rgba(215, 130, 175, 0.6) 1.2px, transparent 1.6px),
+        radial-gradient(circle at calc(100% - 5px) 5px, rgba(215, 130, 175, 0.6) 1.2px, transparent 1.6px),
+        radial-gradient(circle at 5px calc(100% - 5px), rgba(215, 130, 175, 0.6) 1.2px, transparent 1.6px),
+        radial-gradient(circle at calc(100% - 5px) calc(100% - 5px), rgba(215, 130, 175, 0.6) 1.2px, transparent 1.6px),
+        linear-gradient(180deg, #42162b 0%, #230b17 100%);
+      border-color: rgba(192, 82, 136, 0.85);
+      box-shadow:
+        inset 0 0 0 2px #1e0913,
+        inset 0 0 0 3px rgba(205, 95, 150, 0.25),
+        0 4px 10px rgba(0, 0, 0, 0.6);
     }
     html.botc-parchment .botc-seat-card.botc-seat-night {
-      background: linear-gradient(180deg, #f3e8ff 0%, #e4d4f4 100%);
-      border-color: rgba(126, 34, 206, 0.55);
-      color: #3b0764;
+      background: linear-gradient(180deg, #f5d8ea 0%, #e8bdd7 100%);
+      border-color: rgba(157, 23, 77, 0.65);
+      color: #500724;
     }
     html:not(.botc-parchment) .botc-seat-card.botc-seat-block {
       background-image:
@@ -2675,6 +3041,99 @@ window.initCircleZoomControls = function(storageKey, onZoomChange) {
       color: #78350f !important;
       box-shadow: 0 0 10px rgba(180, 83, 9, 0.28) !important;
     }
+
+    /* Accessible Keyboard Focus Rings */
+    button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible {
+      outline: 2px solid rgba(251, 191, 36, 0.85) !important;
+      outline-offset: 2px !important;
+    }
   `;
   document.head.appendChild(style);
+})();
+
+(function initBotcSvgIcons() {
+  const P = {
+    lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    unlock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
+    scroll: '<path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v3h4"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/>',
+    moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+    layout: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>',
+    sparkles: '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>',
+    refresh: '<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>',
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+    swap: '<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>',
+    bag: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+    sliders: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+    play: '<polygon points="6 3 20 12 6 21 6 3"/>',
+    circle: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>',
+    book: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
+    note: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+    clipboard: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+    message: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    card: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 10h8M8 14h5"/>',
+    gavel: '<path d="m14 13-7.5 7.5c-.83.83-2.17.83-3 0 0 0 0 0 0 0a2.12 2.12 0 0 1 0-3L11 10"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/>',
+    skull: '<circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><path d="M8 20v2h8v-2"/><path d="m12.5 17-.5-1-.5 1h1z"/><path d="M16 20a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20"/>',
+    heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+    ghost: '<path d="M9 10h.01M15 10h.01"/><path d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"/>',
+    hand: '<path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
+    tag: '<path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/>',
+    ban: '<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+    dice: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01"/>',
+    shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>',
+    alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/>',
+    close: '<path d="M18 6 6 18M6 6l12 12"/>',
+    thumbsUp: '<path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>',
+    thumbsDown: '<path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/>',
+    flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+    scale: '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
+    rotateCw: '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>',
+    rotateCcw: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+    pencil: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+    eyeOff: '<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/>',
+    bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+    camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+    skipForward: '<polygon points="5 4 15 12 5 20 5 4"/><line x1="19" x2="19" y1="5" y2="19"/>',
+    sunrise: '<path d="M12 2v8"/><path d="m4.93 10.93 1.41 1.41"/><path d="M2 18h2"/><path d="M20 18h2"/><path d="m19.07 10.93-1.41 1.41"/><path d="M22 22H2"/><path d="m8 6 4-4 4 4"/><path d="M16 18a4 4 0 0 0-8 0"/>',
+    tv: '<rect width="20" height="15" x="2" y="7" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/>',
+    smartphone: '<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',
+    home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+    droplet: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
+    compass: '<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
+    trophy: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+    mask: '<path d="M2 12a5 5 0 0 0 5 5 8 8 0 0 1 5 2 8 8 0 0 1 5-2 5 5 0 0 0 5-5V7h-5a8 8 0 0 0-5 2 8 8 0 0 0-5-2H2Z"/><path d="M6 11c1.5 0 3 .5 3 2-2 0-3 0-3-2Z"/><path d="M18 11c-1.5 0-3 .5-3 2 2 0 3 0 3-2Z"/>'
+  };
+  window.botcSvg = function(name, cls = 'w-3.5 h-3.5') {
+    const d = P[name];
+    if (!d) return '';
+    return `<svg class="${cls} inline-block shrink-0 align-middle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  };
+  window.hydrateBotcSvgIcons = function(root = document) {
+    (root || document).querySelectorAll('[data-botc-icon]').forEach(el => {
+      const name = el.getAttribute('data-botc-icon');
+      const cls = el.getAttribute('data-botc-icon-class') || 'w-3.5 h-3.5';
+      const svg = window.botcSvg(name, cls);
+      if (svg) el.innerHTML = svg;
+    });
+  };
+  window.bindBotcEscapeClose = function(modalRules) {
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      for (const rule of (modalRules || [])) {
+        const el = document.getElementById(rule.id);
+        if (el && !el.classList.contains('hidden')) {
+          if (typeof rule.onClose === 'function') rule.onClose(el);
+          else el.classList.add('hidden');
+          e.preventDefault();
+          break;
+        }
+      }
+    });
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => window.hydrateBotcSvgIcons());
+  } else {
+    window.hydrateBotcSvgIcons();
+  }
 })();

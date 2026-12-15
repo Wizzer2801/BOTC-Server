@@ -8,16 +8,13 @@
   <script src="vendor/tailwindcss.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Cormorant+Garamond:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
   <script src="botc_data.js?v=25"></script>
   <script src="botc_almanac.js?v=4"></script>
   <style>
-    body {
-      font-family: 'Inter', sans-serif;
-    }
-    .cinzel {
-      font-family: 'Cinzel', serif;
-    }
+    html { font-size: 20px; }
+    body { font-family: 'EB Garamond', Georgia, 'Times New Roman', serif; }
+    .cinzel { font-family: 'Cormorant Garamond', 'Cinzel', Georgia, serif; letter-spacing: 0.03em; }
     .almanac-list ul {
       list-style-type: disc;
       padding-left: 1.25rem;
@@ -63,14 +60,14 @@
     <!-- Quick Character Switcher & Display Link -->
     <div class="flex items-center gap-2 flex-wrap">
       <div class="flex items-center gap-1.5 bg-stone-900 border border-stone-800 rounded-xl px-2.5 py-1.5 shadow">
-        <span class="text-xs">🔍</span>
-        <label for="charSwitcher" class="text-[10px] font-bold uppercase text-stone-400">Character:</label>
+        <span class="text-xs"><span data-botc-icon="eye" data-botc-icon-class="w-3.5 h-3.5"></span></span>
+        <label for="charSwitcher" class="text-xs font-bold uppercase text-stone-400">Character:</label>
         <select id="charSwitcher" class="bg-stone-950 border border-stone-700 text-stone-100 text-xs rounded-lg px-2 py-1 focus:outline-none focus:border-rose-500 font-semibold cursor-pointer">
         </select>
       </div>
 
       <a href="botc_display.html" class="px-3.5 py-2 rounded-xl bg-rose-900/90 hover:bg-rose-800 text-stone-100 border border-rose-700 text-xs font-bold transition active:scale-95 flex items-center gap-2 shadow">
-        <span>📺</span>
+        <span><span data-botc-icon="tv" data-botc-icon-class="w-3.5 h-3.5"></span></span>
         <span>Launch Main Display</span>
       </a>
     </div>
@@ -340,13 +337,13 @@
             </div>
             <div class="flex-grow">
               <div class="flex flex-wrap items-center gap-2 mb-2">
-                <span class="text-[10px] px-2.5 py-0.5 rounded-full border font-bold uppercase tracking-wider ${theme.badge}">
+                <span class="text-xs px-2.5 py-0.5 rounded-full border font-bold uppercase tracking-wider ${theme.badge}">
                   ${theme.alignment}
                 </span>
-                <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-stone-950 text-stone-300 border border-stone-800 font-semibold">
+                <span class="text-xs px-2.5 py-0.5 rounded-full bg-stone-950 text-stone-300 border border-stone-800 font-semibold">
                   Origin: ${charEdition}
                 </span>
-                ${setupMod ? `<span class="text-[10px] px-2.5 py-0.5 rounded-full bg-purple-950 text-purple-300 border border-purple-700/80 font-bold uppercase tracking-wider">⚙️ Modifies Setup</span>` : ''}
+                ${setupMod ? `<span class="text-xs px-2.5 py-0.5 rounded-full bg-purple-950 text-purple-300 border border-purple-700/80 font-bold uppercase tracking-wider">⚙️ Modifies Setup</span>` : ''}
               </div>
               <h1 class="cinzel text-2xl sm:text-4xl font-black tracking-wider text-stone-100">
                 ${charName}
@@ -357,7 +354,7 @@
 
           <!-- Official Ability Box -->
           <div class="mt-5 p-4 rounded-xl border ${theme.abilityBox}">
-            <div class="text-[10px] font-bold uppercase tracking-widest opacity-75 mb-1">Official Character Ability</div>
+            <div class="text-xs font-bold uppercase tracking-widest opacity-75 mb-1">Official Character Ability</div>
             <p class="text-sm sm:text-base font-bold text-stone-100 leading-relaxed">
               "${charAbility}"
             </p>
@@ -389,7 +386,7 @@
                     <div class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-rose-300 transition-colors truncate">
                       ${s.name}
                     </div>
-                    <div class="text-[10px] text-stone-400">${s.type}</div>
+                    <div class="text-xs text-stone-400">${s.type}</div>
                   </div>
                   <span class="text-stone-500 group-hover:text-rose-300 group-hover:translate-x-0.5 transition-all text-xs ml-2">→</span>
                 </a>
@@ -432,21 +429,21 @@
               <div class="mt-4 pt-4 border-t border-stone-800/80 space-y-3">
                 ${roleMeta?.firstNightReminder ? `
                   <div class="p-3 rounded-xl bg-indigo-950/40 border border-indigo-800/60">
-                    <div class="text-[10px] font-bold uppercase tracking-wider text-indigo-300 mb-1">🌙 First Night Prompt</div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-indigo-300 mb-1">🌙 First Night Prompt</div>
                     <p class="text-xs text-stone-200 leading-relaxed">${roleMeta.firstNightReminder}</p>
                   </div>
                 ` : ''}
                 ${roleMeta?.otherNightReminder ? `
                   <div class="p-3 rounded-xl bg-purple-950/40 border border-purple-800/60">
-                    <div class="text-[10px] font-bold uppercase tracking-wider text-purple-300 mb-1">🌕 Other Nights Prompt</div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-purple-300 mb-1">🌕 Other Nights Prompt</div>
                     <p class="text-xs text-stone-200 leading-relaxed">${roleMeta.otherNightReminder}</p>
                   </div>
                 ` : ''}
                 ${reminders.length > 0 ? `
                   <div>
-                    <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1.5">🏷️ Grimoire Reminder Tokens</div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-stone-400 mb-1.5">🏷️ Grimoire Reminder Tokens</div>
                     <div class="flex flex-wrap gap-1.5">
-                      ${reminders.map(r => `<span class="text-[10px] px-2.5 py-0.5 rounded-full bg-stone-950 text-amber-300 border border-amber-800/70 font-bold uppercase tracking-wider">${r}</span>`).join('')}
+                      ${reminders.map(r => `<span class="text-xs px-2.5 py-0.5 rounded-full bg-stone-950 text-amber-300 border border-amber-800/70 font-bold uppercase tracking-wider">${r}</span>`).join('')}
                     </div>
                   </div>
                 ` : ''}
@@ -480,7 +477,7 @@
                   Djinn Jinxes &amp; Special Interactions
                 </h2>
               </div>
-              <span class="text-[10px] px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800 font-bold">
+              <span class="text-xs px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800 font-bold">
                 ${allJinxes.length} Jinx${allJinxes.length === 1 ? '' : 'es'}
               </span>
             </div>
@@ -497,7 +494,7 @@
                         ${window.renderBotcIcon(partner, partnerIcon, 'w-5 h-5')}
                         <span>${charName} + ${partner}</span>
                       </span>
-                      <span class="text-[10px] text-stone-500 group-hover:text-amber-300">View ${partner} →</span>
+                      <span class="text-xs text-stone-500 group-hover:text-amber-300">View ${partner} →</span>
                     </div>
                     <p class="text-xs text-stone-300 leading-relaxed">${j.rule}</p>
                   </a>

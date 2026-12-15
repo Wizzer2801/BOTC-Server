@@ -8,81 +8,91 @@
   <script src="vendor/tailwindcss.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Cormorant+Garamond:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
   <!-- MQTT for Cross-Device Real-Time Sync -->
   <script src="vendor/mqttws31.min.js"></script>
-  <!-- GridStack Dashboard Layout (Offline Bundled) -->
-  <link rel="stylesheet" href="vendor/gridstack.min.css">
-  <script src="vendor/gridstack-all.js"></script>
   <!-- Shared Static Rules, Scripts, and Night Order Data -->
-  <script src="botc_data.js?v=29"></script>
+  <script src="botc_data.js?v=30"></script>
+  <!-- dual-theme enabled -->
   <style>
+    html {
+      font-size: 18px;
+    }
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: 'EB Garamond', Georgia, 'Times New Roman', serif;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
     }
     .cinzel {
-      font-family: 'Cinzel', serif;
+      font-family: 'Cormorant Garamond', 'Cinzel', Georgia, serif;
+      letter-spacing: 0.03em;
     }
-    /* Smooth touch scrolling */
     .touch-scroll {
       -webkit-overflow-scrolling: touch;
     }
+    .botc-sheet-section {
+      background: transparent !important;
+      border: 0 !important;
+      border-bottom: 1px solid rgba(168, 162, 158, 0.18) !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      padding: 0 0 0.65rem 0 !important;
+    }
+    html.botc-parchment .botc-sheet-section { border-bottom: 1px solid rgba(120, 82, 34, 0.28) !important; }
+    .botc-sheet-section:last-child {
+      border-bottom: 0 !important;
+      padding-bottom: 0 !important;
+    }
+    .botc-sheet-ledger {
+      border: 1px solid rgba(120, 82, 34, 0.35);
+      border-radius: 0.5rem;
+      overflow: hidden;
+      background: rgba(28, 25, 23, 0.72);
+    }
+      html.botc-parchment .botc-sheet-ledger { border: 1px solid rgba(120, 82, 34, 0.35); background: rgba(255, 250, 240, 0.45); }
   </style>
 </head>
-<body class="bg-stone-950 text-stone-200 min-h-screen flex flex-col p-3 pb-8 selection:bg-rose-900 selection:text-white">
+<body class="bg-stone-950 text-stone-200 min-h-screen flex flex-col px-3 py-2 pb-6 selection:bg-rose-900 selection:text-white overflow-x-hidden">
+  <div id="botcPhoneSheet" class="w-full max-w-xl mx-auto flex flex-col gap-2.5 min-w-0">
 
   <!-- TOP MOBILE HEADER -->
-  <header class="flex items-center justify-between pb-2.5 border-b border-stone-800/80 mb-3 flex-shrink-0">
+  <header class="flex flex-wrap items-center justify-between gap-1.5 pb-2 border-b border-amber-900/30 flex-shrink-0">
     <div class="flex items-center gap-2">
-      <a id="portalHomeLink" href="index.html" title="Return to Portal Index" class="w-8 h-8 rounded-lg bg-rose-950 hover:bg-rose-900 border border-rose-700 hover:border-rose-500 flex items-center justify-center text-rose-400 font-bold shadow-inner transition active:scale-95">
-        🩸
+      <a id="portalHomeLink" href="index.html" title="Return to Portal Index" class="w-7 h-7 rounded-lg bg-rose-950 hover:bg-rose-900 border border-rose-700 hover:border-rose-500 flex items-center justify-center text-rose-400 font-bold shadow-inner transition active:scale-95 text-sm">
+        <span data-botc-icon="droplet" data-botc-icon-class="w-3.5 h-3.5"></span>
       </a>
       <div>
-        <h1 class="cinzel text-sm sm:text-base font-black tracking-wider text-stone-100 flex items-center gap-1.5">
+        <h1 class="cinzel text-sm font-black tracking-wider text-stone-100 leading-tight">
           BOTC-PHONE
         </h1>
-        <p class="text-[10px] text-stone-400 font-medium">Player Companion</p>
+        <p class="text-[9px] text-stone-400 font-medium leading-tight">Character Sheet</p>
       </div>
     </div>
 
     <!-- Room / Sync Status Indicator, Wake Lock, Sound & Display Link -->
     <div class="flex items-center gap-1">
-      <button id="wakeLockBtn" type="button" title="Keep phone screen awake to prevent disconnect" class="px-1.5 py-0.5 rounded-lg bg-stone-900 border border-stone-800 text-stone-400 hover:text-amber-300 text-[10px] font-bold transition active:scale-95">
-        🔆 Wake
+      <button type="button" data-theme-toggle aria-label="Toggle Light Parchment mode" title="Switch to Light Parchment mode (e-ink friendly)" class="p-1.5 rounded bg-stone-900 border border-stone-800 text-stone-300 hover:text-amber-300 text-xs transition active:scale-95 flex items-center justify-center"><span data-theme-icon><span data-botc-icon="scroll" data-botc-icon-class="w-3.5 h-3.5"></span></span></button>
+      <button id="wakeLockBtn" type="button" title="Keep phone screen awake to prevent disconnect" class="px-1.5 py-1 rounded bg-stone-900 border border-stone-800 text-stone-400 hover:text-amber-300 text-[10px] font-bold transition active:scale-95">
+        <span data-botc-icon="sun" data-botc-icon-class="w-3.5 h-3.5"></span> Wake
       </button>
       <button id="phoneSoundBtn" type="button" title="Toggle timer & phase chime" class="p-1 rounded bg-stone-900 border border-emerald-700/80 text-emerald-300 text-xs transition active:scale-95">
-        🔔
+        <span data-botc-icon="bell" data-botc-icon-class="w-3.5 h-3.5"></span>
       </button>
       <div id="syncBadge" class="flex items-center gap-1 bg-stone-900 border border-stone-800 text-stone-400 text-[10px] font-bold px-2 py-0.5 rounded-full">
         <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
         <span id="roomCodeText">Connecting...</span>
       </div>
-      <button id="savePhoneLayoutBtn" type="button" title="Save tile layout on this phone" class="p-1 rounded bg-stone-900 border border-stone-800 text-stone-300 hover:text-amber-300 text-xs transition active:scale-95">
-        📐
-      </button>
-      <button id="lockPhoneLayoutBtn" type="button" title="Layout locked — tap to unlock dragging &amp; resizing" class="p-1 rounded bg-amber-950/60 border border-amber-600/80 text-amber-300 hover:text-amber-200 text-xs transition active:scale-95">
-        🔒
-      </button>
-      <button type="button" data-theme-toggle title="Switch to Light Parchment mode (e-ink friendly)" class="p-1 rounded bg-stone-900 border border-stone-800 text-stone-300 hover:text-amber-300 text-xs transition active:scale-95">
-        📜
-      </button>
-      <a id="switchToDisplayLink" href="botc_display.html" class="p-1 rounded bg-stone-900 border border-stone-800 text-stone-400 hover:text-stone-200 text-xs" title="Switch to Main Display">
-        📺
+      <a id="switchToDisplayLink" href="botc_display.html" aria-label="Switch to Main Display" class="p-1 rounded bg-stone-900 border border-stone-800 text-stone-200 hover:text-amber-300 text-xs flex items-center justify-center" title="Switch to Main Display">
+        <span data-botc-icon="clipboard"></span>
       </a>
     </div>
   </header>
 
-  <!-- DRAGGABLE & RESIZABLE PHONE DASHBOARD -->
-  <div id="botcPhoneDashboardGrid" class="grid-stack">
-
-  <!-- 1. LIVE TOWN STATUS & TOWN CENSUS (Combined Compact Tile) -->
-  <div class="grid-stack-item" gs-id="phone-tile-status" gs-x="0" gs-y="0" gs-w="12" gs-h="6" gs-min-w="6" gs-min-h="5">
-  <section class="grid-stack-item-content bg-stone-900/90 border border-stone-800 rounded-2xl p-2.5 shadow-xl justify-between">
+  <!-- 1. LIVE TOWN STATUS & TOWN CENSUS (Compact Ledger Header) -->
+  <section class="botc-sheet-section">
     <div class="botc-drag-handle flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
-        <span id="phaseIcon" class="text-xl flex-shrink-0">🌙</span>
+        <span id="phaseIcon" class="text-xl flex-shrink-0"><span data-botc-icon="moon" data-botc-icon-class="w-3.5 h-3.5"></span></span>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <span id="phaseBadge" class="cinzel text-xs font-black text-indigo-300">FIRST NIGHT</span>
@@ -91,147 +101,121 @@
               8 Players (Standard)
             </span>
           </div>
-          <p id="phaseDesc" class="text-[9px] text-stone-400 truncate">Setup, Claim Seats &amp; First Night Wakes</p>
+          <p id="phaseDesc" class="text-xs text-stone-400 truncate">Setup, Claim Seats &amp; First Night Wakes</p>
         </div>
       </div>
       <!-- Timer Display (Reflected from Projector) -->
       <div class="text-right flex-shrink-0">
         <div id="timerDisplay" class="cinzel text-2xl font-black text-amber-300 leading-none tracking-wider">05:00</div>
-        <div id="timerStageLabel" class="cinzel text-[9px] uppercase tracking-widest text-amber-400/90 font-bold mt-0.5">Day</div>
+        <div id="timerStageLabel" class="cinzel text-[11px] uppercase tracking-widest text-amber-400/90 font-bold mt-0.5">Day</div>
       </div>
     </div>
 
-    <!-- Compact Town Census Role Breakdown -->
-    <div class="grid grid-cols-4 gap-1.5 text-center mt-2 pt-2 border-t border-amber-900/30">
-      <div class="botc-census-box rounded-lg">
-        <div class="flex items-center justify-center gap-0.5 px-1 py-0.5 bg-blue-950/60 border-b border-blue-900/40 text-[8px] font-bold uppercase text-blue-300 min-w-0">
-          <span class="flex-shrink-0">🛡️</span><span class="truncate">Townsfolk</span>
-        </div>
-        <div id="censusTownsfolk" class="cinzel text-lg sm:text-xl font-black text-blue-200 leading-tight py-1">5</div>
+    <!-- Compact Town Census Ledger -->
+    <div class="botc-sheet-ledger grid grid-cols-4 divide-x divide-amber-900/25 text-center mt-2">
+      <div class="py-1 px-1">
+        <div class="text-[10.5px] font-bold uppercase tracking-wider text-blue-300 truncate">Townsfolk</div>
+        <div id="censusTownsfolk" class="cinzel text-lg font-black text-blue-200 leading-tight">5</div>
       </div>
-      <div class="botc-census-box rounded-lg">
-        <div class="flex items-center justify-center gap-0.5 px-1 py-0.5 bg-cyan-950/60 border-b border-cyan-900/40 text-[8px] font-bold uppercase text-cyan-300 min-w-0">
-          <span class="flex-shrink-0">🎭</span><span class="truncate">Outsiders</span>
-        </div>
-        <div id="censusOutsider" class="cinzel text-lg sm:text-xl font-black text-cyan-200 leading-tight py-1">1</div>
+      <div class="py-1 px-1">
+        <div class="text-[10.5px] font-bold uppercase tracking-wider text-cyan-300 truncate">Outsiders</div>
+        <div id="censusOutsider" class="cinzel text-lg font-black text-cyan-200 leading-tight">1</div>
       </div>
-      <div class="botc-census-box rounded-lg">
-        <div class="flex items-center justify-center gap-0.5 px-1 py-0.5 bg-amber-950/60 border-b border-amber-900/40 text-[8px] font-bold uppercase text-amber-300 min-w-0">
-          <span class="flex-shrink-0">🗡️</span><span class="truncate">Minions</span>
-        </div>
-        <div id="censusMinion" class="cinzel text-lg sm:text-xl font-black text-amber-200 leading-tight py-1">1</div>
+      <div class="py-1 px-1">
+        <div class="text-[10.5px] font-bold uppercase tracking-wider text-amber-300 truncate">Minions</div>
+        <div id="censusMinion" class="cinzel text-lg font-black text-amber-200 leading-tight">1</div>
       </div>
-      <div class="botc-census-box rounded-lg">
-        <div class="flex items-center justify-center gap-0.5 px-1 py-0.5 bg-rose-950/60 border-b border-rose-900/40 text-[8px] font-bold uppercase text-rose-300 min-w-0">
-          <span class="flex-shrink-0">👹</span><span class="truncate">Demons</span>
-        </div>
-        <div id="censusDemon" class="cinzel text-lg sm:text-xl font-black text-rose-200 leading-tight py-1">1</div>
+      <div class="py-1 px-1">
+        <div class="text-[10.5px] font-bold uppercase tracking-wider text-rose-300 truncate">Demons</div>
+        <div id="censusDemon" class="cinzel text-lg font-black text-rose-200 leading-tight">1</div>
       </div>
     </div>
 
     <div id="travelerBanner" class="hidden mt-1.5 p-1 bg-amber-950/50 border border-amber-800/60 rounded text-[9px] text-amber-300 text-center font-medium">
-      ⚠️ Extra players beyond 15 should join as <strong class="text-amber-200">Travelers</strong>!
+      <span data-botc-icon="alert" data-botc-icon-class="w-3.5 h-3.5"></span> Extra players beyond 15 should join as <strong class="text-amber-200">Travelers</strong>!
     </div>
   </section>
-  </div>
 
-  <!-- 2. PERSONAL SEAT CONTROLS (My Seat) -->
-  <div class="grid-stack-item" gs-id="phone-tile-seat" gs-x="0" gs-y="6" gs-w="12" gs-h="10" gs-min-w="6" gs-min-h="8">
-  <section class="grid-stack-item-content bg-gradient-to-b from-stone-900 to-stone-950 border border-rose-800/80 rounded-2xl p-3.5 shadow-2xl relative overflow-y-auto">
-    <div class="botc-drag-handle flex items-center justify-between pb-2 border-b border-stone-800/80 mb-2.5">
-      <div class="flex items-center gap-1.5">
-        <span class="text-lg">🪑</span>
-        <h2 class="cinzel text-sm font-bold text-rose-300 tracking-wide">My Seat Controls</h2>
-      </div>
-      <div class="flex items-center gap-1">
-        <label id="claimedSeatLabel" for="claimedSeatSelect" class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Claim Seat:</label>
-        <select id="claimedSeatSelect" class="botc-recessed bg-stone-950 border border-amber-800/70 text-amber-200 text-xs rounded-lg px-2 py-1 font-bold focus:outline-none">
-          <!-- Populated dynamically -->
-        </select>
-      </div>
-    </div>
-
-    <!-- Active Player Customizer -->
-    <div class="space-y-2.5">
-      <!-- Player Name Input -->
-      <div>
-        <label class="block text-[10px] uppercase font-bold text-stone-400 mb-1">My Display Name / Role Claim</label>
-        <div class="flex items-center gap-1.5">
-          <input type="text" id="mySeatNameInput" placeholder="Enter your name" class="botc-recessed flex-grow bg-stone-900/90 border border-stone-700 rounded-xl px-3 py-2 text-sm font-bold text-stone-100 focus:outline-none focus:border-amber-500">
-          <button id="saveNameBtn" class="botc-brass-btn px-3 py-2 rounded-xl text-xs font-bold transition active:scale-95">Save</button>
-        </div>
-      </div>
-
-      <!-- Life Status & Ghost Vote Action Cards -->
-      <div class="grid grid-cols-2 gap-2 pt-1">
-        <!-- 3-Click Life Status Button -->
-        <div>
-          <label class="block text-[10px] uppercase font-bold text-stone-400 mb-1">Life Status (Tap to cycle)</label>
-          <button id="mySeatLifeBtn" class="w-full py-2 px-2 rounded-xl bg-emerald-950 border border-emerald-600 text-emerald-300 text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-95 shadow">
-            <span id="mySeatLifeIcon">❤️</span>
-            <span id="mySeatLifeText">Alive</span>
-          </button>
-        </div>
-
-        <!-- Ghost Vote Toggle Button -->
-        <div>
-          <label class="block text-[10px] uppercase font-bold text-stone-400 mb-1">Ghost Vote Token</label>
-          <button id="mySeatGhostBtn" class="w-full py-2 px-2 rounded-xl bg-sky-950 border border-sky-600 text-sky-200 text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-95 shadow">
-            <span id="mySeatGhostIcon">👻</span>
-            <span id="mySeatGhostText">Vote Ready</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Nominations Control (Visible only during Day -> Nominations stage) -->
-      <div id="phoneNominationBox" class="hidden pt-2 border-t border-stone-800/80">
-        <label for="nominateSeatSelect" class="block text-[10px] uppercase font-bold text-rose-300 mb-1">⚖️ Nominate for Execution (Noms Phase)</label>
-        <div id="phoneRiotPrompt" class="hidden mb-1.5 px-2.5 py-1.5 rounded-lg text-[10px] font-bold border"></div>
-        <div class="flex items-center gap-2">
-          <select id="nominateSeatSelect" class="flex-1 min-w-0 bg-stone-950 border border-rose-800/80 text-stone-100 text-xs font-bold rounded-xl px-2.5 py-2 focus:outline-none focus:border-rose-500 shadow-inner">
+  <!-- 2. PERSONAL SEAT CONTROLS (Character Sheet Identity) -->
+  <section class="botc-sheet-section">
+    <div class="flex flex-wrap items-center justify-between pb-1.5 mb-1.5 gap-1.5">
+      <h2 id="mySeatSectionTitle" class="cinzel text-sm font-bold text-rose-300 tracking-wider uppercase truncate">My Character &amp; Seat</h2>
+      <div class="flex flex-wrap items-center gap-1 flex-shrink-0">
+        <button id="mySeatLifeBtn" class="px-2 py-0.5 rounded-md bg-emerald-950 border border-emerald-600 text-emerald-300 text-[11px] font-extrabold inline-flex items-center gap-1 transition active:scale-95 whitespace-nowrap">
+          <span id="mySeatLifeIcon"><span data-botc-icon="heart" data-botc-icon-class="w-3.5 h-3.5"></span></span>
+          <span id="mySeatLifeText">Alive</span>
+        </button>
+        <button id="mySeatGhostBtn" class="px-2 py-0.5 rounded-md bg-sky-950 border border-sky-600 text-sky-200 text-[11px] font-extrabold inline-flex items-center gap-1 transition active:scale-95 whitespace-nowrap">
+          <span id="mySeatGhostIcon"><span data-botc-icon="ghost" data-botc-icon-class="w-3.5 h-3.5"></span></span>
+          <span id="mySeatGhostText">Vote Ready</span>
+        </button>
+        <div id="seatClaimWrap" class="flex items-center gap-1">
+          <label id="claimedSeatLabel" for="claimedSeatSelect" class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Seat:</label>
+          <select id="claimedSeatSelect" class="botc-recessed bg-stone-950 border border-amber-800/70 text-amber-200 text-xs rounded-md px-2 py-0.5 font-bold focus:outline-none">
           </select>
-          <button id="nominateSeatBtn" type="button" class="px-3.5 py-2 rounded-xl bg-rose-900 hover:bg-rose-800 border border-rose-600 text-white text-xs font-extrabold transition active:scale-95 shadow shrink-0">
-            ⚖️ Nominate
+        </div>
+        <button id="editSeatBtn" type="button" class="hidden botc-brass-btn px-2.5 py-0.5 rounded-md text-[11px] font-bold transition active:scale-95">Edit</button>
+      </div>
+    </div>
+
+    <div class="space-y-2">
+      <div id="seatNameEditRow" class="flex items-center gap-1.5">
+        <input type="text" id="mySeatNameInput" placeholder="Display name / role claim" class="botc-recessed flex-grow min-w-0 bg-stone-900/90 border border-stone-700 rounded-lg px-2.5 py-1.5 text-sm font-bold text-stone-100 focus:outline-none focus:border-amber-500">
+        <button id="saveNameBtn" class="botc-brass-btn px-3 py-1.5 rounded-lg text-xs font-bold transition active:scale-95">Save</button>
+      </div>
+
+      <div class="hidden">
+        <!-- moved mySeatLifeBtn -->
+          <!-- moved -->
+          <!-- moved -->
+        </button>
+        <!-- moved mySeatGhostBtn -->
+          <!-- moved -->
+          <!-- moved -->
+        </button>
+      </div>
+
+      <div id="phoneNominationBox" class="hidden pt-1.5 border-t border-amber-900/20">
+        <label for="nominateSeatSelect" class="block text-[9px] uppercase font-bold text-rose-300 mb-1">Nominate for Execution (Noms Phase)</label>
+        <div id="phoneRiotPrompt" class="hidden mb-1.5 px-2 py-1 rounded text-[10px] font-bold border"></div>
+        <div class="flex items-center gap-1.5">
+          <select id="nominateSeatSelect" class="flex-1 min-w-0 bg-stone-950 border border-rose-800/80 text-stone-100 text-xs font-bold rounded-lg px-2 py-1.5 focus:outline-none focus:border-rose-500">
+          </select>
+          <button id="nominateSeatBtn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-900 hover:bg-rose-800 border border-rose-600 text-white text-xs font-extrabold transition active:scale-95 shrink-0">
+            Nominate
           </button>
         </div>
       </div>
     </div>
   </section>
-  </div>
 
-  <!-- 3. TOWN CIRCLE / NIGHT ORDER / CHARACTERS TILE -->
-  <div class="grid-stack-item" gs-id="phone-tile-stage" gs-x="0" gs-y="16" gs-w="12" gs-h="17" gs-min-w="6" gs-min-h="10">
-  <div class="grid-stack-item-content botc-brass-card bg-stone-900/90 border border-stone-800 rounded-2xl p-2.5 shadow-xl flex flex-col min-h-0">
-  <!-- 3. MOBILE TAB SWITCHER: SEATING CHART vs NIGHT ORDER vs CHARACTERS -->
-  <div class="botc-drag-handle flex items-center bg-stone-900 p-1 rounded-xl border border-stone-800 mb-2 text-xs font-bold text-center flex-shrink-0">
-    <span class="px-1.5 text-stone-500 text-xs select-none" title="Drag to move tile">⋮⋮</span>
-    <button id="tabSeatsBtn" class="flex-1 py-1.5 rounded-lg bg-amber-900/45 text-amber-100 border border-amber-600/70 shadow transition">
-      🪑 Seating Chart
+  <!-- 3. TOWN CIRCLE / NIGHT ORDER / CHARACTERS SHEET TABS -->
+  <section class="botc-sheet-section flex flex-col min-w-0">
+  <div class="flex items-center border-b border-amber-900/30 mb-2 text-xs font-bold text-center flex-shrink-0 gap-1">
+    <button id="tabSeatsBtn" class="flex-1 py-1.5 border-b-2 border-amber-600 text-amber-100 transition truncate">
+      Seating Chart
     </button>
-    <button id="tabNightBtn" class="flex-1 py-1.5 rounded-lg text-stone-400 hover:text-stone-200 transition">
-      🕯️ Night Order
+    <button id="tabNightBtn" class="flex-1 py-1.5 border-b-2 border-transparent text-stone-400 hover:text-stone-200 transition truncate">
+      Night Order
     </button>
-    <button id="tabCharsBtn" class="flex-1 py-1.5 rounded-lg text-stone-400 hover:text-stone-200 transition">
-      📖 Characters
+    <button id="tabCharsBtn" class="flex-1 py-1.5 border-b-2 border-transparent text-stone-400 hover:text-stone-200 transition truncate">
+      Characters
     </button>
   </div>
 
   <!-- TAB 1: SEATING CHART (Mobile Roster) -->
-  <section id="seatsSection" class="p-0.5 flex-grow flex flex-col min-h-0">
-    <div class="botc-drag-handle flex items-center justify-between pb-2 border-b border-stone-800/80 mb-2.5">
-      <div>
+  <section id="seatsSection" class="flex flex-col min-w-0">
+    <div class="flex flex-wrap items-center justify-between pb-1.5 mb-1.5 gap-1.5">
+      <div class="min-w-0">
         <h3 class="cinzel text-xs font-bold text-stone-200 tracking-wide">Town Square Circle</h3>
-        <p class="text-[9px] text-stone-400">Clockwise from Storyteller's left</p>
+        <p class="text-xs text-stone-400 truncate">Clockwise from Storyteller's left</p>
       </div>
-      <div class="flex items-center gap-1.5">
-        <div class="flex items-center gap-0.5 bg-stone-950 border border-stone-800 p-0.5 rounded-lg text-[9px] font-bold" title="Zoom seat circle">
-          <button id="circleZoomOutBtn" type="button" class="px-1.5 py-0.5 rounded text-stone-300 hover:bg-stone-800 transition" title="Zoom out seats">➖</button>
-          <button id="circleZoomResetBtn" type="button" class="px-1 py-0.5 rounded text-stone-300 hover:bg-stone-800 transition min-w-[32px] text-center" title="Reset seat zoom">100%</button>
-          <button id="circleZoomInBtn" type="button" class="px-1.5 py-0.5 rounded text-stone-300 hover:bg-stone-800 transition" title="Zoom in seats">➕</button>
+      <div class="flex items-center gap-1 flex-shrink-0">
+        <div class="flex items-center gap-0.5 bg-stone-950 border border-stone-800 p-0.5 rounded text-[9px] font-bold" title="Zoom seat circle">
+          <button id="circleZoomOutBtn" type="button" aria-label="Zoom out seats" class="px-1.5 py-0.5 rounded text-stone-300 hover:bg-stone-800 transition" title="Zoom out seats">-</button>
+          <button id="circleZoomResetBtn" type="button" aria-label="Reset seat zoom" class="px-1.5 py-0.5 rounded text-stone-300 hover:bg-stone-800 transition min-w-[32px] text-center" title="Reset seat zoom">100%</button>
+          <button id="circleZoomInBtn" type="button" aria-label="Zoom in seats" class="px-1.5 py-0.5 rounded text-stone-300 hover:bg-stone-800 transition" title="Zoom in seats">+</button>
         </div>
-        <span class="px-2 py-0.5 rounded bg-rose-950 text-rose-200 border border-rose-800/60 text-[9px] font-bold">
-          ⭕ Town Circle
-        </span>
       </div>
     </div>
 
@@ -239,7 +223,7 @@
     <div id="phoneFabledBar" class="hidden flex flex-wrap items-center gap-1 mb-2"></div>
 
     <!-- Circle Stage on Mobile -->
-    <div id="phoneCircleViewport" class="relative w-full flex-grow min-h-[220px] rounded-xl bg-stone-950/60 border border-stone-900/80 overflow-hidden mb-1">
+    <div id="phoneCircleViewport" class="relative w-full h-[310px] rounded-xl overflow-hidden">
       <div class="botc-astrolabe-ring"></div>
       <div id="phoneCircleCenterEmblem" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none opacity-15">
         <svg class="w-20 h-20 text-rose-700" viewBox="0 0 100 100" fill="currentColor">
@@ -250,7 +234,14 @@
       <!-- Boomdandy Countdown Banner -->
       <div id="boomdandyBanner" class="hidden absolute top-7 left-1/2 -translate-x-1/2 z-30 pointer-events-none w-[90%] max-w-[260px]">
         <div class="px-3 py-1.5 rounded-xl bg-rose-950/95 border-2 border-rose-500 shadow-2xl text-center">
-          <span id="boomdandyBannerText" class="text-[11px] font-black tracking-wide text-rose-100">💣 BOOMDANDY: 10...</span>
+          <span id="boomdandyBannerText" class="text-[11px] font-black tracking-wide text-rose-100"><span data-botc-icon="alert" data-botc-icon-class="w-3.5 h-3.5"></span> BOOMDANDY: 10...</span>
+        </div>
+      </div>
+      <!-- Game Over Winner Banner -->
+      <div id="gameOverBanner" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm pointer-events-none p-4">
+        <div id="gameOverBannerCard" class="w-full max-w-[280px] rounded-2xl p-4 text-center space-y-1.5 border-2 shadow-2xl backdrop-blur-md">
+          <div id="gameOverHeadline" class="cinzel text-lg font-black tracking-wider"><span data-botc-icon="trophy" data-botc-icon-class="w-3.5 h-3.5"></span> GOOD WINS!</div>
+          <div id="gameOverReason" class="text-xs font-semibold opacity-95 leading-snug">The Demon was executed!</div>
         </div>
       </div>
       <!-- On The Block Center Card (Shown in middle of circle during Noms when a seat is nominated) -->
@@ -259,13 +250,13 @@
           <div id="phoneOnBlockLeaderBanner" class="hidden text-[8px] font-black uppercase tracking-wide rounded-lg px-1.5 py-0.5 border">
           </div>
           <div class="text-[8px] font-black uppercase tracking-widest text-rose-300 bg-rose-950/80 border border-rose-700/70 rounded-full px-2 py-0.5 inline-block">
-            🗳️ Voting Now
+            <span data-botc-icon="gavel" data-botc-icon-class="w-3.5 h-3.5"></span> Voting Now
           </div>
           <div id="phoneOnBlockTarget" class="cinzel text-xs font-black text-white truncate">#1 • Seat 1</div>
           <div id="phoneOnBlockBy" class="text-[8px] text-stone-400 truncate">Nom by #1</div>
           <div id="phoneOnBlockTally" class="text-[10px] font-extrabold text-amber-300">0 / 4 votes</div>
           <button id="phoneVoteYesBtn" type="button" class="w-full py-1 px-2 rounded-lg bg-emerald-950 hover:bg-emerald-900 border border-emerald-600 text-emerald-200 text-[10px] font-extrabold transition active:scale-95">
-            ✋ Vote Yes
+            <span data-botc-icon="hand" data-botc-icon-class="w-3.5 h-3.5"></span> Vote Yes
           </button>
         </div>
       </div>
@@ -276,88 +267,79 @@
   </section>
 
   <!-- TAB 2: NIGHT ORDER ACCORDION -->
-  <section id="nightSection" class="hidden p-0.5 flex-grow flex-col min-h-0 overflow-hidden">
-    <div class="botc-drag-handle flex items-center justify-between pb-2 border-b border-stone-800/80 mb-2">
-      <div class="flex items-center gap-1.5">
-        <span class="text-xs">🕯️</span>
-        <h3 class="cinzel text-xs font-bold text-indigo-300 tracking-wide">Night Order Reference</h3>
-      </div>
+  <section id="nightSection" class="hidden flex-col">
+    <div class="flex items-center justify-between pb-1.5 mb-1.5">
+      <h3 class="cinzel text-xs font-bold text-indigo-300 tracking-wide">Night Order Reference</h3>
       <div class="flex items-center bg-stone-950 border border-stone-800 p-0.5 rounded-lg text-[9px]">
         <button id="phoneNightTabFirst" class="px-2 py-0.5 rounded font-bold bg-indigo-900 text-indigo-100 border border-indigo-700 shadow">First Night</button>
         <button id="phoneNightTabOther" class="px-2 py-0.5 rounded text-stone-400 hover:text-stone-200">Other Nights</button>
       </div>
     </div>
 
-    <!-- Night Order Filter -->
     <input type="text" id="phoneNightSearch" placeholder="Search wake order..." class="w-full bg-stone-950 border border-stone-800 rounded-lg px-2.5 py-1 text-xs text-stone-200 placeholder-stone-600 mb-2 focus:outline-none focus:border-indigo-600">
 
-    <div id="phoneNightList" class="space-y-1.5 touch-scroll max-h-[360px] overflow-y-auto pr-1">
-      <!-- Populated dynamically -->
+    <div id="phoneNightList" class="space-y-1.5 touch-scroll max-h-[340px] overflow-y-auto pr-1">
     </div>
   </section>
 
   <!-- TAB 3: CHARACTERS SCRIPT REFERENCE -->
-  <section id="charsSection" class="hidden p-0.5 flex-grow flex-col min-h-0 overflow-hidden">
-    <div class="botc-drag-handle flex items-center justify-between pb-2 border-b border-stone-800/80 mb-2">
+  <section id="charsSection" class="hidden flex-col">
+    <div class="flex items-center justify-between pb-1.5 mb-1.5">
       <h3 id="phoneCharScriptTitle" class="cinzel text-xs font-bold text-stone-200">Characters Reference</h3>
       <span class="text-[9px] text-stone-400">All script roles</span>
     </div>
 
-    <div id="phoneCharsContainer" class="space-y-2.5 touch-scroll max-h-[400px] overflow-y-auto pr-1">
-      <!-- Populated dynamically -->
+    <div id="phoneCharsContainer" class="space-y-2 touch-scroll max-h-[380px] overflow-y-auto pr-1">
     </div>
   </section>
-  </div>
-  </div>
+  </section>
 
-  <!-- 4. COMBINED NOTES & WHISPERS (Option A Tabbed Tile) -->
-  <div class="grid-stack-item" gs-id="phone-tile-notes-whispers" gs-x="0" gs-y="33" gs-w="12" gs-h="9" gs-min-w="4" gs-min-h="5">
-  <section class="grid-stack-item-content bg-stone-900/90 border border-stone-800 rounded-2xl p-3 shadow-xl flex flex-col min-w-0 min-h-0">
-    <div class="botc-drag-handle flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-stone-800/80 mb-1.5 flex-shrink-0">
+  <!-- 4. COMBINED NOTES & WHISPERS -->
+  <section class="botc-sheet-section flex flex-col min-w-0">
+    <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 mb-1.5 flex-shrink-0">
       <div class="flex items-center gap-1.5">
-        <span class="text-xs">💬</span>
         <h3 class="cinzel text-xs font-bold text-amber-300 tracking-wide">Notes &amp; Whispers</h3>
         <span id="phoneWhispersStatusBadge" class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-emerald-950/70 border border-emerald-800/60 text-emerald-300">Open</span>
       </div>
       <div class="flex items-center gap-1.5">
-        <button id="threeForThreeBtn" class="text-[9px] px-2.5 py-0.5 rounded bg-blue-950 hover:bg-blue-900 text-blue-200 border border-blue-700/80 font-bold transition flex items-center gap-1 active:scale-95">
-          <span>🎲</span>
+        <button id="threeForThreeBtn" class="text-[11px] px-2 py-0.5 rounded bg-blue-950 hover:bg-blue-900 text-blue-200 border border-blue-700/80 font-bold transition flex items-center gap-1 active:scale-95">
+          <span><span data-botc-icon="dice" data-botc-icon-class="w-3.5 h-3.5"></span></span>
           <span>3 for 3</span>
         </button>
-        <button id="showMyCharBtn" class="text-[9px] px-2.5 py-0.5 rounded bg-purple-950 hover:bg-purple-900 text-purple-200 border border-purple-700/80 font-bold transition flex items-center gap-1 active:scale-95">
-          <span>🎭</span>
+        <button id="showMyCharBtn" class="text-[11px] px-2 py-0.5 rounded bg-purple-950 hover:bg-purple-900 text-purple-200 border border-purple-700/80 font-bold transition flex items-center gap-1 active:scale-95">
+          <span><span data-botc-icon="mask" data-botc-icon-class="w-3.5 h-3.5"></span></span>
           <span>Character</span>
         </button>
-        <button id="clearPlayerNotesBtn" class="text-[9px] px-2 py-0.5 rounded bg-stone-950 hover:bg-stone-800 text-stone-400 hover:text-stone-200 border border-stone-800 transition">
+        <button id="clearPlayerNotesBtn" class="text-[11px] px-2 py-0.5 rounded bg-stone-950 hover:bg-stone-800 text-stone-400 hover:text-stone-200 border border-stone-800 transition">
           Clear
         </button>
       </div>
     </div>
 
-    <div class="flex flex-wrap items-center gap-1 border-b border-stone-800 pb-1.5 mb-1.5 flex-shrink-0">
+    <div class="flex flex-wrap items-center gap-1 border-b border-amber-900/25 pb-1.5 mb-1.5 flex-shrink-0">
       <button type="button" data-phone-nw-tab="private" class="px-2.5 py-1 rounded-t-lg border-b-2 border-amber-400 bg-stone-800/70 text-amber-200 text-[11px] font-bold transition flex items-center gap-1">
-        <span>📝</span><span>My Notes</span><span id="phoneNwBadgePrivate" class="hidden px-1 py-0.2 rounded-full bg-amber-400 text-stone-950 text-[9px] font-black leading-none">*</span>
+        <span data-botc-icon="note" data-botc-icon-class="w-3 h-3"></span><span>My Notes</span><span id="phoneNwBadgePrivate" class="hidden px-1 py-0.2 rounded-full bg-amber-400 text-stone-950 text-[9px] font-black leading-none">*</span>
       </button>
       <button type="button" data-phone-nw-tab="public" class="px-2.5 py-1 rounded-t-lg border-b-2 border-transparent text-stone-400 hover:text-stone-200 text-[11px] font-bold transition flex items-center gap-1">
-        <span>📋</span><span>Public</span><span id="phoneNwBadgePublic" class="hidden px-1 py-0.2 rounded-full bg-amber-400 text-stone-950 text-[9px] font-black leading-none">*</span>
+        <span data-botc-icon="clipboard" data-botc-icon-class="w-3 h-3"></span><span>Public</span><span id="phoneNwBadgePublic" class="hidden px-1 py-0.2 rounded-full bg-amber-400 text-stone-950 text-[9px] font-black leading-none">*</span>
       </button>
       <button type="button" data-phone-nw-tab="whispers" class="px-2.5 py-1 rounded-t-lg border-b-2 border-transparent text-stone-400 hover:text-stone-200 text-[11px] font-bold transition flex items-center gap-1">
-        <span>💬</span><span>Whispers</span><span id="phoneNwBadgeWhispers" class="hidden px-1 py-0.2 rounded-full bg-amber-400 text-stone-950 text-[9px] font-black leading-none">*</span>
+        <span data-botc-icon="message" data-botc-icon-class="w-3 h-3"></span><span>Whispers</span><span id="phoneNwBadgeWhispers" class="hidden px-1 py-0.2 rounded-full bg-amber-400 text-stone-950 text-[9px] font-black leading-none">*</span>
       </button>
     </div>
 
-    <div id="phoneNwPanelPrivate" class="flex-grow flex flex-col min-h-0">
-      <textarea id="playerNotesInput" placeholder="Keep private notes, claims, bluffs, or night info here (auto-saved)..." class="botc-recessed w-full flex-grow bg-stone-950/70 border border-stone-800/80 rounded-xl p-2.5 text-stone-100 placeholder-stone-600 text-xs sm:text-sm focus:outline-none focus:border-amber-600/80 resize-none font-sans leading-relaxed tracking-wide min-h-0"></textarea>
+    <div id="phoneNwPanelPrivate" class="flex flex-col min-h-[150px]">
+      <textarea id="playerNotesInput" placeholder="Keep private notes, claims, bluffs, or night info here (auto-saved)..." class="botc-recessed w-full flex-grow min-h-[150px] bg-stone-950/70 border border-stone-800/80 rounded-lg p-2.5 text-stone-100 placeholder-stone-600 text-xs sm:text-sm focus:outline-none focus:border-amber-600/80 resize-y font-sans leading-relaxed tracking-wide"></textarea>
     </div>
 
-    <div id="phoneNwPanelPublic" class="hidden flex-grow flex-col min-h-0">
-      <div id="phonePublicNotesBody" class="botc-recessed flex-grow overflow-y-auto bg-stone-950/70 border border-stone-800/80 rounded-xl p-2.5 text-stone-200 text-xs whitespace-pre-wrap leading-relaxed min-h-0">
+    <div id="phoneNwPanelPublic" class="hidden flex-col min-h-[150px]">
+      <div id="phonePublicNotesBody" class="botc-recessed flex-grow min-h-[150px] max-h-[260px] overflow-y-auto bg-stone-950/70 border border-stone-800/80 rounded-lg p-2.5 text-stone-200 text-xs whitespace-pre-wrap leading-relaxed">
         <span class="text-stone-500 italic">No public Storyteller notes yet.</span>
       </div>
     </div>
 
-    <div id="phoneNwPanelWhispers" class="hidden flex-grow flex-col min-h-0">
-      <div id="phoneWhispersLog" class="botc-recessed flex-grow overflow-y-auto bg-stone-950/70 border border-stone-800/80 rounded-xl p-2 text-xs space-y-1.5 min-h-0 mb-2">
+    <div id="phoneNwPanelWhispers" class="hidden flex-col min-h-[150px]">
+      <div id="phoneWhispersLog" class="botc-recessed flex-grow min-h-[130px] max-h-[240px] overflow-y-auto bg-stone-950/70 border border-stone-800/80 rounded-lg p-2 text-xs space-y-1.5 mb-2">
         <div class="text-stone-500 italic">No private whispers yet.</div>
       </div>
       <div id="phoneWhispersComposer" class="flex items-center gap-1.5 flex-shrink-0 min-w-0">
@@ -367,7 +349,6 @@
       </div>
     </div>
   </section>
-  </div>
 
   </div>
 
@@ -389,7 +370,7 @@
       </div>
       <div class="grid grid-cols-3 gap-1.5 mt-4">
         <button id="rerollThreeForThreeBtn" class="py-2 px-1.5 rounded-xl bg-blue-950 hover:bg-blue-900 border border-blue-700/80 text-blue-200 font-bold text-[11px] transition active:scale-95 truncate">
-          🎲 Reroll
+          <span data-botc-icon="dice" data-botc-icon-class="w-3.5 h-3.5"></span> Reroll
         </button>
         <button id="selectThreeForThreeBtn" class="py-2 px-1.5 rounded-xl bg-amber-950/90 hover:bg-amber-900 border border-amber-700/80 text-amber-200 font-bold text-[11px] transition active:scale-95 truncate">
           ✏️ Select
@@ -423,7 +404,7 @@
       <button id="closeSpySnapshotTopBtn" class="absolute top-3 right-3 w-7 h-7 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-300 font-bold text-xs z-10">✕</button>
       <div class="text-center mb-2 pr-6">
         <div class="text-[9px] font-bold uppercase tracking-widest text-purple-400">
-          👁️ Spy Ability — Read-Only
+          <span data-botc-icon="eye" data-botc-icon-class="w-3.5 h-3.5"></span> Spy Ability — Read-Only
         </div>
         <h3 class="cinzel text-base font-black text-stone-100">Night Grimoire Snapshot</h3>
         <div id="spySnapshotMeta" class="text-[10px] text-amber-300 font-semibold mt-0.5">
@@ -443,7 +424,7 @@
 
   <!-- NOTIFICATION TOAST -->
   <div id="toast" class="fixed bottom-4 right-4 left-4 z-50 bg-stone-900 text-stone-100 border border-stone-700 px-3 py-2.5 rounded-xl shadow-2xl flex items-center justify-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none text-xs font-semibold text-center">
-    <span id="toastIcon">✨</span>
+    <span id="toastIcon"><span data-botc-icon="sparkles" data-botc-icon-class="w-3.5 h-3.5"></span></span>
     <span id="toastMsg">Notification message</span>
   </div>
 
@@ -477,6 +458,7 @@
       revealedGrimoire: null,
       spyGrimoireSnapshot: null,
       boomdandy: { active: false, secondsLeft: 10 },
+      gameOver: { active: false, winner: '', headline: '', reason: '' },
       nomination: { nomineeId: null, nominatorId: null, votes: {} },
       seatRoles: {},
       notes: '',
@@ -499,6 +481,7 @@
     // Cross-Device Local Webserver (botc_sync.php) + MQTT Setup
     let mqttClient = null;
     const CLAIMED_SEAT_KEY = 'botc_phone_claimed_seat_' + INITIAL_ROOM_ID;
+    const SEAT_COLLAPSED_KEY = 'botc_phone_seat_collapsed_' + INITIAL_ROOM_ID;
     const phoneClientId = (() => {
       try {
         const saved = localStorage.getItem('botc_phone_client_id');
@@ -785,6 +768,7 @@
         script: state.script,
         seatsLocked: !!state.seatsLocked,
         travelersEnabled: !!state.travelersEnabled,
+        gameOver: state.gameOver || { active: false, winner: '', headline: '', reason: '' },
         nomination: state.nomination || { nomineeId: null, nominatorId: null, votes: {} },
         seatRoles: state.seatRoles || {},
         notes: state.notes || '',
@@ -878,7 +862,7 @@
       const getNonTimerSig = (s) => JSON.stringify([
         s.playerCount, s.isDay, s.dayNumber, s.script, !!s.seatsLocked, !!s.travelersEnabled,
         s.whispersEnabled !== false, s.fabled || [], !!s.grimoireRevealed, s.notes || '', s.nomination || null,
-        s.boomdandy || null, s.players || [], s.seatRoles || {}, s.spyGrimoireSnapshot || null,
+        s.boomdandy || null, s.gameOver || null, s.players || [], s.seatRoles || {}, s.spyGrimoireSnapshot || null,
         s.timer ? s.timer.stageIndex : 0
       ]);
       const prevSig = getNonTimerSig(state);
@@ -893,6 +877,7 @@
       if (Array.isArray(incoming.travelerSeatIds)) state.travelerSeatIds = incoming.travelerSeatIds;
       if (incoming.organGrinderAlive !== undefined) state.organGrinderAlive = !!incoming.organGrinderAlive;
       if (Array.isArray(incoming.fabled)) state.fabled = incoming.fabled;
+      const prevRevealed = !!state.grimoireRevealed;
       if (incoming.grimoireRevealed !== undefined) {
         state.grimoireRevealed = !!incoming.grimoireRevealed;
         if (!state.grimoireRevealed) state.grimoireSecret = null;
@@ -906,13 +891,31 @@
         state.boomdandy = incoming.boomdandy || { active: false, secondsLeft: 10 };
         renderBoomdandyBanner();
       }
+      if (incoming.gameOver !== undefined) {
+        state.gameOver = incoming.gameOver || { active: false, winner: '', headline: '', reason: '' };
+        renderGameOverBanner();
+      }
       if (incoming.spyGrimoireSnapshot !== undefined) state.spyGrimoireSnapshot = incoming.spyGrimoireSnapshot;
       if (incoming.grimoireSecret !== undefined && incoming.grimoireSecret) state.grimoireSecret = incoming.grimoireSecret;
+      const prevMyPlayer = state.players.find(p => parseInt(p.id, 10) === parseInt(state.mySeatId, 10));
+      const prevMyName = prevMyPlayer ? String(prevMyPlayer.name || '').trim() : '';
       if (incoming.players) state.players = incoming.players;
-      if (incoming.notes !== undefined) state.notes = incoming.notes;
+      if (incoming.notes !== undefined) {
+        state.notes = incoming.notes;
+        renderPhonePublicNotes();
+      }
+      if (!prevRevealed && state.grimoireRevealed && String(state.notes || '').trim() && typeof switchPhoneNwTab === 'function') {
+        switchPhoneNwTab('public');
+      }
       if (incoming.timer) state.timer = incoming.timer;
 
       syncPlayerCountArray();
+      const nextMyPlayer = state.players.find(p => parseInt(p.id, 10) === parseInt(state.mySeatId, 10));
+      const nextMyName = nextMyPlayer ? String(nextMyPlayer.name || '').trim() : '';
+      const defaultMyName = `Seat ${state.mySeatId}`;
+      if (isSeatEditCollapsed && nextMyName === defaultMyName && (prevMyName !== defaultMyName || (state.dayNumber === 1 && !state.isDay && !state.seatsLocked && Object.keys(state.seatRoles || {}).length === 0))) {
+        setSeatEditCollapsed(false);
+      }
       const nextSig = getNonTimerSig(state);
       if (nextSig === prevSig) {
         const timerDisplay = document.getElementById('timerDisplay');
@@ -1004,6 +1007,7 @@
               script: state.script,
               seatsLocked: !!state.seatsLocked,
               travelersEnabled: !!state.travelersEnabled,
+              gameOver: state.gameOver || { active: false, winner: '', headline: '', reason: '' },
               nomination: state.nomination || { nomineeId: null, nominatorId: null, votes: {} },
               seatRoles: state.seatRoles || {},
               notes: state.notes || '',
@@ -1058,6 +1062,12 @@
       if (dispLink) dispLink.href = 'botc_display.html' + roomQuery;
 
       syncPlayerCountArray();
+      const nextMyPlayer = state.players.find(p => parseInt(p.id, 10) === parseInt(state.mySeatId, 10));
+      const nextMyName = nextMyPlayer ? String(nextMyPlayer.name || '').trim() : '';
+      const defaultMyName = `Seat ${state.mySeatId}`;
+      if (isSeatEditCollapsed && nextMyName === defaultMyName && (prevMyName !== defaultMyName || (state.dayNumber === 1 && !state.isDay && !state.seatsLocked && Object.keys(state.seatRoles || {}).length === 0))) {
+        setSeatEditCollapsed(false);
+      }
       setSyncBadge(true, `Room: ${state.roomId}`);
     }
 
@@ -1514,6 +1524,26 @@
       }
     }
 
+    function renderGameOverBanner() {
+      const banner = document.getElementById('gameOverBanner');
+      const card = document.getElementById('gameOverBannerCard');
+      const head = document.getElementById('gameOverHeadline');
+      const reasonEl = document.getElementById('gameOverReason');
+      if (!banner || !card || !head || !reasonEl) return;
+      const go = state.gameOver;
+      if (!go || !go.active) {
+        banner.classList.add('hidden');
+        return;
+      }
+      banner.classList.remove('hidden');
+      const isGood = go.winner === 'good';
+      card.className = isGood
+        ? 'w-full max-w-[240px] rounded-2xl p-3 text-center space-y-1 border-2 shadow-2xl backdrop-blur-md bg-emerald-950/95 border-amber-400 text-amber-100'
+        : 'w-full max-w-[240px] rounded-2xl p-3 text-center space-y-1 border-2 shadow-2xl backdrop-blur-md bg-rose-950/95 border-rose-500 text-rose-100';
+      head.textContent = go.headline || (isGood ? '🏆 GOOD WINS!' : '🔥 EVIL WINS!');
+      reasonEl.textContent = go.reason || '';
+    }
+
     function renderNominationUI() {
       const box = document.getElementById('phoneNominationBox');
       const select = document.getElementById('nominateSeatSelect');
@@ -1538,7 +1568,14 @@
           opt.textContent = `#${p.id} • ${p.name}${p.alive ? '' : ' (Dead)'}`;
           select.appendChild(opt);
         });
-        if (prevVal && candidates.some(p => String(p.id) === String(prevVal))) {
+        const hasAtheistOpt = !riotActive && !!(window.scriptHasAtheist?.(state.script));
+        if (hasAtheistOpt) {
+          const stOpt = document.createElement('option');
+          stOpt.value = 'storyteller';
+          stOpt.textContent = '🎭 The Storyteller';
+          select.appendChild(stOpt);
+        }
+        if (prevVal && (candidates.some(p => String(p.id) === String(prevVal)) || (hasAtheistOpt && String(prevVal) === 'storyteller'))) {
           select.value = prevVal;
         }
       }
@@ -1577,11 +1614,15 @@
       } else {
         if (riotPrompt) riotPrompt.classList.add('hidden');
         if (nominateBtn) {
-          nominateBtn.disabled = false;
+          const myIdNorm2 = parseInt(state.mySeatId, 10);
+          const meNorm2 = state.players.find(p => parseInt(p.id, 10) === myIdNorm2);
+          const myRoleNorm2 = state.seatRoles && state.seatRoles[String(myIdNorm2)];
+          const canNormalNominate = !!(meNorm2 && (meNorm2.alive || (myRoleNorm2 && myRoleNorm2.bansheeActive))) && !(myRoleNorm2 && myRoleNorm2.golemUsed);
+          nominateBtn.disabled = !canNormalNominate;
           nominateBtn.textContent = '⚖️ Nominate';
           nominateBtn.className = 'px-3.5 py-2 rounded-xl bg-rose-900 hover:bg-rose-800 border border-rose-600 text-white text-xs font-extrabold transition active:scale-95 shadow shrink-0';
         }
-        if (select) select.disabled = false;
+        if (select) select.disabled = !(() => { const p = state.players.find(pl => parseInt(pl.id, 10) === parseInt(state.mySeatId, 10)); const r = state.seatRoles && state.seatRoles[String(state.mySeatId)]; return !!(p && (p.alive || (r && r.bansheeActive))) && !(r && r.golemUsed); })();
       }
 
       const { leader, curVotes, majority } = window.computeEffectiveBlock(nom, state.players);
@@ -1646,6 +1687,9 @@
           if (leader.tied) {
             leaderBanner.className = 'text-[8px] font-black uppercase tracking-wide rounded-lg px-1.5 py-0.5 border bg-amber-950/90 border-amber-600 text-amber-200 truncate';
             leaderBanner.textContent = `⚖️ TIED (${leader.votes}v) • No Exec`;
+          } else if (leader.seatId === 'storyteller') {
+            leaderBanner.className = 'text-[8px] font-black uppercase tracking-wide rounded-lg px-1.5 py-0.5 border bg-rose-950/90 border-rose-500 text-rose-200 truncate';
+            leaderBanner.textContent = `⚖️ ON BLOCK: 🎭 Storyteller (${leader.votes}v)`;
           } else if (leader.seatId) {
             const lp = state.players.find(p => parseInt(p.id, 10) === parseInt(leader.seatId, 10));
             leaderBanner.className = 'text-[8px] font-black uppercase tracking-wide rounded-lg px-1.5 py-0.5 border bg-rose-950/90 border-rose-500 text-rose-200 truncate';
@@ -1655,11 +1699,13 @@
           }
         }
 
-        const nominee = state.players.find(p => parseInt(p.id, 10) === parseInt(nom.nomineeId, 10));
+        const isStNom = String(nom.nomineeId || '') === 'storyteller';
+        const curNomId = isStNom ? 'storyteller' : parseInt(nom.nomineeId, 10);
+        const nominee = isStNom ? null : state.players.find(p => parseInt(p.id, 10) === parseInt(nom.nomineeId, 10));
         const nominator = state.players.find(p => parseInt(p.id, 10) === parseInt(nom.nominatorId, 10));
         const votesMap = nom.votes || {};
 
-        if (targetEl) targetEl.textContent = nominee ? `#${nominee.id} • ${nominee.name}` : `Seat #${nom.nomineeId}`;
+        if (targetEl) targetEl.textContent = isStNom ? '🎭 The Storyteller' : (nominee ? `#${nominee.id} • ${nominee.name}` : `Seat #${nom.nomineeId}`);
         if (byEl) byEl.textContent = nominator ? (nom.isExile ? `🧳 Exile by #${nominator.id} • ${nominator.name}` : `Nom by #${nominator.id} • ${nominator.name}`) : (nom.isExile ? '🧳 Exile Vote' : 'Nominated');
         if (tallyEl) {
           if (nom.secretVote) {
@@ -1670,9 +1716,9 @@
             tallyEl.textContent = `${curVotes} / ${majority} exile votes (No Ghost Vote)`;
             tallyEl.className = exilePassed ? 'text-[10px] font-extrabold text-emerald-300' : 'text-[10px] font-extrabold text-amber-300';
           } else {
-            const toBeat = leader.votes > 0 ? (leader.seatId === parseInt(nom.nomineeId, 10) ? majority : leader.votes + 1) : majority;
-            const passed = curVotes >= majority && (!leader.votes || curVotes > leader.votes || leader.seatId === parseInt(nom.nomineeId, 10));
-            tallyEl.textContent = `${curVotes} / ${majority} votes${leader.votes > 0 && leader.seatId !== parseInt(nom.nomineeId, 10) ? ` (Need ${toBeat})` : ''}`;
+            const toBeat = leader.votes > 0 ? (leader.seatId === curNomId ? majority : leader.votes + 1) : majority;
+            const passed = curVotes >= majority && (!leader.votes || curVotes > leader.votes || leader.seatId === curNomId);
+            tallyEl.textContent = `${curVotes} / ${majority} votes${leader.votes > 0 && leader.seatId !== curNomId ? ` (Need ${toBeat})` : ''}`;
             tallyEl.className = passed ? 'text-[10px] font-extrabold text-emerald-300' : 'text-[10px] font-extrabold text-amber-300';
           }
         }
@@ -1726,6 +1772,14 @@
       }
     }
 
+    let isSeatEditCollapsed = (() => {
+      try { return localStorage.getItem(SEAT_COLLAPSED_KEY) === '1'; } catch (e) { return false; }
+    })();
+    function setSeatEditCollapsed(collapsed) {
+      isSeatEditCollapsed = !!collapsed;
+      try { localStorage.setItem(SEAT_COLLAPSED_KEY, isSeatEditCollapsed ? '1' : '0'); } catch (e) {}
+    }
+
     function updateMySeatUI() {
       const myId = parseInt(state.mySeatId, 10);
       const player = state.players.find(p => parseInt(p.id, 10) === myId);
@@ -1742,22 +1796,32 @@
       if (nameInput && document.activeElement !== nameInput) {
         nameInput.value = player.name;
       }
+      const titleEl = document.getElementById('mySeatSectionTitle');
+      const claimWrap = document.getElementById('seatClaimWrap');
+      const editBtn = document.getElementById('editSeatBtn');
+      const nameRow = document.getElementById('seatNameEditRow');
+      if (titleEl) {
+        titleEl.textContent = isSeatEditCollapsed ? `Seat ${player.id} - ${player.name || 'Seat ' + player.id}` : 'My Character & Seat';
+      }
+      if (claimWrap) claimWrap.classList.toggle('hidden', isSeatEditCollapsed);
+      if (nameRow) nameRow.classList.toggle('hidden', isSeatEditCollapsed);
+      if (editBtn) editBtn.classList.toggle('hidden', !isSeatEditCollapsed);
 
       if (lifeBtn && lifeIcon && lifeText) {
         if (player.alive) {
-          lifeBtn.className = 'w-full py-2 px-2 rounded-xl bg-emerald-950/90 border border-emerald-600 text-emerald-300 text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-95 shadow';
+          lifeBtn.className = 'px-2 py-0.5 rounded-md bg-emerald-950/90 border border-emerald-600 text-emerald-300 text-[11px] font-extrabold inline-flex items-center gap-1 transition active:scale-95 whitespace-nowrap';
           lifeIcon.textContent = '❤️';
           lifeText.textContent = 'Alive';
         } else if (player.deathReason === 'demon') {
-          lifeBtn.className = 'w-full py-2 px-2 rounded-xl bg-purple-950 border border-purple-600 text-purple-300 text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-95 shadow';
+          lifeBtn.className = 'px-2 py-0.5 rounded-md bg-purple-950 border border-purple-600 text-purple-300 text-[11px] font-extrabold inline-flex items-center gap-1 transition active:scale-95 whitespace-nowrap';
           lifeIcon.textContent = '💀';
           lifeText.textContent = 'Night Kill';
         } else if (player.deathReason === 'exile') {
-          lifeBtn.className = 'w-full py-2 px-2 rounded-xl bg-amber-950 border border-amber-600 text-amber-300 text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-95 shadow';
+          lifeBtn.className = 'px-2 py-0.5 rounded-md bg-amber-950 border border-amber-600 text-amber-300 text-[11px] font-extrabold inline-flex items-center gap-1 transition active:scale-95 whitespace-nowrap';
           lifeIcon.textContent = '🧳';
           lifeText.textContent = 'Exiled';
         } else {
-          lifeBtn.className = 'w-full py-2 px-2 rounded-xl bg-rose-950 border border-rose-700 text-rose-300 text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-95 shadow';
+          lifeBtn.className = 'px-2 py-0.5 rounded-md bg-rose-950 border border-rose-700 text-rose-300 text-[11px] font-extrabold inline-flex items-center gap-1 transition active:scale-95 whitespace-nowrap';
           lifeIcon.textContent = '🪓';
           lifeText.textContent = 'Executed';
         }
@@ -1765,17 +1829,17 @@
 
       if (ghostBtn && ghostIcon && ghostText) {
         if (player.alive) {
-          ghostBtn.className = 'w-full py-2 px-2 rounded-xl bg-stone-950/60 border border-stone-800 text-stone-500 text-xs flex items-center justify-center gap-1 cursor-default opacity-40';
+          ghostBtn.className = 'px-2 py-0.5 rounded-md bg-stone-950/60 border border-stone-800 text-stone-500 text-[11px] inline-flex items-center gap-1 cursor-default opacity-45 whitespace-nowrap';
           ghostIcon.textContent = '—';
           ghostText.textContent = 'Living Vote';
           ghostBtn.disabled = true;
         } else if (player.hasGhostVote) {
-          ghostBtn.className = 'w-full py-2 px-2 rounded-xl bg-sky-950 border border-sky-500 text-sky-200 text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-95 shadow';
+          ghostBtn.className = 'px-2 py-0.5 rounded-md bg-sky-950 border border-sky-500 text-sky-200 text-[11px] font-extrabold inline-flex items-center gap-1 transition active:scale-95 whitespace-nowrap';
           ghostIcon.textContent = '👻';
           ghostText.textContent = 'Vote Ready';
           ghostBtn.disabled = false;
         } else {
-          ghostBtn.className = 'w-full py-2 px-2 rounded-xl bg-stone-950 border border-stone-800 text-stone-400 text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95';
+          ghostBtn.className = 'px-2 py-0.5 rounded-md bg-stone-950 border border-stone-800 text-stone-400 text-[11px] font-semibold inline-flex items-center gap-1 transition active:scale-95 whitespace-nowrap';
           ghostIcon.textContent = '🚫';
           ghostText.textContent = 'Vote Spent';
           ghostBtn.disabled = false;
@@ -1800,9 +1864,9 @@
       const H = container.clientHeight || 320;
       const count = state.players.length;
 
-      // Compact seat medallions for mobile touch screens (auto-scaled + user zoom)
-      const cardW = 70;
-      const cardH = 54;
+      // Compact rounded-square seat cards for mobile touch screens (auto-scaled + user zoom)
+      const cardW = 62;
+      const cardH = 42;
       const userZoom = window._phoneCircleZoom ? window._phoneCircleZoom.getZoom() : 1;
       const { scale, cx, cy, rx, ry } = window.computeCircleSeatLayout(W, H, count, cardW, cardH, userZoom);
 
@@ -1812,10 +1876,10 @@
 
       function getPhoneNameFontClass(name) {
         const len = (name || '').length;
-        if (len > 14) return 'text-[7px] leading-tight';
-        if (len > 10) return 'text-[8px] leading-tight';
-        if (len > 8) return 'text-[8.5px] leading-tight';
-        return 'text-[9px]';
+        if (len > 16) return 'text-[9px] leading-tight';
+        if (len > 10) return 'text-[10px] leading-tight';
+        if (len > 8) return 'text-[10.5px] leading-tight';
+        return 'text-[11px] leading-tight';
       }
 
       const blockLeaderId = isNomsPhaseActive()
@@ -1826,8 +1890,8 @@
         const deg = startDeg + (i * step);
         const rad = deg * (Math.PI / 180);
 
-        const x = cx + (rx * Math.sin(rad)) - (cardW / 2);
-        const y = cy + (ry * Math.cos(rad)) - (cardH / 2);
+        const x = cx + (rx * Math.sin(rad));
+        const y = cy + (ry * Math.cos(rad));
 
         const isMySeat = player.id === state.mySeatId;
         const isOnBlockLeader = !!(blockLeaderId && parseInt(blockLeaderId, 10) === parseInt(player.id, 10));
@@ -1852,37 +1916,40 @@
               : '';
 
         const token = document.createElement('div');
-        token.className = `botc-seat-card absolute rounded-lg px-1.5 py-1 flex flex-col items-center justify-center gap-0.5 text-center transition cursor-pointer active:scale-95 ${stateClass} ${ringClass}`;
+        token.className = `botc-seat-card absolute rounded-xl px-1.5 py-0.5 flex flex-col items-center justify-center gap-0.5 text-center transition cursor-pointer active:scale-95 ${stateClass} ${ringClass}`;
         token.style.left = `${Math.round(x)}px`;
         token.style.top = `${Math.round(y)}px`;
-        token.style.width = `${cardW}px`;
+        token.style.width = 'max-content';
+        token.style.minWidth = '54px';
+        token.style.maxWidth = '116px';
+        token.style.height = 'auto';
         token.style.transformOrigin = 'center center';
-        token.style.transform = scale !== 1 ? `scale(${scale.toFixed(3)})` : '';
+        token.style.transform = scale !== 1 ? `translate(-50%, -50%) scale(${scale.toFixed(3)})` : 'translate(-50%, -50%)';
 
         const revSeat = state.grimoireRevealed && state.revealedGrimoire?.seats?.[player.id];
         let statusLine = '';
         if (revSeat && revSeat.role) {
-          statusLine = `<div class="text-[7px] font-extrabold truncate max-w-full ${revSeat.alignment === 'evil' ? 'text-rose-300' : 'text-blue-300'}">${revSeat.role}</div>`;
+          statusLine = `<div class="text-[8px] font-extrabold truncate max-w-full ${revSeat.alignment === 'evil' ? 'text-rose-300' : 'text-blue-300'}">${revSeat.role}</div>`;
         } else if (isOnBlockLeader) {
-          statusLine = `<span class="inline-flex items-center px-1.5 py-0.2 rounded-full bg-rose-950/95 border border-rose-500/80 text-rose-200 text-[6.5px] font-bold whitespace-nowrap">On The Block</span>`;
+          statusLine = `<span class="inline-flex items-center px-1.5 py-0.2 rounded-full bg-rose-950/95 border border-rose-500/80 text-rose-200 text-[8px] font-bold whitespace-nowrap">On The Block</span>`;
         } else if (player.alive) {
-          statusLine = `<span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full bg-emerald-950/90 border border-emerald-600/70 text-emerald-300 text-[6.5px] font-bold whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Alive</span>`;
+          statusLine = `<span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full bg-emerald-950/90 border border-emerald-600/70 text-emerald-300 text-[8px] font-bold whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Alive</span>`;
         } else {
           const deadLabel = isNightKill ? 'Night' : 'Exec';
-          const ghostIcon = hasGhost ? `<span class="text-[9px] leading-none drop-shadow">👻</span>` : '';
-          statusLine = `<div class="flex items-center justify-center gap-1 whitespace-nowrap"><span class="inline-flex items-center px-1.5 py-0.2 rounded-full bg-stone-900 border border-stone-600/70 text-stone-300 text-[6.5px] font-bold whitespace-nowrap">${deadLabel}</span>${ghostIcon}</div>`;
+          const ghostIcon = hasGhost ? `<span class="text-[10px] leading-none drop-shadow">${window.botcSvg("ghost","w-3 h-3")}</span>` : '';
+          statusLine = `<div class="flex items-center justify-center gap-1 whitespace-nowrap"><span class="inline-flex items-center px-1.5 py-0.2 rounded-full bg-stone-900 border border-stone-600/70 text-stone-300 text-[8px] font-bold whitespace-nowrap">${deadLabel}</span>${ghostIcon}</div>`;
         }
 
         const yourSeatTag = isMySeat
-          ? `<div class="text-[6px] uppercase tracking-normal px-1.5 rounded-full bg-amber-950/80 border border-amber-700/60 text-amber-200 font-bold leading-tight whitespace-nowrap">Your Seat</div>`
+          ? ''
           : '';
         const topMarkers = `${hasVotedYes ? '✋' : ''}${isBeingVotedOn && !isOnBlockLeader ? '🗳️' : ''}`;
 
         token.innerHTML = `
-          <div class="cinzel text-[9px] font-black leading-none ${isOnBlockLeader ? 'text-rose-200' : isMySeat ? 'text-amber-200' : isDead ? 'text-stone-400' : 'text-stone-300'}">
+          <div class="cinzel text-[10.5px] font-black leading-none ${isOnBlockLeader ? 'text-rose-200' : isMySeat ? 'text-amber-200' : isDead ? 'text-stone-400' : 'text-stone-300'}">
             #${player.id}${isMySeat ? '★' : ''}${topMarkers ? ' ' + topMarkers : ''}
           </div>
-          <div class="${getPhoneNameFontClass(player.name)} font-bold ${isDead ? 'text-stone-300' : 'text-stone-100'} truncate max-w-full leading-tight">${player.name}</div>
+          <div class="${getPhoneNameFontClass(player.name)} font-bold ${isDead ? 'text-stone-300' : 'text-stone-100'} truncate max-w-full leading-tight flex-shrink-0">${player.name || ('Seat ' + player.id)}</div>
           ${yourSeatTag}
           ${statusLine}
         `;
@@ -2085,6 +2152,7 @@
         const player = state.players.find(p => p.id === state.mySeatId);
         if (player && mySeatNameInput) {
           player.name = mySeatNameInput.value.trim() || `Seat ${player.id}`;
+          setSeatEditCollapsed(true);
           saveState();
           updateMySeatUI();
           renderMobileSeats();
@@ -2095,6 +2163,14 @@
 
       if (saveNameBtn) saveNameBtn.addEventListener('click', commitName);
       if (mySeatNameInput) mySeatNameInput.addEventListener('change', commitName);
+      const editSeatBtn = document.getElementById('editSeatBtn');
+      if (editSeatBtn) {
+        editSeatBtn.addEventListener('click', () => {
+          setSeatEditCollapsed(false);
+          updateMySeatUI();
+          mySeatNameInput?.focus();
+        });
+      }
 
       // Life Status 3-Click Button
       const mySeatLifeBtn = document.getElementById('mySeatLifeBtn');
@@ -2133,9 +2209,24 @@
       if (nominateSeatBtn && nominateSeatSelect) {
         nominateSeatBtn.addEventListener('click', () => {
           if (!isNomsPhaseActive()) return;
-          const nomineeId = parseInt(nominateSeatSelect.value, 10);
+          const rawNomVal = String(nominateSeatSelect.value || '');
+          const myIdNorm = parseInt(state.mySeatId, 10);
+          const meNorm = state.players.find(p => parseInt(p.id, 10) === myIdNorm);
+          const myRoleNorm = state.seatRoles && state.seatRoles[String(myIdNorm)];
+          if (!window.isRiotDay3Active?.(state)) {
+            if (!meNorm || (!meNorm.alive && !(myRoleNorm && myRoleNorm.bansheeActive))) {
+              showToast('Dead players cannot nominate!', '💀');
+              return;
+            }
+            if (myRoleNorm && myRoleNorm.golemUsed) {
+              showToast('Golem has already used their nomination!', '🗿');
+              return;
+            }
+          }
+          const isStNom = rawNomVal === 'storyteller';
+          const nomineeId = isStNom ? 'storyteller' : parseInt(rawNomVal, 10);
           if (!nomineeId) return;
-          const nominee = state.players.find(p => parseInt(p.id, 10) === nomineeId);
+          const nominee = isStNom ? null : state.players.find(p => parseInt(p.id, 10) === nomineeId);
 
           if (window.isRiotDay3Active?.(state)) {
             const myId = parseInt(state.mySeatId, 10);
@@ -2161,7 +2252,7 @@
             return;
           }
 
-          const isTargetTraveler = Array.isArray(state.travelerSeatIds) && state.travelerSeatIds.includes(nomineeId);
+          const isTargetTraveler = !isStNom && Array.isArray(state.travelerSeatIds) && state.travelerSeatIds.includes(nomineeId);
           state.nomination = window.finalizeCurrentNomination(state.nomination, state.players, nomineeId, state.mySeatId, {
             isExile: isTargetTraveler,
             secretVote: !!state.organGrinderAlive
@@ -2169,7 +2260,8 @@
           renderNominationUI();
           renderMobileSeats();
           saveState(false, { nominationUpdate: state.nomination });
-          showToast(isTargetTraveler ? `🧳 Called to exile ${nominee ? nominee.name : 'Seat ' + nomineeId}!` : `Nominated ${nominee ? nominee.name : 'Seat ' + nomineeId}!`, isTargetTraveler ? '🧳' : '⚖️');
+          const nomLabel = isStNom ? 'The Storyteller' : (nominee ? nominee.name : 'Seat ' + nomineeId);
+          showToast(isTargetTraveler ? `🧳 Called to exile ${nomLabel}!` : `Nominated ${nomLabel}!`, isTargetTraveler ? '🧳' : '⚖️');
         });
       }
 
@@ -2210,7 +2302,8 @@
               voted: nextVoted
             }
           });
-          showToast(nextVoted ? (isExile ? 'Exile vote cast!' : (me && !me.alive ? 'Ghost vote spent!' : 'Vote cast!')) : 'Vote removed', nextVoted ? '✋' : '↩️');
+          const myVoteRole = state.seatRoles && state.seatRoles[String(state.mySeatId)];
+          showToast(nextVoted ? (isExile ? 'Exile vote cast!' : (me && !me.alive ? (myVoteRole && myVoteRole.bansheeActive ? 'Banshee vote cast!' : 'Ghost vote spent!') : 'Vote cast!')) : 'Vote removed', nextVoted ? '✋' : '↩️');
         });
       }
 
@@ -2890,7 +2983,7 @@
                 <div class="text-4xl">🕯️</div>
                 <div class="cinzel text-sm font-bold text-stone-200">Waiting for Your Night Turn</div>
                 <p class="text-xs text-stone-400 leading-relaxed">
-                  The Storyteller has not captured tonight's Spy snapshot yet. When the Storyteller checks off <strong class="text-purple-300">Spy</strong> (or clicks <strong class="text-purple-300">📸 Snapshot</strong>) in the Night Order, your frozen Grimoire view will appear here.
+                  The Storyteller has not captured tonight's Spy snapshot yet. When the Storyteller checks off <strong class="text-purple-300">Spy</strong> (or clicks <strong class="text-purple-300">${window.botcSvg("camera","w-3 h-3")} Snapshot</strong>) in the Night Order, your frozen Grimoire view will appear here.
                 </p>
               </div>
             `;
@@ -3297,20 +3390,14 @@
       }
 
       initPhoneMqtt();
+      // dual-theme enabled
+      // botcTheme manages parchment class
       window._phoneCircleZoom = window.initCircleZoomControls?.('botc_phone_circle_zoom', () => renderMobileSeats());
-      window._botcPhoneGrid = window.initBotcDashboard?.({
-        selector: '#botcPhoneDashboardGrid',
-        storageKey: 'botc_phone_layout_v3',
-        pageKey: '',
-        column: 12,
-        columnOpts: false,
-        circleSelector: '#phoneCircleViewport',
-        onCircleResize: () => renderMobileSeats(),
-        resetBtnId: 'savePhoneLayoutBtn',
-        onSaveLayout: () => showToast('Layout saved on this phone', '📐'),
-        lockBtnId: 'lockPhoneLayoutBtn',
-        onLockChange: (locked) => showToast(locked ? 'Layout locked — scroll freely' : 'Layout unlocked — drag headers or corner to resize', locked ? '🔒' : '🔓')
-      });
+      window.bindBotcEscapeClose?.([
+        { id: 'myCharacterModal', onClose: (el) => { el.classList.add('hidden'); el.classList.remove('flex'); } },
+        { id: 'threeForThreeModal', onClose: (el) => { el.classList.add('hidden'); el.classList.remove('flex'); } },
+        { id: 'spyGrimoireModal', onClose: (el) => { el.classList.add('hidden'); el.classList.remove('flex'); } }
+      ]);
     };
   </script>
 </body>
