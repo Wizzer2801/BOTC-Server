@@ -12,6 +12,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Cormorant+Garamond:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
   <style>
     html { font-size: 17px; }
+    /* Portal & Modals Typography Floor (easy to adjust in one place) */
+    body [class*="text-[9px]"],
+    body [class*="text-[10px]"],
+    body [class*="text-[11px]"] {
+      font-size: 0.82rem !important;
+      line-height: 1.35 !important;
+    }
+    body .text-xs {
+      font-size: 0.90rem !important;
+      line-height: 1.4 !important;
+    }
+    body .text-sm {
+      font-size: 1rem !important;
+      line-height: 1.45 !important;
+    }
     body {
       font-family: 'EB Garamond', Georgia, 'Times New Roman', serif;
       user-select: none;
@@ -115,7 +130,7 @@
           <div class="cinzel text-sm font-extrabold tracking-wide text-amber-100 group-hover:text-amber-300 transition-colors">
             Main Display
           </div>
-          <div class="text-[11px] text-stone-400 font-medium truncate">
+          <div class="text-[11px] text-stone-400 font-medium leading-snug">
             Town Square TV View
           </div>
         </div>
@@ -131,7 +146,7 @@
           <div class="cinzel text-sm font-extrabold tracking-wide text-amber-100 group-hover:text-emerald-300 transition-colors">
             Player Phone
           </div>
-          <div class="text-[11px] text-stone-400 font-medium truncate">
+          <div class="text-[11px] text-stone-400 font-medium leading-snug">
             Seat, Notes &amp; Whispers
           </div>
         </div>
@@ -147,7 +162,7 @@
           <div class="cinzel text-sm font-extrabold tracking-wide text-amber-100 group-hover:text-amber-300 transition-colors">
             Grimoire
           </div>
-          <div class="text-[11px] text-stone-400 font-medium truncate">
+          <div class="text-[11px] text-stone-400 font-medium leading-snug">
             Storyteller Secret Setup
           </div>
         </div>
