@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -12,7 +12,7 @@
   <!-- MQTT for Cross-Device Real-Time Sync -->
   <script src="vendor/mqttws31.min.js"></script>
   <!-- Shared Static Rules, Scripts, and Night Order Data -->
-  <script src="botc_data.js?v=30"></script>
+  <script src="botc_data.js?v=35"></script>
   <!-- dual-theme enabled -->
   <style>
     html {
@@ -50,6 +50,54 @@
       background: rgba(28, 25, 23, 0.72);
     }
       html.botc-parchment .botc-sheet-ledger { border: 1px solid rgba(120, 82, 34, 0.35); background: rgba(255, 250, 240, 0.45); }
+
+    /* === 2.5D Illustrated Phone Room, Chairs, Scrolls & Candles (DEV EXPERIMENT) === */
+    #phoneCircleViewport.botc-room-mode {
+      background-size: cover !important;
+      background-position: center center !important;
+      background-repeat: no-repeat !important;
+      border: 1px solid rgba(120, 82, 34, 0.52);
+      box-shadow: inset 0 0 28px rgba(20, 12, 6, 0.38), 0 6px 16px rgba(0, 0, 0, 0.24);
+    }
+    html.botc-parchment #phoneCircleViewport.botc-room-mode { background-image: url('img/room_parchment.jpg?v=3'); }
+    html:not(.botc-parchment) #phoneCircleViewport.botc-room-mode { background-image: url('img/room_dark.jpg?v=3'); border-color: rgba(180, 138, 72, 0.48); }
+    #phoneCircleViewport.botc-room-mode .botc-astrolabe-ring,
+    #phoneCircleViewport.botc-room-mode #phoneCircleCenterEmblem { opacity: 0 !important; }
+    #phoneRoomLightingOverlay { transition: background 0.7s ease, opacity 0.7s ease; }
+    #phoneRoomLightingOverlay.room-day { background: radial-gradient(circle at 50% 48%, rgba(255, 248, 224, 0.16) 0%, rgba(255, 232, 180, 0.04) 55%, rgba(84, 54, 20, 0.08) 100%); }
+    html.botc-parchment #phoneRoomLightingOverlay.room-dusk { background: radial-gradient(circle at 50% 46%, rgba(251, 146, 60, 0.22) 0%, rgba(180, 62, 28, 0.34) 60%, rgba(74, 20, 26, 0.56) 100%); }
+    html:not(.botc-parchment) #phoneRoomLightingOverlay.room-dusk { background: radial-gradient(circle at 50% 46%, rgba(245, 128, 42, 0.24) 0%, rgba(154, 42, 34, 0.38) 58%, rgba(36, 10, 18, 0.66) 100%); }
+    html.botc-parchment #phoneRoomLightingOverlay.room-night { background: radial-gradient(circle at 50% 50%, rgba(30, 32, 74, 0.42) 0%, rgba(14, 16, 42, 0.68) 65%, rgba(6, 6, 20, 0.82) 100%); }
+    html:not(.botc-parchment) #phoneRoomLightingOverlay.room-night { background: radial-gradient(circle at 50% 50%, rgba(16, 20, 52, 0.36) 0%, rgba(6, 8, 26, 0.68) 62%, rgba(2, 2, 10, 0.84) 100%); }
+    .botc-corner-candle { position: absolute; width: 28px; height: 28px; pointer-events: none; z-index: 4; display: flex; align-items: center; justify-content: center; }
+    #phoneCircleViewport.botc-room-mode .botc-corner-candle.tl { top: 4px; left: 4px; }
+    #phoneCircleViewport.botc-room-mode .botc-corner-candle.tr { top: 4px; right: 4px; }
+    #phoneCircleViewport.botc-room-mode .botc-corner-candle.bl { bottom: 4px; left: 4px; }
+    #phoneCircleViewport.botc-room-mode .botc-corner-candle.br { bottom: 4px; right: 4px; }
+    .botc-corner-glow { position: absolute; inset: -14px; border-radius: 999px; background: radial-gradient(circle, rgba(251, 191, 36, 0.55) 0%, rgba(245, 130, 32, 0.22) 38%, transparent 72%); animation: candleFlicker 2.9s ease-in-out infinite; }
+    @keyframes candleFlicker { 0%, 100% { opacity: 0.88; transform: scale(1); } 50% { opacity: 1; transform: scale(1.14); } }
+    @keyframes candleFlameSway { 0%, 100% { transform: scale(1, 1) rotate(-3deg); opacity: 0.94; } 50% { transform: scale(1.08, 1.12) rotate(3deg); opacity: 1; } }
+    .botc-chair-candle { animation: candleFlicker 2.8s ease-in-out infinite; transform-origin: center center; }
+    .botc-flame-sway { transform-origin: 8px 9px; animation: candleFlameSway 1.7s ease-in-out infinite; }
+    .botc-chair-node { position: absolute; pointer-events: none; transform-origin: center center; filter: drop-shadow(0 4px 7px rgba(0,0,0,0.5)); z-index: 2; }
+    .botc-chair-node.chair-dead { opacity: 0.6; filter: drop-shadow(0 3px 5px rgba(0,0,0,0.5)) saturate(0.28) brightness(0.68); }
+    .botc-chair-node.chair-nightkill { opacity: 0.72; filter: drop-shadow(0 3px 6px rgba(58,20,90,0.65)) hue-rotate(-14deg) brightness(0.75); }
+    .botc-chair-node.chair-block { filter: drop-shadow(0 0 10px rgba(239,68,68,0.85)) drop-shadow(0 4px 8px rgba(0,0,0,0.6)); }
+    .botc-blood-stain-sm { position: absolute; width: 64px; height: 64px; pointer-events: none; transform-origin: center center; z-index: 3; opacity: 0.8; }
+    html.botc-parchment .botc-blood-stain-sm { mix-blend-mode: multiply; opacity: 0.76; }
+    .botc-scroll-candle-sm { position: absolute; top: -11px; right: 2px; width: 11px; height: 15px; pointer-events: none; z-index: 9; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.55)); }
+    #phoneCircleViewport.botc-room-mode .botc-seat-card { z-index: 6; border-radius: 2px !important; border-top: 0 !important; border-bottom: 0 !important; border-left: 1px solid rgba(138, 98, 48, 0.55) !important; border-right: 1px solid rgba(138, 98, 48, 0.55) !important; box-shadow: 0 6px 12px rgba(0,0,0,0.44), inset 0 5px 7px -5px rgba(0,0,0,0.42), inset 0 -5px 7px -5px rgba(0,0,0,0.4) !important; overflow: visible !important; }
+    #phoneCircleViewport.botc-room-mode .botc-seat-card::before,
+    #phoneCircleViewport.botc-room-mode .botc-seat-card::after { content: ''; position: absolute; left: -4px; right: -4px; height: 5px; border-radius: 999px; pointer-events: none; background: linear-gradient(180deg, #f3e6c8 0%, #c9a66b 46%, #6b4c24 88%, #3c2810 100%); border: 1px solid #4a3216; box-shadow: 0 2px 4px rgba(0,0,0,0.42); z-index: 7; }
+    #phoneCircleViewport.botc-room-mode .botc-seat-card::before { top: -3px; }
+    #phoneCircleViewport.botc-room-mode .botc-seat-card::after { bottom: -3px; background: linear-gradient(180deg, #5a3f1d 0%, #e6d2aa 32%, #b69052 72%, #3a2610 100%); }
+    html.botc-parchment #phoneCircleViewport.botc-room-mode .botc-seat-card { background-image: linear-gradient(180deg, #e7d5b2 0%, #fbf5e6 14%, #fffaf0 50%, #f5ead2 86%, #dfd0b0 100%) !important; }
+    html:not(.botc-parchment) #phoneCircleViewport.botc-room-mode .botc-seat-card { background-image: linear-gradient(180deg, #1b1510 0%, #2d241c 14%, #352a20 50%, #281f18 86%, #18120e 100%) !important; }
+    #phoneCircleViewport.botc-room-mode .botc-seat-card.botc-seat-dead { background-image: linear-gradient(180deg, #2b1416 0%, #451c20 14%, #4f2024 50%, #3d181c 86%, #241012 100%) !important; }
+    html.botc-parchment #phoneCircleViewport.botc-room-mode .botc-seat-card.botc-seat-dead { background-image: linear-gradient(180deg, #bfa0a0 0%, #d8bcbc 14%, #e2caca 50%, #d0b2b2 86%, #b29292 100%) !important; }
+    #phoneCircleViewport.botc-room-mode .botc-seat-card.botc-seat-night { background-image: linear-gradient(180deg, #20122c 0%, #341b48 14%, #3e2055 50%, #2d173e 86%, #1a0e24 100%) !important; }
+    html.botc-parchment #phoneCircleViewport.botc-room-mode .botc-seat-card.botc-seat-night { background-image: linear-gradient(180deg, #b8aac9 0%, #cfc3df 14%, #dad0e8 50%, #c6b9d8 86%, #aa9cbc 100%) !important; }
+    #phoneCircleViewport.botc-room-mode .botc-seat-card.botc-seat-block { background-image: linear-gradient(180deg, #5c1218 0%, #821b23 14%, #911e27 50%, #74171f 86%, #4a0e13 100%) !important; }
   </style>
 </head>
 <body class="bg-stone-950 text-stone-200 min-h-screen flex flex-col px-3 py-2 pb-6 selection:bg-rose-900 selection:text-white overflow-x-hidden">
@@ -58,8 +106,12 @@
   <!-- TOP MOBILE HEADER -->
   <header class="flex flex-wrap items-center justify-between gap-1.5 pb-2 border-b border-amber-900/30 flex-shrink-0">
     <div class="flex items-center gap-2">
-      <a id="portalHomeLink" href="index.html" title="Return to Portal Index" class="w-7 h-7 rounded-lg bg-rose-950 hover:bg-rose-900 border border-rose-700 hover:border-rose-500 flex items-center justify-center text-rose-400 font-bold shadow-inner transition active:scale-95 text-sm">
-        <span data-botc-icon="droplet" data-botc-icon-class="w-3.5 h-3.5"></span>
+      <a id="portalHomeLink" href="index.html" title="Return to Portal Index" class="botc-wax-seal botc-wax-crimson w-8 h-8 shadow-md flex-shrink-0 transition-transform hover:scale-105 active:scale-95">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2.5C12 2.5 6 9.5 6 14a6 6 0 0 0 12 0c0-4.5-6-11.5-6-11.5z" fill="currentColor" fill-opacity="0.22"/>
+          <circle cx="12" cy="14" r="2.2"/>
+          <path d="M12 10.5v1.3M12 16.2v1.3M8.5 14h1.3M14.2 14h1.3"/>
+        </svg>
       </a>
       <div>
         <h1 class="cinzel text-sm font-black tracking-wider text-stone-100 leading-tight">
@@ -101,7 +153,7 @@
               8 Players (Standard)
             </span>
           </div>
-          <p id="phaseDesc" class="text-xs text-stone-400 truncate">Setup, Claim Seats &amp; First Night Wakes</p>
+          <p id="phaseDesc" class="text-xs text-stone-400 truncate">Setup</p>
         </div>
       </div>
       <!-- Timer Display (Reflected from Projector) -->
@@ -223,7 +275,12 @@
     <div id="phoneFabledBar" class="hidden flex flex-wrap items-center gap-1 mb-2"></div>
 
     <!-- Circle Stage on Mobile -->
-    <div id="phoneCircleViewport" class="relative w-full h-[310px] rounded-xl overflow-hidden">
+    <div id="phoneCircleViewport" class="botc-room-mode relative w-full h-[310px] rounded-xl overflow-hidden">
+      <div id="phoneRoomLightingOverlay" class="pointer-events-none absolute inset-0 z-[1] room-day"></div>
+      <div class="botc-corner-candle tl" aria-hidden="true"><div class="botc-corner-glow"></div><svg viewBox="0 0 36 36" width="22" height="22"><circle cx="18" cy="18" r="11" fill="#4a3216" stroke="#c9a66b" stroke-width="2"/><circle cx="18" cy="18" r="7" fill="#fef3c7" stroke="#d4a359" stroke-width="1"/><circle class="botc-chair-candle" cx="18" cy="18" r="4.2" fill="#f59e0b"/><circle class="botc-chair-candle" cx="18" cy="17.5" r="2.1" fill="#fffbeb"/></svg></div>
+      <div class="botc-corner-candle tr" aria-hidden="true"><div class="botc-corner-glow"></div><svg viewBox="0 0 36 36" width="22" height="22"><circle cx="18" cy="18" r="11" fill="#4a3216" stroke="#c9a66b" stroke-width="2"/><circle cx="18" cy="18" r="7" fill="#fef3c7" stroke="#d4a359" stroke-width="1"/><circle class="botc-chair-candle" cx="18" cy="18" r="4.2" fill="#f59e0b"/><circle class="botc-chair-candle" cx="18" cy="17.5" r="2.1" fill="#fffbeb"/></svg></div>
+      <div class="botc-corner-candle bl" aria-hidden="true"><div class="botc-corner-glow"></div><svg viewBox="0 0 36 36" width="22" height="22"><circle cx="18" cy="18" r="11" fill="#4a3216" stroke="#c9a66b" stroke-width="2"/><circle cx="18" cy="18" r="7" fill="#fef3c7" stroke="#d4a359" stroke-width="1"/><circle class="botc-chair-candle" cx="18" cy="18" r="4.2" fill="#f59e0b"/><circle class="botc-chair-candle" cx="18" cy="17.5" r="2.1" fill="#fffbeb"/></svg></div>
+      <div class="botc-corner-candle br" aria-hidden="true"><div class="botc-corner-glow"></div><svg viewBox="0 0 36 36" width="22" height="22"><circle cx="18" cy="18" r="11" fill="#4a3216" stroke="#c9a66b" stroke-width="2"/><circle cx="18" cy="18" r="7" fill="#fef3c7" stroke="#d4a359" stroke-width="1"/><circle class="botc-chair-candle" cx="18" cy="18" r="4.2" fill="#f59e0b"/><circle class="botc-chair-candle" cx="18" cy="17.5" r="2.1" fill="#fffbeb"/></svg></div>
       <div class="botc-astrolabe-ring"></div>
       <div id="phoneCircleCenterEmblem" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none opacity-15">
         <svg class="w-20 h-20 text-rose-700" viewBox="0 0 100 100" fill="currentColor">
@@ -719,9 +776,10 @@
               if (data.version < lastServerSyncVersion) {
                 lastServerSyncVersion = 0;
               }
-              if (forceSync || data.version > lastServerSyncVersion) {
-                if (data.senderId && data.senderId !== phoneClientId && data.state) {
-                  if (forceSync || (Date.now() - lastLocalActionAt > 2500)) {
+              const isInitialLoad = (lastServerSyncVersion === 0);
+              if (forceSync || isInitialLoad || data.version > lastServerSyncVersion) {
+                if (data.state && (forceSync || isInitialLoad || (data.senderId && data.senderId !== phoneClientId))) {
+                  if (forceSync || isInitialLoad || (Date.now() - lastLocalActionAt > 2500)) {
                     lastServerSyncVersion = data.version;
                     handleIncomingLiveState({ ...data.state, grimoireSecret: data.grimoireSecret });
                   }
@@ -913,7 +971,7 @@
       const nextMyPlayer = state.players.find(p => parseInt(p.id, 10) === parseInt(state.mySeatId, 10));
       const nextMyName = nextMyPlayer ? String(nextMyPlayer.name || '').trim() : '';
       const defaultMyName = `Seat ${state.mySeatId}`;
-      if (isSeatEditCollapsed && nextMyName === defaultMyName && (prevMyName !== defaultMyName || (state.dayNumber === 1 && !state.isDay && !state.seatsLocked && Object.keys(state.seatRoles || {}).length === 0))) {
+      if (isSeatEditCollapsed && nextMyName === defaultMyName && state.dayNumber === 1 && !state.isDay && !state.seatsLocked && Object.keys(state.seatRoles || {}).length === 0) {
         setSeatEditCollapsed(false);
       }
       const nextSig = getNonTimerSig(state);
@@ -1065,7 +1123,7 @@
       const nextMyPlayer = state.players.find(p => parseInt(p.id, 10) === parseInt(state.mySeatId, 10));
       const nextMyName = nextMyPlayer ? String(nextMyPlayer.name || '').trim() : '';
       const defaultMyName = `Seat ${state.mySeatId}`;
-      if (isSeatEditCollapsed && nextMyName === defaultMyName && (prevMyName !== defaultMyName || (state.dayNumber === 1 && !state.isDay && !state.seatsLocked && Object.keys(state.seatRoles || {}).length === 0))) {
+      if (isSeatEditCollapsed && nextMyName === defaultMyName && state.dayNumber === 1 && !state.isDay && !state.seatsLocked && Object.keys(state.seatRoles || {}).length === 0) {
         setSeatEditCollapsed(false);
       }
       setSyncBadge(true, `Room: ${state.roomId}`);
@@ -1108,7 +1166,7 @@
           phaseBadge.className = 'cinzel text-xs font-black text-indigo-300';
         }
         if (phaseIcon) phaseIcon.textContent = '🌙';
-        if (phaseDesc) phaseDesc.textContent = 'Setup, Claim Seats & First Night Wakes';
+        if (phaseDesc) phaseDesc.textContent = 'Setup';
       } else {
         if (phaseBadge) {
           const stIdx = (state.timer && typeof state.timer.stageIndex === 'number') ? state.timer.stageIndex : 0;
@@ -1117,7 +1175,14 @@
           phaseBadge.className = state.isDay ? 'cinzel text-xs font-black text-amber-300' : 'cinzel text-xs font-black text-indigo-300';
         }
         if (phaseIcon) phaseIcon.textContent = state.isDay ? '☀️' : '🌙';
-        if (phaseDesc) phaseDesc.textContent = state.isDay ? 'Town Discussion & Nominations' : 'Close eyes & Night wakes';
+        if (phaseDesc) {
+          const stIdxP = (state.timer && typeof state.timer.stageIndex === 'number') ? state.timer.stageIndex : 0;
+          if (stIdxP === 3 || !state.isDay) phaseDesc.textContent = 'Close Your Eyes';
+          else if (stIdxP === 1) phaseDesc.textContent = 'Public Discussion';
+          else if (stIdxP === 2) phaseDesc.textContent = 'Nominations';
+          else phaseDesc.textContent = 'Private Discussion';
+        }
+        if (window.botcUpdateRugClockHands) window.botcUpdateRugClockHands(document.getElementById('phoneCircleViewport'), state);
       }
 
       if (scriptBadge) {
@@ -1852,6 +1917,12 @@
       const circleViewport = document.getElementById('phoneCircleViewport');
       if (!circleViewport) return;
       circleViewport.classList.remove('hidden');
+      const _ov = document.getElementById('phoneRoomLightingOverlay');
+      if (_ov) {
+        const _sIdx = Math.min(3, Math.max(0, (state.timer && state.timer.stageIndex) || 0));
+        _ov.classList.remove('room-day', 'room-dusk', 'room-night');
+        _ov.classList.add((_sIdx === 3 || !state.isDay) ? 'room-night' : (_sIdx === 1 || _sIdx === 2) ? 'room-dusk' : 'room-day');
+      }
       renderPhoneCircleRing();
     }
 
@@ -1915,6 +1986,47 @@
               ? 'ring-1 ring-sky-400/75'
               : '';
 
+        const pChairSize = 52;
+        const pDx = Math.sin(rad);
+        const pDy = Math.cos(rad);
+        const pChairCx = x + pDx * (16 * scale);
+        const pChairCy = y + pDy * (16 * scale);
+        if (!player.alive && player.deathReason === 'demon') {
+          const st = document.createElement('div');
+          st.className = 'botc-blood-stain-sm';
+          st.setAttribute('aria-hidden', 'true');
+          const sSz = 64;
+          st.style.left = `${Math.round((x - pDx * (36 * scale)) - sSz / 2)}px`;
+          st.style.top = `${Math.round((y - pDy * (32 * scale)) - sSz / 2)}px`;
+          st.style.transform = `rotate(${((parseInt(player.id, 10) || 1) * 73) % 360}deg) scale(${scale.toFixed(3)})`;
+          st.innerHTML = `<svg viewBox="0 0 120 120" width="${sSz}" height="${sSz}"><defs><radialGradient id="bStainP${player.id}" cx="48%" cy="50%" r="50%"><stop offset="0%" stop-color="#4a070f" stop-opacity="0.94"/><stop offset="56%" stop-color="#7c101d" stop-opacity="0.7"/><stop offset="100%" stop-color="#9e1c2b" stop-opacity="0"/></radialGradient></defs><path d="M50 28 C66 25 76 34 80 46 C92 50 94 64 84 74 C78 85 66 93 52 88 C39 92 27 83 26 70 C19 60 25 45 37 42 C41 33 43 29 50 28 Z" fill="url(#bStainP${player.id})"/><circle cx="92" cy="40" r="4" fill="#7c101d" opacity="0.72"/><circle cx="22" cy="81" r="4.4" fill="#6b0d18" opacity="0.68"/></svg>`;
+          container.appendChild(st);
+        }
+        const pAngle = Math.atan2(cx - pChairCx, -(cy - pChairCy)) * (180 / Math.PI);
+        const pChair = document.createElement('div');
+        let pChairCls = 'chair-alive';
+        let pCush = '#7f1d1d';
+        let pHigh = '#b91c1c';
+        if (isOnBlockLeader) { pChairCls = 'chair-block'; pCush = '#991b1b'; pHigh = '#ef4444'; }
+        else if (isNightKill) { pChairCls = 'chair-nightkill'; pCush = '#3b1c4d'; pHigh = '#6d28d9'; }
+        else if (isDead) { pChairCls = 'chair-dead'; pCush = '#374151'; pHigh = '#4b5563'; }
+        pChair.className = `botc-chair-node ${pChairCls}`;
+        pChair.style.width = `${pChairSize}px`;
+        pChair.style.height = `${pChairSize}px`;
+        pChair.style.left = `${Math.round(pChairCx - pChairSize / 2)}px`;
+        pChair.style.top = `${Math.round(pChairCy - pChairSize / 2)}px`;
+        pChair.style.transform = `rotate(${pAngle.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+        pChair.innerHTML = `<svg viewBox="0 0 80 80" width="${pChairSize}" height="${pChairSize}" aria-hidden="true">
+          <ellipse cx="40" cy="44" rx="29" ry="26" fill="rgba(0,0,0,0.42)"/>
+          <rect x="11" y="24" width="11" height="34" rx="5.5" fill="#4a2c18" stroke="#2b180b" stroke-width="1.8"/>
+          <rect x="58" y="24" width="11" height="34" rx="5.5" fill="#4a2c18" stroke="#2b180b" stroke-width="1.8"/>
+          <rect x="18" y="16" width="44" height="38" rx="9" fill="${pCush}" stroke="#2b180b" stroke-width="1.6"/>
+          <rect x="23" y="19" width="34" height="24" rx="7" fill="${pHigh}" opacity="0.32"/>
+          <path d="M10 53 C10 46 22 44 40 44 C58 44 70 46 70 53 L68 65 C68 70 58 72 40 72 C22 72 12 70 12 65 Z" fill="#4a2c18" stroke="#2b180b" stroke-width="2"/>
+          <path d="M16 52 C16 48 26 47 40 47 C54 47 64 48 64 52 L63 60 C63 63 54 65 40 65 C26 65 17 63 17 60 Z" fill="${pCush}" stroke="#2b180b" stroke-width="1.2"/>
+        </svg>`;
+        container.appendChild(pChair);
+
         const token = document.createElement('div');
         token.className = `botc-seat-card absolute rounded-xl px-1.5 py-0.5 flex flex-col items-center justify-center gap-0.5 text-center transition cursor-pointer active:scale-95 ${stateClass} ${ringClass}`;
         token.style.left = `${Math.round(x)}px`;
@@ -1953,6 +2065,14 @@
           ${yourSeatTag}
           ${statusLine}
         `;
+
+        const tokenCandle = document.createElement('div');
+        tokenCandle.className = 'botc-scroll-candle-sm';
+        tokenCandle.setAttribute('aria-hidden', 'true');
+        tokenCandle.innerHTML = player.alive
+          ? `<svg viewBox="0 0 16 22" width="11" height="15"><circle cx="8" cy="6" r="5.8" fill="${isOnBlockLeader ? '#ef4444' : '#f59e0b'}" opacity="0.34" class="botc-chair-candle"/><g class="botc-flame-sway"><path d="M8 1 C10.6 4.2 11.2 6.8 8 9 C4.8 6.8 5.4 4.2 8 1 Z" fill="${isOnBlockLeader ? '#dc2626' : '#f97316'}"/><path d="M8 3.2 C9.4 5 9.6 6.8 8 8.3 C6.4 6.8 6.6 5 8 3.2 Z" fill="#fef08a"/></g><rect x="4.5" y="10.5" width="7" height="9" rx="1.2" fill="#f5ebd6" stroke="#b09362" stroke-width="0.9"/><rect x="3" y="18.6" width="10" height="2.4" rx="1.1" fill="#c9a66b" stroke="#5c401d" stroke-width="0.8"/></svg>`
+          : `<svg viewBox="0 0 16 22" width="11" height="15"><line x1="8" y1="11.2" x2="9" y2="13.5" stroke="#27272a" stroke-width="1.2"/><rect x="4.5" y="13.2" width="7" height="6.2" rx="1.2" fill="#a8a29e" stroke="#57534e" stroke-width="0.9"/><rect x="3" y="18.6" width="10" height="2.4" rx="1.1" fill="#78716c" stroke="#44403c" stroke-width="0.8"/></svg>`;
+        token.appendChild(tokenCandle);
 
         token.addEventListener('click', () => {
           if (state.seatsLocked) {

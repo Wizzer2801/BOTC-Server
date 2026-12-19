@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Features &amp; Changes | Blood on the Clocktower</title>
   <script src="vendor/tailwindcss.js"></script>
-  <script src="botc_data.js?v=25"></script>
+  <script src="botc_data.js?v=35"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Cormorant+Garamond:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -31,10 +31,6 @@
         <span>Back to Portal</span>
       </a>
       <div>
-        <div class="flex items-center gap-2">
-          <span class="text-[10px] px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800/80 font-bold uppercase tracking-wider">Features &amp; Changelog</span>
-          <span class="text-[10px] px-2 py-0.5 rounded bg-stone-900 text-stone-400 border border-stone-800 font-semibold">3 Interactive Tiers</span>
-        </div>
         <h1 class="cinzel text-xl sm:text-2xl font-black tracking-wider text-stone-100 mt-0.5">
           Features, Modes &amp; Recent Changes
         </h1>
@@ -49,14 +45,6 @@
       <a href="botc_manual.html" class="px-3.5 py-2 rounded-xl bg-amber-950/90 hover:bg-amber-900 text-amber-100 border border-amber-700 text-xs font-bold transition active:scale-95 flex items-center gap-2 shadow">
         <span>🖼️</span>
         <span>Illustrated Manual</span>
-      </a>
-      <a href="botc_display.html" class="px-3.5 py-2 rounded-xl bg-rose-900/90 hover:bg-rose-800 text-stone-100 border border-rose-700 text-xs font-bold transition active:scale-95 flex items-center gap-2 shadow">
-        <span><span data-botc-icon="tv" data-botc-icon-class="w-3.5 h-3.5"></span></span>
-        <span>Launch Main Display</span>
-      </a>
-      <a href="botc_grimoire.html" class="px-3.5 py-2 rounded-xl bg-purple-950 hover:bg-purple-900 text-purple-100 border border-purple-700 text-xs font-bold transition active:scale-95 flex items-center gap-2 shadow">
-        <span><span data-botc-icon="book" data-botc-icon-class="w-3.5 h-3.5"></span></span>
-        <span>Open Grimoire</span>
       </a>
     </div>
   </header>
@@ -344,6 +332,7 @@
           <span>Script Specific Rules and Implementations</span>
         </h3>
         <div class="grid sm:grid-cols-2 gap-3 text-xs">
+        
           <div class="p-3.5 rounded-xl bg-stone-950/80 border border-orange-900/60 space-y-1.5 sm:col-span-2">
             <div class="font-bold text-orange-300 flex items-center gap-1.5"><span>🔥</span> <span>Riot Day 3+ Execution Chain &amp; Win Detection (Quick Maths)</span></div>
             <p class="text-stone-300 leading-relaxed">
@@ -424,6 +413,30 @@
       </div>
 
       <div class="grid sm:grid-cols-2 gap-3 text-xs">
+        <div class="p-3.5 rounded-xl bg-stone-950/80 border border-amber-500/80 space-y-1.5">
+          <div class="font-bold text-amber-300 flex items-center gap-1.5"><span><span data-botc-icon="sparkles" data-botc-icon-class="w-3.5 h-3.5"></span></span> <span>2.5D Victorian Parlor Theme &amp; Textured Parchment</span></div>
+          <p class="text-stone-300 leading-relaxed">
+            Reimagined every page on an aged-walnut parlor desk with <strong class="text-amber-200">textured vellum parchment tiles</strong>, brass rivets, beveled launch plaques, embossed team-colored character cards with circular medallions across all 22 Script sheets and the All Characters almanac, matching <strong class="text-stone-100">Dark mode</strong> walnut &amp; burnished-gold styling, the crimson wax-seal clock-droplet corner icon, and unified parlor styling across all 18 modals (including the full-screen <strong class="text-purple-200">Night Info Card</strong>).
+          </p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-stone-950/80 border border-sky-700/70 space-y-1.5">
+          <div class="font-bold text-sky-300 flex items-center gap-1.5"><span><span data-botc-icon="clock" data-botc-icon-class="w-3.5 h-3.5"></span></span> <span>Live Animated Clocktower Rug Hands &amp; Phase Subtitles</span></div>
+          <p class="text-stone-300 leading-relaxed">
+            The Town Circle rug now features <strong class="text-amber-200">live SVG clock hands</strong> over seamless handless artwork in both Parchment and Dark modes. Hands glide in sync with your configured Durations (<strong class="text-stone-100">Day</strong> 6:00→4:00, <strong class="text-stone-100">Dusk</strong> 4:00→6:00, <strong class="text-stone-100">Noms</strong> 6:00→9:00, <strong class="text-stone-100">Night / Setup</strong> at 9:00), paired with concise stage subtitles (<em>Setup</em>, <em>Private Discussion</em>, <em>Public Discussion</em>, <em>Nominations</em>, <em>Close Your Eyes</em>) and dried-crimson night-kill stains.
+          </p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-stone-950/80 border border-emerald-700/70 space-y-1.5">
+          <div class="font-bold text-emerald-300 flex items-center gap-1.5"><span><span data-botc-icon="check" data-botc-icon-class="w-3.5 h-3.5"></span></span> <span>Standardized Typography, 3-Column Scripts &amp; Cleaner Headers</span></div>
+          <p class="text-stone-300 leading-relaxed">
+            Unified every page to a crisp <strong class="text-stone-100">17px baseline scale</strong> with readable text floors, switched Custom Scripts to a <strong class="text-stone-100">3-column</strong> grid matching Official and Teensyville, trimmed <em>Connect Phones</em> to keep the Display header on a single line in both themes, streamlined Guide &amp; Manual headers, and brightened walnut-desk footers, part headings, and the disclaimer for effortless contrast.
+          </p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-stone-950/80 border border-rose-700/70 space-y-1.5">
+          <div class="font-bold text-rose-300 flex items-center gap-1.5"><span><span data-botc-icon="shield" data-botc-icon-class="w-3.5 h-3.5"></span></span> <span>10-Simulation Fixes &amp; Dark-Mode Illustrated Manual</span></div>
+          <p class="text-stone-300 leading-relaxed">
+            Verified across 10 live simulations (5–15 seats): widened Display circle arc spacing so 12–15 player seats no longer overlap at 100% zoom, ensured Grimoire <strong class="text-stone-100">Reset</strong> clears stale Build Bag counts, reordered <strong class="text-stone-100">Fill Remaining</strong> to apply Demon/Minion setup modifiers (Baron, Fang Gu, Vigormortis) before picking good roles, eliminated Census header truncation, and refreshed all <strong class="text-amber-200">17 Illustrated Manual screenshots</strong> in Dark mode with re-aligned callouts.
+          </p>
+        </div>
         <div class="p-3.5 rounded-xl bg-stone-950/80 border border-amber-600/70 space-y-1.5">
           <div class="font-bold text-amber-300 flex items-center gap-1.5"><span><span data-botc-icon="trophy" data-botc-icon-class="w-3.5 h-3.5"></span></span> <span>Synced Game Over Banner &amp; Full Win Conditions</span></div>
           <p class="text-stone-300 leading-relaxed">

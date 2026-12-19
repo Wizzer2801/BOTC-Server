@@ -24,7 +24,7 @@ try {
     $_.FullName -ne $zipPath -and
     $_.Extension -ne '.apk' -and
     $_.FullName -notlike "$outDir\*" -and
-    $_.FullName -notmatch '\\version 1\.0(\\|$)|\\\.git(\\|$)|\\\.github\\' -and
+    $_.FullName -notmatch '\\version 1\.0(\\|$)|\\dev(\\|$)|\\\.git(\\|$)|\\\.github\\' -and
     $_.Name -ne '.gitignore' -and
     $_.Name -ne 'Rulebook.pdf' -and
     $_.Name -notmatch '^\.botc_' -and

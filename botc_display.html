@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="vendor/gridstack.min.css">
   <script src="vendor/gridstack-all.js"></script>
   <!-- Shared Static Rules, Scripts, and Night Order Data -->
-  <script src="botc_data.js?v=30"></script>
+  <script src="botc_data.js?v=35"></script>
   <script src="botc_almanac.js?v=4"></script>
   <style>
     html { font-size: 18px; }
@@ -65,6 +65,390 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #772b38;
     }
+
+    /* === 2.5D Illustrated Town Square Room & Radial Chairs (DEV EXPERIMENT) === */
+    #stageViewport.botc-room-mode {
+      background-size: cover !important;
+      background-position: center center !important;
+      background-repeat: no-repeat !important;
+      border: 1px solid rgba(120, 82, 34, 0.52);
+      box-shadow: inset 0 0 42px rgba(20, 12, 6, 0.42), 0 8px 24px rgba(0, 0, 0, 0.28);
+      transition: filter 0.6s ease, box-shadow 0.6s ease;
+    }
+    html.botc-parchment #stageViewport.botc-room-mode {
+      background-image: url('img/room_parchment.jpg?v=3');
+      box-shadow: inset 0 0 36px rgba(92, 62, 28, 0.28), 0 6px 18px rgba(45, 32, 16, 0.16);
+    }
+    html:not(.botc-parchment) #stageViewport.botc-room-mode {
+      background-image: url('img/room_dark.jpg?v=3');
+      border-color: rgba(180, 138, 72, 0.48);
+      box-shadow: inset 0 0 56px rgba(0, 0, 0, 0.62), 0 10px 28px rgba(0, 0, 0, 0.55);
+    }
+    #stageViewport.botc-room-mode .botc-astrolabe-ring {
+      opacity: 0 !important;
+    }
+    #stageViewport.botc-room-mode #centerEmblem {
+      opacity: 0 !important;
+    }
+    #roomLightingOverlay {
+      transition: background 0.7s ease, opacity 0.7s ease;
+    }
+    /* Stage 0: Day — bright warm sunlit parlor */
+    #roomLightingOverlay.room-day {
+      background: radial-gradient(circle at 50% 48%, rgba(255, 248, 224, 0.18) 0%, rgba(255, 232, 180, 0.05) 55%, rgba(84, 54, 20, 0.08) 100%);
+    }
+    /* Stage 1 & 2: Dusk & Nominations — dramatic amber/crimson twilight */
+    html.botc-parchment #roomLightingOverlay.room-dusk {
+      background: radial-gradient(circle at 50% 46%, rgba(251, 146, 60, 0.22) 0%, rgba(180, 62, 28, 0.34) 60%, rgba(74, 20, 26, 0.56) 100%);
+    }
+    html:not(.botc-parchment) #roomLightingOverlay.room-dusk {
+      background: radial-gradient(circle at 50% 46%, rgba(245, 128, 42, 0.24) 0%, rgba(154, 42, 34, 0.38) 58%, rgba(36, 10, 18, 0.66) 100%);
+    }
+    /* Stage 3: Night — deep indigo/midnight candlelit gloom */
+    html.botc-parchment #roomLightingOverlay.room-night {
+      background: radial-gradient(circle at 50% 50%, rgba(30, 32, 74, 0.42) 0%, rgba(14, 16, 42, 0.68) 65%, rgba(6, 6, 20, 0.82) 100%);
+    }
+    html:not(.botc-parchment) #roomLightingOverlay.room-night {
+      background: radial-gradient(circle at 50% 50%, rgba(16, 20, 52, 0.36) 0%, rgba(6, 8, 26, 0.68) 62%, rgba(2, 2, 10, 0.84) 100%);
+    }
+    .botc-chair-node {
+      position: absolute;
+      pointer-events: none;
+      transform-origin: center center;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.52));
+      transition: filter 0.35s ease, opacity 0.35s ease, transform 0.25s ease;
+      z-index: 2;
+    }
+    .botc-chair-node.chair-dead {
+      opacity: 0.62;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55)) saturate(0.28) brightness(0.68);
+    }
+    .botc-chair-node.chair-nightkill {
+      opacity: 0.72;
+      filter: drop-shadow(0 4px 8px rgba(58, 20, 90, 0.65)) hue-rotate(-14deg) brightness(0.75);
+    }
+    .botc-chair-node.chair-block {
+      filter: drop-shadow(0 0 14px rgba(239, 68, 68, 0.85)) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.6));
+    }
+    /* Visible corner brass sconces & per-scroll candles */
+    .botc-corner-candle {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      pointer-events: none;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.6s ease, filter 0.6s ease;
+    }
+    #stageViewport:not(.botc-room-mode) .botc-corner-candle {
+      display: none !important;
+    }
+    #stageViewport.botc-room-mode .botc-corner-candle.tl { top: 8px; left: 8px; }
+    #stageViewport.botc-room-mode .botc-corner-candle.tr { top: 8px; right: 8px; }
+    #stageViewport.botc-room-mode .botc-corner-candle.bl { bottom: 8px; left: 8px; }
+    #stageViewport.botc-room-mode .botc-corner-candle.br { bottom: 8px; right: 8px; }
+    .botc-corner-glow {
+      position: absolute;
+      inset: -24px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.55) 0%, rgba(245, 130, 32, 0.22) 38%, transparent 72%);
+      animation: candleFlicker 2.9s ease-in-out infinite;
+    }
+    .botc-corner-candle.tr .botc-corner-glow { animation-delay: 0.7s; }
+    .botc-corner-candle.bl .botc-corner-glow { animation-delay: 1.3s; }
+    .botc-corner-candle.br .botc-corner-glow { animation-delay: 1.9s; }
+    .botc-scroll-candle {
+      position: absolute;
+      top: -15px;
+      right: 4px;
+      width: 16px;
+      height: 22px;
+      pointer-events: none;
+      z-index: 9;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
+    }
+    @keyframes candleFlameSway {
+      0%, 100% { transform: scale(1, 1) rotate(-3deg); opacity: 0.94; }
+      50% { transform: scale(1.08, 1.12) rotate(3deg); opacity: 1; }
+    }
+    .botc-flame-sway {
+      transform-origin: 8px 9px;
+      animation: candleFlameSway 1.7s ease-in-out infinite;
+    }
+    @keyframes candleFlicker {
+      0%, 100% { opacity: 0.88; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.14); }
+    }
+    .botc-chair-candle {
+      animation: candleFlicker 2.8s ease-in-out infinite;
+      transform-origin: center center;
+    }
+    /* 3D Unfurled Scroll Seat Tiles in Room Mode */
+    #stageViewport.botc-room-mode .botc-seat-card {
+      z-index: 6;
+      position: relative;
+      border-radius: 3px !important;
+      padding: 6px 8px 6px 8px !important;
+      border-top: 0 !important;
+      border-bottom: 0 !important;
+      border-left: 1px solid rgba(138, 98, 48, 0.55) !important;
+      border-right: 1px solid rgba(138, 98, 48, 0.55) !important;
+      box-shadow: 0 10px 18px rgba(0, 0, 0, 0.46), inset 0 8px 10px -8px rgba(0, 0, 0, 0.45), inset 0 -8px 10px -8px rgba(0, 0, 0, 0.42) !important;
+      overflow: visible !important;
+    }
+    #stageViewport.botc-room-mode .botc-seat-card::before,
+    #stageViewport.botc-room-mode .botc-seat-card::after {
+      content: '';
+      position: absolute;
+      left: -6px;
+      right: -6px;
+      height: 8px;
+      border-radius: 999px;
+      pointer-events: none;
+      background: linear-gradient(180deg, #f3e6c8 0%, #c9a66b 46%, #6b4c24 88%, #3c2810 100%);
+      border: 1px solid #4a3216;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 250, 232, 0.72);
+      z-index: 7;
+    }
+    #stageViewport.botc-room-mode .botc-seat-card::before {
+      top: -5px;
+    }
+    #stageViewport.botc-room-mode .botc-seat-card::after {
+      bottom: -5px;
+      background: linear-gradient(180deg, #5a3f1d 0%, #e6d2aa 32%, #b69052 72%, #3a2610 100%);
+    }
+    html.botc-parchment #stageViewport.botc-room-mode .botc-seat-card {
+      background-image: linear-gradient(180deg, #e7d5b2 0%, #fbf5e6 14%, #fffaf0 50%, #f5ead2 86%, #dfd0b0 100%) !important;
+      box-shadow: 0 8px 16px rgba(42, 26, 12, 0.34), inset 0 7px 9px -7px rgba(72, 48, 22, 0.42), inset 0 -7px 9px -7px rgba(72, 48, 22, 0.38) !important;
+    }
+    html:not(.botc-parchment) #stageViewport.botc-room-mode .botc-seat-card {
+      background-image: linear-gradient(180deg, #1b1510 0%, #2d241c 14%, #352a20 50%, #281f18 86%, #18120e 100%) !important;
+      border-left-color: rgba(186, 142, 76, 0.58) !important;
+      border-right-color: rgba(186, 142, 76, 0.58) !important;
+    }
+    #stageViewport.botc-room-mode .botc-seat-card.botc-seat-dead {
+      background-image: linear-gradient(180deg, #2b1416 0%, #451c20 14%, #4f2024 50%, #3d181c 86%, #241012 100%) !important;
+    }
+    html.botc-parchment #stageViewport.botc-room-mode .botc-seat-card.botc-seat-dead {
+      background-image: linear-gradient(180deg, #bfa0a0 0%, #d8bcbc 14%, #e2caca 50%, #d0b2b2 86%, #b29292 100%) !important;
+    }
+    #stageViewport.botc-room-mode .botc-seat-card.botc-seat-night {
+      background-image: linear-gradient(180deg, #20122c 0%, #341b48 14%, #3e2055 50%, #2d173e 86%, #1a0e24 100%) !important;
+    }
+    html.botc-parchment #stageViewport.botc-room-mode .botc-seat-card.botc-seat-night {
+      background-image: linear-gradient(180deg, #b8aac9 0%, #cfc3df 14%, #dad0e8 50%, #c6b9d8 86%, #aa9cbc 100%) !important;
+    }
+    #stageViewport.botc-room-mode .botc-seat-card.botc-seat-block {
+      background-image: linear-gradient(180deg, #5c1218 0%, #821b23 14%, #911e27 50%, #74171f 86%, #4a0e13 100%) !important;
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.72), 0 10px 18px rgba(0, 0, 0, 0.5) !important;
+    }
+    #stageViewport.botc-room-mode .botc-seat-card.botc-seat-block::before,
+    #stageViewport.botc-room-mode .botc-seat-card.botc-seat-block::after {
+      background: linear-gradient(180deg, #fca5a5 0%, #dc2626 45%, #7f1d1d 90%, #450a0a 100%);
+      border-color: #450a0a;
+    }
+
+    /* Subtle painterly blood stain on the rug/floor right IN FRONT of Night-Killed seats */
+    .botc-blood-stain {
+      position: absolute;
+      width: 112px;
+      height: 112px;
+      pointer-events: none;
+      transform-origin: center center;
+      z-index: 3;
+      opacity: 0.82;
+    }
+    html.botc-parchment .botc-blood-stain {
+      mix-blend-mode: multiply;
+      opacity: 0.78;
+    }
+    html:not(.botc-parchment) .botc-blood-stain {
+      mix-blend-mode: normal;
+      opacity: 0.86;
+      filter: drop-shadow(0 0 8px rgba(90, 8, 18, 0.72));
+    }
+
+    /* === Cohesive Victorian Parlor Tabletop Theme (Full Display Page — DEV) === */
+    /* Rich warm aged-walnut desk backdrop so parchment cards & the Clocktower room share one physical table */
+    html.botc-parchment body {
+      background-color: #5b4028 !important;
+      background-image:
+        radial-gradient(ellipse at 50% 42%, rgba(255, 224, 170, 0.16) 0%, transparent 56%),
+        radial-gradient(ellipse at 50% 100%, rgba(24, 14, 6, 0.45) 0%, transparent 62%),
+        repeating-linear-gradient(0deg, rgba(28, 16, 8, 0.18) 0px, rgba(28, 16, 8, 0.18) 1.5px, transparent 1.5px, transparent 48px),
+        repeating-linear-gradient(0deg, rgba(255, 220, 175, 0.04) 0px, rgba(255, 220, 175, 0.04) 2px, transparent 2px, transparent 9px),
+        linear-gradient(180deg, #6b4b30 0%, #573d26 52%, #47301c 100%) !important;
+    }
+    html:not(.botc-parchment) body {
+      background-color: #140e0a !important;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(245, 162, 66, 0.14) 0%, transparent 34%),
+        radial-gradient(circle at 88% 12%, rgba(245, 162, 66, 0.12) 0%, transparent 32%),
+        radial-gradient(ellipse at 50% 100%, rgba(0, 0, 0, 0.7) 0%, transparent 62%),
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.28) 0px, rgba(0, 0, 0, 0.28) 1.5px, transparent 1.5px, transparent 48px),
+        repeating-linear-gradient(0deg, rgba(255, 214, 153, 0.025) 0px, rgba(255, 214, 153, 0.025) 2px, transparent 2px, transparent 10px),
+        linear-gradient(180deg, #241912 0%, #17100b 55%, #0e0906 100%) !important;
+    }
+
+    /* Brass-Riveted Parlor Lintel Header */
+    body > header {
+      padding: 0.48rem 0.85rem !important;
+      border-radius: 0.55rem;
+      margin-bottom: 0.5rem !important;
+      position: relative;
+    }
+    html.botc-parchment body > header {
+      background:
+        radial-gradient(circle at 8px 8px, #8c6430 0 2.2px, transparent 2.8px),
+        radial-gradient(circle at calc(100% - 8px) 8px, #8c6430 0 2.2px, transparent 2.8px),
+        radial-gradient(circle at 8px calc(100% - 8px), #8c6430 0 2.2px, transparent 2.8px),
+        radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), #8c6430 0 2.2px, transparent 2.8px),
+        linear-gradient(180deg, rgba(252, 242, 220, 0.42) 0%, rgba(224, 198, 152, 0.48) 100%),
+        url('img/parchment_tile_tex.jpg?v=3');
+      background-size: auto, auto, auto, auto, auto, 420px 420px;
+      border: 2px solid #7c582b !important;
+      box-shadow: 0 8px 18px rgba(18, 10, 4, 0.42), inset 0 0 0 1px rgba(255, 250, 236, 0.52), inset 0 0 18px rgba(108, 68, 28, 0.24);
+    }
+    html:not(.botc-parchment) body > header {
+      background:
+        radial-gradient(circle at 8px 8px, #c9a055 0 2.2px, transparent 2.8px),
+        radial-gradient(circle at calc(100% - 8px) 8px, #c9a055 0 2.2px, transparent 2.8px),
+        radial-gradient(circle at 8px calc(100% - 8px), #c9a055 0 2.2px, transparent 2.8px),
+        radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), #c9a055 0 2.2px, transparent 2.8px),
+        linear-gradient(180deg, #2f2319 0%, #1d150f 100%);
+      border: 2px solid #8a6634 !important;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(235, 198, 130, 0.18), inset 0 0 0 3px rgba(186, 142, 76, 0.12);
+    }
+
+    /* Unified Brass-Riveted Double-Bordered Ledger Cards (ALL locked tiles, including Town Circle wrapper!) */
+    #botcDashboardGrid .grid-stack-item-content {
+      box-sizing: border-box !important;
+      padding: 0.42rem 0.52rem !important;
+    }
+    html.botc-parchment #botcDashboardGrid.botc-grid-locked .grid-stack-item-content {
+      background:
+        radial-gradient(circle at 7px 7px, #9c7236 0 2.2px, #593d18 2.6px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 7px) 7px, #9c7236 0 2.2px, #593d18 2.6px, transparent 3.2px),
+        radial-gradient(circle at 7px calc(100% - 7px), #9c7236 0 2.2px, #593d18 2.6px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), #9c7236 0 2.2px, #593d18 2.6px, transparent 3.2px),
+        linear-gradient(180deg, rgba(226, 200, 154, 0.48) 0%, rgba(252, 242, 222, 0.34) 10%, rgba(250, 238, 214, 0.28) 50%, rgba(232, 208, 166, 0.38) 90%, rgba(206, 174, 124, 0.56) 100%),
+        url('img/parchment_tile_tex.jpg?v=3') !important;
+      background-size: auto, auto, auto, auto, auto, 420px 420px !important;
+      border: 2px solid #755327 !important;
+      border-radius: 6px !important;
+      box-shadow:
+        0 10px 22px rgba(20, 10, 4, 0.45),
+        inset 0 0 0 1px rgba(255, 250, 236, 0.46),
+        inset 0 0 0 3px rgba(138, 98, 48, 0.22),
+        inset 0 0 28px rgba(108, 68, 28, 0.26) !important;
+    }
+    html:not(.botc-parchment) #botcDashboardGrid.botc-grid-locked .grid-stack-item-content {
+      background:
+        radial-gradient(circle at 7px 7px, #cfa55a 0 2.2px, #6e4e20 2.6px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 7px) 7px, #cfa55a 0 2.2px, #6e4e20 2.6px, transparent 3.2px),
+        radial-gradient(circle at 7px calc(100% - 7px), #cfa55a 0 2.2px, #6e4e20 2.6px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), #cfa55a 0 2.2px, #6e4e20 2.6px, transparent 3.2px),
+        linear-gradient(180deg, #211811 0%, #2f241b 7%, #33271d 50%, #261d15 93%, #1a130d 100%) !important;
+      border: 2px solid #8a6634 !important;
+      border-radius: 6px !important;
+      box-shadow:
+        0 12px 26px rgba(0, 0, 0, 0.65),
+        inset 0 0 0 1px rgba(235, 198, 130, 0.2),
+        inset 0 0 0 3px rgba(186, 142, 76, 0.14),
+        inset 0 8px 12px -8px rgba(0, 0, 0, 0.62),
+        inset 0 -8px 12px -8px rgba(0, 0, 0, 0.58) !important;
+    }
+    /* Brass hairline scroll bar along top of each locked tile */
+    #botcDashboardGrid.botc-grid-locked .grid-stack-item-content::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 16px;
+      right: 16px;
+      height: 3px;
+      border-radius: 0 0 999px 999px;
+      background: linear-gradient(90deg, transparent 0%, rgba(196, 152, 78, 0.78) 20%, rgba(238, 210, 150, 0.92) 50%, rgba(196, 152, 78, 0.78) 80%, transparent 100%);
+      pointer-events: none;
+    }
+    /* Crisp disclaimer text readability on the dark walnut tabletop */
+    html.botc-parchment body footer,
+    html.botc-parchment body footer p,
+    html.botc-parchment body footer span {
+      color: #f3e6cc !important;
+      text-shadow: 0 1px 2px rgba(24, 12, 4, 0.85);
+    }
+
+    /* Recessed Antique Timer Well & Embossed Sub-Cards */
+    #phaseTitle {
+      font-size: 1.12rem !important;
+      line-height: 1.15 !important;
+    }
+    #phaseDesc {
+      font-size: 0.82rem !important;
+      line-height: 1.2 !important;
+    }
+    [gs-id="tile-exec"] > .grid-stack-item-content p {
+      font-size: 0.92rem !important;
+      line-height: 1.3 !important;
+    }
+    html.botc-parchment #timerDisplay {
+      text-shadow: 0 1px 0 rgba(255, 250, 236, 0.85);
+    }
+    html:not(.botc-parchment) #timerDisplay {
+      text-shadow: 0 0 12px rgba(245, 158, 11, 0.28);
+    }
+    html.botc-parchment .botc-census-box,
+    html.botc-parchment .botc-exec-stat {
+      background: linear-gradient(180deg, rgba(255, 248, 230, 0.62) 0%, rgba(236, 214, 174, 0.58) 100%) !important;
+      border: 1px solid rgba(132, 92, 42, 0.52) !important;
+      box-shadow: 0 2px 5px rgba(48, 30, 12, 0.14), inset 0 0 12px rgba(120, 76, 30, 0.14) !important;
+    }
+    .botc-census-hdr {
+      font-size: 0.7rem !important;
+      padding-left: 0.25rem !important;
+      padding-right: 0.25rem !important;
+    }
+    html:not(.botc-parchment) .botc-census-box,
+    html:not(.botc-parchment) .botc-exec-stat {
+      background: linear-gradient(180deg, #2b221a 0%, #1d1712 100%) !important;
+      border: 1px solid rgba(180, 138, 72, 0.45) !important;
+      box-shadow: inset 0 1px 0 rgba(235, 198, 130, 0.12), 0 3px 6px rgba(0, 0, 0, 0.35) !important;
+    }
+
+    /* Night Order parchment strips */
+    html.botc-parchment #nightOrderList > div {
+      box-shadow: 0 2px 5px rgba(48, 30, 12, 0.12), inset 0 1px 0 rgba(255, 252, 244, 0.72);
+    }
+    html:not(.botc-parchment) #nightOrderList > div {
+      box-shadow: 0 3px 7px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(235, 198, 130, 0.08);
+    }
+
+    /* Center On-The-Block Plaque styled as a 3D Crimson-Rolled Scroll */
+    #displayOnTheBlockCard .botc-nom-plaque {
+      position: relative;
+      border-radius: 4px !important;
+      border-top: 0 !important;
+      border-bottom: 0 !important;
+      border-left: 2px solid #991b1b !important;
+      border-right: 2px solid #991b1b !important;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.62), inset 0 8px 12px -8px rgba(0, 0, 0, 0.45), inset 0 -8px 12px -8px rgba(0, 0, 0, 0.45) !important;
+    }
+    #displayOnTheBlockCard .botc-nom-plaque::before,
+    #displayOnTheBlockCard .botc-nom-plaque::after {
+      content: '';
+      position: absolute;
+      left: -8px;
+      right: -8px;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #fca5a5 0%, #b91c1c 45%, #6b1111 90%, #3b0808 100%);
+      border: 1px solid #3b0808;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.52);
+    }
+    #displayOnTheBlockCard .botc-nom-plaque::before { top: -6px; }
+    #displayOnTheBlockCard .botc-nom-plaque::after { bottom: -6px; }
   </style>
 </head>
 <body class="bg-stone-950 text-stone-200 min-h-screen xl:h-screen xl:overflow-hidden flex flex-col p-2 sm:p-2.5 selection:bg-rose-900 selection:text-white">
@@ -72,8 +456,12 @@
   <!-- TOP APP BAR -->
   <header class="flex items-center justify-between pb-1.5 border-b border-stone-800/60 mb-1.5 flex-shrink-0 flex-wrap gap-1.5">
     <div class="flex items-center gap-2.5">
-      <a id="portalHomeLink" href="index.html" title="Return to Portal Index" class="w-8 h-8 rounded-lg bg-rose-950/80 hover:bg-rose-900 border border-rose-700/60 hover:border-rose-500 flex items-center justify-center text-rose-400 font-bold shadow-inner transition active:scale-95">
-        <span data-botc-icon="droplet" data-botc-icon-class="w-3.5 h-3.5"></span>
+      <a id="portalHomeLink" href="index.html" title="Return to Portal Index" class="botc-wax-seal botc-wax-crimson w-9 h-9 shadow-md flex-shrink-0 transition-transform hover:scale-105 active:scale-95">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2.5C12 2.5 6 9.5 6 14a6 6 0 0 0 12 0c0-4.5-6-11.5-6-11.5z" fill="currentColor" fill-opacity="0.22"/>
+          <circle cx="12" cy="14" r="2.2"/>
+          <path d="M12 10.5v1.3M12 16.2v1.3M8.5 14h1.3M14.2 14h1.3"/>
+        </svg>
       </a>
       <div>
         <h1 class="cinzel text-base sm:text-lg font-black tracking-wider text-stone-100 flex items-center gap-2">
@@ -91,7 +479,7 @@
       <!-- Direct Link / Connect Phones Button -->
       <button id="shareRoomBtn" class="px-2.5 py-1 rounded-lg bg-indigo-950 hover:bg-indigo-900 text-indigo-300 border border-indigo-700/80 text-xs font-semibold transition active:scale-95 flex items-center gap-1.5 shadow">
         <span data-botc-icon="users"></span>
-        <span class="hidden sm:inline">Connect Phones (BOTC-Phone)</span>
+        <span class="hidden sm:inline">Connect Phones</span>
         <span id="connectedPhonesBadge" class="ml-1 px-1.5 py-0.2 bg-emerald-950 text-emerald-400 border border-emerald-700 rounded-full text-[11px] font-bold">Live</span>
       </button>
 
@@ -255,7 +643,7 @@
                 <div class="flex items-center gap-1.5">
                   <h3 id="phaseTitle" class="cinzel botc-phase-title font-bold text-indigo-300">FIRST NIGHT</h3>
                 </div>
-                <p id="phaseDesc" class="botc-phase-desc text-stone-400">Setup, Claim Seats &amp; First Night Wakes</p>
+                <p id="phaseDesc" class="botc-phase-desc text-stone-400">Setup</p>
               </div>
             </div>
             <div class="flex items-center gap-1 flex-shrink-0">
@@ -391,6 +779,11 @@
 
         <!-- Stage Container (Holds either Circle Ring, Grid, or Character Grid) -->
         <div id="stageViewport" class="relative flex-grow w-full h-full min-h-[320px] overflow-hidden rounded-xl bg-transparent flex items-center justify-center">
+          <div id="roomLightingOverlay" class="hidden pointer-events-none absolute inset-0 z-[1]"></div>
+          <div class="botc-corner-candle tl" aria-hidden="true"><div class="botc-corner-glow"></div><svg viewBox="0 0 36 36" width="32" height="32"><circle cx="18" cy="18" r="11" fill="#4a3216" stroke="#c9a66b" stroke-width="2"/><circle cx="18" cy="18" r="7" fill="#fef3c7" stroke="#d4a359" stroke-width="1"/><circle class="botc-chair-candle" cx="18" cy="18" r="4.2" fill="#f59e0b"/><circle class="botc-chair-candle" cx="18" cy="17.5" r="2.1" fill="#fffbeb"/></svg></div>
+          <div class="botc-corner-candle tr" aria-hidden="true"><div class="botc-corner-glow"></div><svg viewBox="0 0 36 36" width="32" height="32"><circle cx="18" cy="18" r="11" fill="#4a3216" stroke="#c9a66b" stroke-width="2"/><circle cx="18" cy="18" r="7" fill="#fef3c7" stroke="#d4a359" stroke-width="1"/><circle class="botc-chair-candle" cx="18" cy="18" r="4.2" fill="#f59e0b"/><circle class="botc-chair-candle" cx="18" cy="17.5" r="2.1" fill="#fffbeb"/></svg></div>
+          <div class="botc-corner-candle bl" aria-hidden="true"><div class="botc-corner-glow"></div><svg viewBox="0 0 36 36" width="32" height="32"><circle cx="18" cy="18" r="11" fill="#4a3216" stroke="#c9a66b" stroke-width="2"/><circle cx="18" cy="18" r="7" fill="#fef3c7" stroke="#d4a359" stroke-width="1"/><circle class="botc-chair-candle" cx="18" cy="18" r="4.2" fill="#f59e0b"/><circle class="botc-chair-candle" cx="18" cy="17.5" r="2.1" fill="#fffbeb"/></svg></div>
+          <div class="botc-corner-candle br" aria-hidden="true"><div class="botc-corner-glow"></div><svg viewBox="0 0 36 36" width="32" height="32"><circle cx="18" cy="18" r="11" fill="#4a3216" stroke="#c9a66b" stroke-width="2"/><circle cx="18" cy="18" r="7" fill="#fef3c7" stroke="#d4a359" stroke-width="1"/><circle class="botc-chair-candle" cx="18" cy="18" r="4.2" fill="#f59e0b"/><circle class="botc-chair-candle" cx="18" cy="17.5" r="2.1" fill="#fffbeb"/></svg></div>
           <div class="botc-astrolabe-ring"></div>
 
           <!-- Central Town Square Monument Emblem -->
@@ -1206,19 +1599,19 @@
         phaseTitle.textContent = "FIRST NIGHT";
         phaseTitle.className = "cinzel botc-phase-title font-bold text-indigo-300";
         phaseIcon.textContent = "🌙";
-        phaseDesc.textContent = "Setup, Claim Seats & First Night Wakes";
+        phaseDesc.textContent = "Setup";
       } else if (state.isDay) {
         const stIdx = (state.timer && typeof state.timer.stageIndex === 'number') ? state.timer.stageIndex : 0;
         const stWord = stIdx === 1 ? 'DUSK' : stIdx === 2 ? 'NOM' : 'DAY';
         phaseTitle.textContent = `${stWord} ${state.dayNumber}`;
         phaseTitle.className = "cinzel botc-phase-title font-bold text-amber-300";
         phaseIcon.textContent = "☀️";
-        phaseDesc.textContent = "Town Discussion & Nominations";
+        phaseDesc.textContent = stIdx === 1 ? "Public Discussion" : stIdx === 2 ? "Nominations" : "Private Discussion";
       } else {
         phaseTitle.textContent = `NIGHT ${state.dayNumber}`;
         phaseTitle.className = "cinzel botc-phase-title font-bold text-indigo-400";
         phaseIcon.textContent = "🌙";
-        phaseDesc.textContent = "Close eyes & Night wakes";
+        phaseDesc.textContent = "Close Your Eyes";
       }
 
       document.getElementById('dayNumberDisplay').textContent = state.dayNumber === 0 ? 'First Night' : `${state.isDay ? 'Day' : 'Night'} ${state.dayNumber}`;
@@ -1427,6 +1820,7 @@
       const playText = document.getElementById('timerPlayText');
 
       const stageIdx = Math.min(3, Math.max(0, state.timer.stageIndex || 0));
+      if (window.botcUpdateRugClockHands) window.botcUpdateRugClockHands(document.getElementById('stageViewport'), state);
       display.textContent = stageIdx === 3 ? '--:--' : formatTime(state.timer.secondsLeft);
       if (label) label.textContent = (TIMER_STAGES[stageIdx] || TIMER_STAGES[0]).short;
       if (typeof updateCalculations === 'function' && state.dayNumber > 0) {
@@ -1438,6 +1832,20 @@
           } else {
             pt.textContent = `NIGHT ${state.dayNumber}`;
           }
+        }
+      }
+      const pdEl = document.getElementById('phaseDesc');
+      if (pdEl) {
+        if (state.dayNumber === 0 && stageIdx !== 3) {
+          pdEl.textContent = 'Setup';
+        } else if (stageIdx === 3 || !state.isDay) {
+          pdEl.textContent = 'Close Your Eyes';
+        } else if (stageIdx === 1) {
+          pdEl.textContent = 'Public Discussion';
+        } else if (stageIdx === 2) {
+          pdEl.textContent = 'Nominations';
+        } else {
+          pdEl.textContent = 'Private Discussion';
         }
       }
 
@@ -1457,6 +1865,25 @@
         } else {
           btn.className = "botc-brass-btn py-1 rounded-lg transition truncate opacity-75 hover:opacity-100";
         }
+      }
+      syncRoomLighting();
+    }
+
+    function syncRoomLighting() {
+      const lightOverlay = document.getElementById('roomLightingOverlay');
+      if (!lightOverlay) return;
+      if (state.layoutMode === 'chars') {
+        lightOverlay.classList.add('hidden');
+        return;
+      }
+      const stageIdx = Math.min(3, Math.max(0, (state.timer && state.timer.stageIndex) || 0));
+      lightOverlay.classList.remove('hidden', 'room-day', 'room-dusk', 'room-night');
+      if (stageIdx === 3 || !state.isDay) {
+        lightOverlay.classList.add('room-night');
+      } else if (stageIdx === 1 || stageIdx === 2) {
+        lightOverlay.classList.add('room-dusk');
+      } else {
+        lightOverlay.classList.add('room-day');
       }
     }
 
@@ -1561,6 +1988,9 @@
       const stageSub = document.getElementById('stageSubtitleHeading');
       const statsBadge = document.getElementById('circleStatsBadge');
 
+      const viewport = document.getElementById('stageViewport');
+      const lightOverlay = document.getElementById('roomLightingOverlay');
+
       container.innerHTML = '';
 
       if (state.layoutMode !== 'chars') {
@@ -1569,6 +1999,8 @@
         stageSub.textContent = "Seated clockwise around the Town Square starting from the Storyteller's left";
         statsBadge.classList.remove('hidden');
         emblem.classList.remove('hidden');
+        if (viewport) viewport.classList.add('botc-room-mode');
+        syncRoomLighting();
         renderCircleSeats(container);
       } else {
         const scriptName = window.SCRIPT_CHARACTERS[state.script]?.name || 'Current Script';
@@ -1576,6 +2008,8 @@
         stageSub.textContent = "Full character sheet and ability descriptions for the active script";
         statsBadge.classList.add('hidden');
         emblem.classList.add('hidden');
+        if (viewport) viewport.classList.remove('botc-room-mode');
+        if (lightOverlay) lightOverlay.classList.add('hidden');
         renderCharacterSheet(container);
       }
     }
@@ -1595,14 +2029,156 @@
       const endDeg = 155;
       const step = count > 1 ? (endDeg - startDeg) / (count - 1) : 0;
 
+      const nomsActive = !!(state.isDay && state.timer && state.timer.stageIndex === 2);
+      const blockLeaderId = nomsActive ? window.computeEffectiveBlock(state.nomination, state.players).leader.seatId : null;
+
+      function createChairSprite(player, isBlockLeader) {
+        const wrap = document.createElement('div');
+        const isDead = !player.alive;
+        const isNightKill = isDead && player.deathReason === 'demon';
+        let stateCls = 'chair-alive';
+        let cushionColor = '#7f1d1d';
+        let cushionHighlight = '#b91c1c';
+        let woodColor = '#4a2c18';
+        let woodEdge = '#2b180b';
+        let candleFill = '#fbbf24';
+        if (isBlockLeader) {
+          stateCls = 'chair-block';
+          cushionColor = '#991b1b';
+          cushionHighlight = '#ef4444';
+          candleFill = '#f87171';
+        } else if (isNightKill) {
+          stateCls = 'chair-nightkill';
+          cushionColor = '#3b1c4d';
+          cushionHighlight = '#6d28d9';
+          candleFill = '#6b7280';
+        } else if (isDead) {
+          stateCls = 'chair-dead';
+          cushionColor = '#374151';
+          cushionHighlight = '#4b5563';
+          candleFill = '#6b7280';
+        }
+        wrap.className = `botc-chair-node ${stateCls}`;
+        const candleGlow = '';
+        wrap.innerHTML = `<svg viewBox="0 0 80 80" width="80" height="80" aria-hidden="true">
+          <!-- Floor ambient shadow -->
+          <ellipse cx="40" cy="44" rx="29" ry="26" fill="rgba(0,0,0,0.42)"/>
+          <!-- Curved walnut armrests -->
+          <rect x="11" y="24" width="11" height="34" rx="5.5" fill="${woodColor}" stroke="${woodEdge}" stroke-width="1.8"/>
+          <rect x="58" y="24" width="11" height="34" rx="5.5" fill="${woodColor}" stroke="${woodEdge}" stroke-width="1.8"/>
+          <!-- Plush velvet seat cushion (facing UP toward center after rotation) -->
+          <rect x="18" y="16" width="44" height="38" rx="9" fill="${cushionColor}" stroke="${woodEdge}" stroke-width="1.6"/>
+          <rect x="23" y="19" width="34" height="24" rx="7" fill="${cushionHighlight}" opacity="0.32"/>
+          <!-- Brass nailhead trim on seat front -->
+          <circle cx="24" cy="19" r="1.2" fill="#d4a359" opacity="0.8"/>
+          <circle cx="56" cy="19" r="1.2" fill="#d4a359" opacity="0.8"/>
+          <!-- Tufted high backrest along bottom edge -->
+          <path d="M10 53 C10 46 22 44 40 44 C58 44 70 46 70 53 L68 65 C68 70 58 72 40 72 C22 72 12 70 12 65 Z" fill="${woodColor}" stroke="${woodEdge}" stroke-width="2"/>
+          <path d="M16 52 C16 48 26 47 40 47 C54 47 64 48 64 52 L63 60 C63 63 54 65 40 65 C26 65 17 63 17 60 Z" fill="${cushionColor}" stroke="${woodEdge}" stroke-width="1.2"/>
+          <line x1="28" y1="50" x2="28" y2="61" stroke="rgba(0,0,0,0.28)" stroke-width="1.2"/>
+          <line x1="40" y1="49" x2="40" y2="62" stroke="rgba(0,0,0,0.28)" stroke-width="1.2"/>
+          <line x1="52" y1="50" x2="52" y2="61" stroke="rgba(0,0,0,0.28)" stroke-width="1.2"/>
+          <!-- Corner lantern / candle on armrest -->
+          ${candleGlow}
+        </svg>`;
+        return wrap;
+      }
+
+      const chairSize = 94;
       state.players.forEach((player, i) => {
         const deg = startDeg + (i * step);
         const rad = deg * (Math.PI / 180);
 
-        const x = cx + (rx * Math.sin(rad)) - (cardW / 2);
-        const y = cy + (ry * Math.cos(rad)) - (cardH / 2);
+        const dx = Math.sin(rad);
+        const dy = Math.cos(rad);
+        const seatCenterX = cx + (rx * dx);
+        const seatCenterY = cy + (ry * dy);
+
+        // Place full armchair on the outer arc & float the crisp upright nameplate slightly inward
+        // so both the velvet armchair (cushion, armrests, backrest, candle) AND text stay clearly visible
+        const chairCx = seatCenterX + dx * (16 * scale);
+        const chairCy = seatCenterY + dy * (16 * scale);
+        // Rotate chair so local TOP (cushion front, -Y) points directly toward center (cx, cy)
+        const angleToCenterDeg = Math.atan2(cx - chairCx, -(cy - chairCy)) * (180 / Math.PI);
+        const isBlockLeader = !!(blockLeaderId && parseInt(blockLeaderId, 10) === parseInt(player.id, 10));
+
+        // Visible dried-crimson blood stain on the rug right IN FRONT of night-killed seats (Demon kill)
+        if (!player.alive && player.deathReason === 'demon') {
+          const stain = document.createElement('div');
+          stain.className = 'botc-blood-stain';
+          stain.setAttribute('aria-hidden', 'true');
+          const sSize = 112;
+          // Push stain inward past the scroll edge so it clearly stains the woven Clocktower rug
+          const stainCx = seatCenterX - dx * (64 * scale);
+          const stainCy = seatCenterY - dy * (58 * scale);
+          const seedRot = ((parseInt(player.id, 10) || 1) * 73) % 360;
+          stain.style.width = `${sSize}px`;
+          stain.style.height = `${sSize}px`;
+          stain.style.left = `${Math.round(stainCx - sSize / 2)}px`;
+          stain.style.top = `${Math.round(stainCy - sSize / 2)}px`;
+          stain.style.transform = `rotate(${seedRot}deg) scale(${scale.toFixed(3)})`;
+          stain.innerHTML = `<svg viewBox="0 0 120 120" width="${sSize}" height="${sSize}">
+            <defs>
+              <radialGradient id="bStain${player.id}" cx="48%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#4a070f" stop-opacity="0.94"/>
+                <stop offset="56%" stop-color="#7c101d" stop-opacity="0.72"/>
+                <stop offset="100%" stop-color="#9e1c2b" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <path d="M50 28 C66 25 76 34 80 46 C92 50 94 64 84 74 C78 85 66 93 52 88 C39 92 27 83 26 70 C19 60 25 45 37 42 C41 33 43 29 50 28 Z" fill="url(#bStain${player.id})"/>
+            <ellipse cx="29" cy="33" rx="4.8" ry="3.8" fill="#6b0d18" opacity="0.78"/>
+            <circle cx="92" cy="40" r="3.6" fill="#7c101d" opacity="0.72"/>
+            <circle cx="96" cy="79" r="3.1" fill="#5b0a14" opacity="0.68"/>
+            <circle cx="22" cy="81" r="4.1" fill="#6b0d18" opacity="0.68"/>
+            <circle cx="67" cy="99" r="2.9" fill="#7c101d" opacity="0.64"/>
+            <circle cx="44" cy="19" r="2.8" fill="#5b0a14" opacity="0.62"/>
+            <circle cx="104" cy="59" r="2.3" fill="#6b0d18" opacity="0.58"/>
+            <circle cx="82" cy="92" r="2.1" fill="#5b0a14" opacity="0.55"/>
+          </svg>`;
+          container.appendChild(stain);
+        }
+
+        const chair = createChairSprite(player, isBlockLeader);
+        chair.style.width = `${chairSize}px`;
+        chair.style.height = `${chairSize}px`;
+        chair.style.left = `${Math.round(chairCx - chairSize / 2)}px`;
+        chair.style.top = `${Math.round(chairCy - chairSize / 2)}px`;
+        chair.style.transform = `rotate(${angleToCenterDeg.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+        container.appendChild(chair);
+
+        const cardCx = seatCenterX - dx * (26 * scale);
+        const cardCy = seatCenterY - dy * (26 * scale);
+        const x = cardCx - (cardW / 2);
+        const y = cardCy - (cardH / 2);
 
         const card = createSeatCard(player, cardW, cardH);
+        // Upright miniature wax candle perched on top-right corner of the scroll (lit when Alive, snuffed when Dead)
+        const scrollCandle = document.createElement('div');
+        scrollCandle.className = 'botc-scroll-candle';
+        scrollCandle.setAttribute('aria-hidden', 'true');
+        if (player.alive) {
+          const haloColor = isBlockLeader ? '#ef4444' : '#f59e0b';
+          const flameOuter = isBlockLeader ? '#dc2626' : '#f97316';
+          scrollCandle.innerHTML = `<svg viewBox="0 0 16 22" width="16" height="22">
+            <circle cx="8" cy="6" r="5.8" fill="${haloColor}" opacity="0.32" class="botc-chair-candle"/>
+            <g class="botc-flame-sway">
+              <path d="M8 1 C10.6 4.2 11.2 6.8 8 9 C4.8 6.8 5.4 4.2 8 1 Z" fill="${flameOuter}"/>
+              <path d="M8 3.2 C9.4 5 9.6 6.8 8 8.3 C6.4 6.8 6.6 5 8 3.2 Z" fill="#fef08a"/>
+            </g>
+            <line x1="8" y1="8.4" x2="8" y2="10.8" stroke="#292524" stroke-width="1.2" stroke-linecap="round"/>
+            <rect x="4.5" y="10.5" width="7" height="9" rx="1.2" fill="#f5ebd6" stroke="#b09362" stroke-width="0.9"/>
+            <path d="M4.5 11.5 Q6 14 7.5 12 T11.5 11.5" fill="none" stroke="#e2d1ad" stroke-width="1"/>
+            <rect x="3" y="18.6" width="10" height="2.4" rx="1.1" fill="#c9a66b" stroke="#5c401d" stroke-width="0.8"/>
+          </svg>`;
+        } else {
+          scrollCandle.innerHTML = `<svg viewBox="0 0 16 22" width="16" height="22">
+            <line x1="8" y1="11.2" x2="9" y2="13.5" stroke="#27272a" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M9 11 Q11 8.8 9.2 6.5" fill="none" stroke="#a1a1aa" stroke-width="0.9" stroke-linecap="round" opacity="0.55"/>
+            <rect x="4.5" y="13.2" width="7" height="6.2" rx="1.2" fill="#a8a29e" stroke="#57534e" stroke-width="0.9"/>
+            <rect x="3" y="18.6" width="10" height="2.4" rx="1.1" fill="#78716c" stroke="#44403c" stroke-width="0.8"/>
+          </svg>`;
+        }
+        card.appendChild(scrollCandle);
         card.style.position = 'absolute';
         card.style.left = `${Math.round(x)}px`;
         card.style.top = `${Math.round(y)}px`;

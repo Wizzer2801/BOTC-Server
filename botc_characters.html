@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Cormorant+Garamond:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
-  <script src="botc_data.js?v=25"></script>
+  <script src="botc_data.js?v=31"></script>
   <script src="botc_almanac.js?v=4"></script>
   <style>
     html { font-size: 20px; }
@@ -209,7 +209,7 @@
           const meta = TEAM_META[team];
 
           const section = document.createElement('section');
-          section.className = 'space-y-3';
+          section.className = 'space-y-3 p-4 sm:p-5';
           section.innerHTML = `
             <div class="flex items-center justify-between border-b border-stone-800/80 pb-2">
               <div class="flex items-center gap-2">
@@ -225,8 +225,11 @@
 
           group.forEach(c => {
             const card = document.createElement('a');
+            const teamLower = String(team || '').toLowerCase();
+            const teamKey = (teamLower === 'outsider' || teamLower === 'minion' || teamLower === 'demon' || teamLower === 'traveler') ? teamLower + 's' : teamLower;
             card.href = `botc_character.html?char=${encodeURIComponent(c.name)}&from=characters`;
-            card.className = `group p-3.5 rounded-xl bg-stone-900/90 hover:bg-stone-800/80 border ${meta.border} transition flex flex-col justify-between gap-2 shadow-sm active:scale-[0.99]`;
+            card.setAttribute('data-botc-team', teamKey);
+            card.className = `botc-script-char-card group p-3.5 rounded-xl bg-stone-900/90 hover:bg-stone-800/80 border ${meta.border} transition flex flex-col justify-between gap-2 shadow-sm active:scale-[0.99]`;
 
             const scriptsLine = c.scripts.length
               ? c.scripts.slice(0, 3).join(' • ') + (c.scripts.length > 3 ? ` +${c.scripts.length - 3}` : '')
@@ -234,10 +237,10 @@
 
             card.innerHTML = `
               <div>
-                <div class="flex items-center justify-between gap-2 mb-1">
-                  <div class="flex items-center gap-2 min-w-0">
-                    ${window.renderBotcIcon(c.name, c.icon, 'w-6 h-6')}
-                    <span class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-amber-200 transition-colors truncate">${c.name}</span>
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="botc-char-medallion w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0">${window.renderBotcIcon(c.name, c.icon, 'w-5 h-5')}</span>
+                    <span class="cinzel text-[15px] font-bold tracking-wide text-stone-100 group-hover:text-amber-200 transition-colors truncate">${c.name}</span>
                   </div>
                   <span class="text-xs px-1.5 py-0.5 rounded border ${meta.badge} font-bold uppercase shrink-0">${c.team}</span>
                 </div>

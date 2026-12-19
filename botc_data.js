@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Blood on the Clocktower - Shared Script, Character, and Night Order Database
  * Referenced by botc_display.html (Main Display), botc_phone.html (Player Phones), and botc_grimoire.html (Grimoire).
  */
@@ -1986,9 +1986,11 @@ window.renderScriptReferencePage = function(scriptKey) {
 
     sec.items.forEach(c => {
       const card = document.createElement('a');
+      const teamKey = sec.title.toLowerCase();
       card.href = 'botc_character.html?char=' + encodeURIComponent(c.name) + '&from=' + encodeURIComponent(scriptKey);
-      card.className = 'group p-3.5 rounded-xl border ' + sec.cardBg + ' flex flex-col justify-between gap-2 shadow transition active:scale-[0.99] cursor-pointer';
-      card.innerHTML = '<div><div class="flex items-center justify-between border-b border-stone-800/80 pb-1.5 mb-1.5"><div class="flex items-center gap-2">' + window.renderBotcIcon(c.name, c.icon, 'w-6 h-6') + '<span class="font-bold text-sm text-stone-100 group-hover:text-white transition-colors">' + c.name + '</span></div><span class="text-[10px] font-semibold ' + sec.accent + ' opacity-80 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all">Almanac →</span></div><p class="text-xs text-stone-300 leading-relaxed">' + c.desc + '</p></div>';
+      card.setAttribute('data-botc-team', teamKey);
+      card.className = 'botc-script-char-card group p-3.5 rounded-xl border ' + sec.cardBg + ' flex flex-col justify-between gap-2 shadow transition active:scale-[0.99] cursor-pointer';
+      card.innerHTML = '<div><div class="flex items-center justify-between border-b border-stone-800/80 pb-2 mb-2"><div class="flex items-center gap-2.5 min-w-0"><span class="botc-char-medallion w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0">' + window.renderBotcIcon(c.name, c.icon, 'w-5 h-5') + '</span><span class="cinzel font-bold text-[15px] tracking-wide text-stone-100 group-hover:text-white transition-colors truncate">' + c.name + '</span></div><span class="text-[10px] font-semibold ' + sec.accent + ' opacity-80 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0">Almanac →</span></div><p class="text-xs text-stone-300 leading-relaxed">' + c.desc + '</p></div>';
       grid.appendChild(card);
     });
 
@@ -2675,7 +2677,8 @@ window.computeCircleSeatLayout = function(W, H, count, baseW, baseH, userZoom = 
   const arcFrac = 310 / 360;
   const perimeter = Math.PI * (3 * (rx0 + ry0) - Math.sqrt(Math.max(0, (3 * rx0 + ry0) * (rx0 + 3 * ry0)))) * arcFrac;
   const arcSlot = count > 1 ? perimeter / (count - 1) : perimeter;
-  let autoScale = count > 5 ? Math.min(1, arcSlot / (Math.max(baseW, baseH) * 0.78)) : 1;
+  const slotFactor = count >= 10 ? 1.06 : 0.88;
+  let autoScale = count > 5 ? Math.min(1, arcSlot / (Math.max(baseW, baseH) * slotFactor)) : 1;
   if (W < 420) {
     autoScale = Math.min(autoScale, Math.max(0.48, (W - 24) / (baseW * 2.55)));
   }
@@ -2750,7 +2753,7 @@ window.initCircleZoomControls = function(storageKey, onZoomChange) {
     if (!document.body || document.getElementById('botcFanDisclaimer')) return;
     const footer = document.createElement('footer');
     footer.id = 'botcFanDisclaimer';
-    footer.className = 'w-full text-center text-[10px] leading-snug text-stone-500 py-1.5 px-3 mt-2 border-t border-stone-800/60 flex-shrink-0';
+    footer.className = 'w-full text-center text-[10px] leading-snug py-1.5 px-3 mt-2 border-t border-stone-800/60 flex-shrink-0';
     footer.textContent = 'Unofficial community-made fan tool. Not affiliated with, endorsed by, or associated with The Pandemonium Institute. Blood on the Clocktower is a trademark of Steven Medway and The Pandemonium Institute.';
     document.body.appendChild(footer);
   };
@@ -3136,4 +3139,645 @@ window.initCircleZoomControls = function(storageKey, onZoomChange) {
   } else {
     window.hydrateBotcSvgIcons();
   }
+})();
+
+
+/* === Shared Victorian Parlor Tabletop Theme (ALL DEV PAGES) === */
+(function initDevParlorTabletopTheme() {
+  if (document.getElementById('botc-parlor-tabletop-dev-css')) return;
+  const style = document.createElement('style');
+  style.id = 'botc-parlor-tabletop-dev-css';
+  style.textContent = `
+    /* 1. Aged-Walnut Parlor Desk Backdrop on Every Page */
+    html.botc-parchment body {
+      background-color: #5b4028 !important;
+      background-image:
+        radial-gradient(ellipse at 50% 35%, rgba(255, 224, 170, 0.16) 0%, transparent 56%),
+        radial-gradient(ellipse at 50% 100%, rgba(24, 14, 6, 0.45) 0%, transparent 62%),
+        repeating-linear-gradient(0deg, rgba(28, 16, 8, 0.18) 0px, rgba(28, 16, 8, 0.18) 1.5px, transparent 1.5px, transparent 48px),
+        repeating-linear-gradient(0deg, rgba(255, 220, 175, 0.04) 0px, rgba(255, 220, 175, 0.04) 2px, transparent 2px, transparent 9px),
+        linear-gradient(180deg, #6b4b30 0%, #573d26 52%, #47301c 100%) !important;
+      background-attachment: fixed !important;
+    }
+    html:not(.botc-parchment) body {
+      background-color: #140e0a !important;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(245, 162, 66, 0.14) 0%, transparent 34%),
+        radial-gradient(circle at 88% 12%, rgba(245, 162, 66, 0.12) 0%, transparent 32%),
+        radial-gradient(ellipse at 50% 100%, rgba(0, 0, 0, 0.7) 0%, transparent 62%),
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.28) 0px, rgba(0, 0, 0, 0.28) 1.5px, transparent 1.5px, transparent 48px),
+        repeating-linear-gradient(0deg, rgba(255, 214, 153, 0.025) 0px, rgba(255, 214, 153, 0.025) 2px, transparent 2px, transparent 10px),
+        linear-gradient(180deg, #241912 0%, #17100b 55%, #0e0906 100%) !important;
+      background-attachment: fixed !important;
+    }
+
+    /* 2. Brass-Riveted Parlor Lintel Header */
+    body > header {
+      padding: 0.5rem 0.85rem !important;
+      border-radius: 0.55rem;
+      position: relative;
+    }
+    html.botc-parchment body > header {
+      background:
+        radial-gradient(circle at 7px 7px, #8c6430 0 2.2px, transparent 2.8px),
+        radial-gradient(circle at calc(100% - 7px) 7px, #8c6430 0 2.2px, transparent 2.8px),
+        radial-gradient(circle at 7px calc(100% - 7px), #8c6430 0 2.2px, transparent 2.8px),
+        radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), #8c6430 0 2.2px, transparent 2.8px),
+        linear-gradient(180deg, rgba(252, 242, 220, 0.42) 0%, rgba(224, 198, 152, 0.48) 100%),
+        url('img/parchment_tile_tex.jpg?v=3') !important;
+      background-size: auto, auto, auto, auto, auto, 420px 420px !important;
+      border: 2px solid #7c582b !important;
+      box-shadow: 0 8px 18px rgba(18, 10, 4, 0.42), inset 0 0 0 1px rgba(255, 252, 244, 0.52), inset 0 0 18px rgba(108, 68, 28, 0.24) !important;
+    }
+    html:not(.botc-parchment) body > header {
+      background:
+        radial-gradient(circle at 7px 7px, #c9a055 0 2.2px, transparent 2.8px),
+        radial-gradient(circle at calc(100% - 7px) 7px, #c9a055 0 2.2px, transparent 2.8px),
+        radial-gradient(circle at 7px calc(100% - 7px), #c9a055 0 2.2px, transparent 2.8px),
+        radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), #c9a055 0 2.2px, transparent 2.8px),
+        linear-gradient(180deg, #2f2319 0%, #1d150f 100%) !important;
+      border: 2px solid #8a6634 !important;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(235, 198, 130, 0.18), inset 0 0 0 3px rgba(186, 142, 76, 0.12) !important;
+    }
+
+    /* 3. Brass-Riveted Double-Bordered Ledger Cards (Portal, Phone Sheet, Manual, Guide, Characters, Scripts, GridStack) */
+    #botcPhoneSheet {
+      border-radius: 0.6rem;
+      padding: 0.4rem 0.45rem !important;
+      position: relative;
+      box-sizing: border-box !important;
+      max-width: min(100%, 36rem) !important;
+    }
+    html.botc-parchment .botc-brass-card,
+    html.botc-parchment #botcPhoneSheet,
+    html.botc-parchment #botcDashboardGrid.botc-grid-locked .grid-stack-item-content {
+      background:
+        radial-gradient(circle at 7px 7px, #9c7236 0 2.2px, #593d18 2.6px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 7px) 7px, #9c7236 0 2.2px, #593d18 2.6px, transparent 3.2px),
+        radial-gradient(circle at 7px calc(100% - 7px), #9c7236 0 2.2px, #593d18 2.6px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), #9c7236 0 2.2px, #593d18 2.6px, transparent 3.2px),
+        linear-gradient(180deg, rgba(226, 200, 154, 0.48) 0%, rgba(252, 242, 222, 0.34) 10%, rgba(250, 238, 214, 0.28) 50%, rgba(232, 208, 166, 0.38) 90%, rgba(206, 174, 124, 0.56) 100%),
+        url('img/parchment_tile_tex.jpg?v=3') !important;
+      background-size: auto, auto, auto, auto, auto, 420px 420px !important;
+      border: 2px solid #755327 !important;
+      border-radius: 6px !important;
+      box-shadow:
+        0 10px 22px rgba(20, 10, 4, 0.45),
+        inset 0 0 0 1px rgba(255, 250, 236, 0.46),
+        inset 0 0 0 3px rgba(138, 98, 48, 0.22),
+        inset 0 0 28px rgba(108, 68, 28, 0.26) !important;
+    }
+    html:not(.botc-parchment) .botc-brass-card,
+    html:not(.botc-parchment) #botcPhoneSheet,
+    html:not(.botc-parchment) #botcDashboardGrid.botc-grid-locked .grid-stack-item-content {
+      background:
+        radial-gradient(circle at 7px 7px, #cfa55a 0 2.2px, #6e4e20 2.6px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 7px) 7px, #cfa55a 0 2.2px, #6e4e20 2.6px, transparent 3.2px),
+        radial-gradient(circle at 7px calc(100% - 7px), #cfa55a 0 2.2px, #6e4e20 2.6px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), #cfa55a 0 2.2px, #6e4e20 2.6px, transparent 3.2px),
+        linear-gradient(180deg, #211811 0%, #2f241b 7%, #33271d 50%, #261d15 93%, #1a130d 100%) !important;
+      border: 2px solid #8a6634 !important;
+      border-radius: 6px !important;
+      box-shadow:
+        0 12px 26px rgba(0, 0, 0, 0.65),
+        inset 0 0 0 1px rgba(235, 198, 130, 0.2),
+        inset 0 0 0 3px rgba(186, 142, 76, 0.14),
+        inset 0 8px 12px -8px rgba(0, 0, 0, 0.62),
+        inset 0 -8px 12px -8px rgba(0, 0, 0, 0.58) !important;
+    }
+
+    /* 4. Consistent GridStack padding so Lock/Unlock never shifts tile contents */
+    #botcDashboardGrid .grid-stack-item-content {
+      box-sizing: border-box !important;
+      padding: 0.42rem 0.52rem !important;
+    }
+    .botc-census-hdr {
+      font-size: 0.7rem !important;
+      padding-left: 0.25rem !important;
+      padding-right: 0.25rem !important;
+    }
+
+    /* 5. Readable cream disclaimer footer & top-level headings resting on the walnut wood desk */
+    html.botc-parchment body footer,
+    html.botc-parchment body footer p,
+    html.botc-parchment body footer span,
+    html.botc-parchment body footer a {
+      color: #f3e6cc !important;
+      text-shadow: 0 1px 2px rgba(24, 12, 4, 0.85);
+    }
+    html:not(.botc-parchment) body footer,
+    html:not(.botc-parchment) body footer p,
+    html:not(.botc-parchment) body footer span,
+    html:not(.botc-parchment) body footer a {
+      color: #c9b799 !important;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+    }
+
+    /* 6. Crisp readable section cards on Manual / Guide / Characters / Character Detail / Script pages */
+    html.botc-parchment main:not(.botc-brass-card) > section,
+    html.botc-parchment main:not(.botc-brass-card) section.rounded-2xl,
+    html.botc-parchment main:not(.botc-brass-card) > div.bg-stone-900,
+    html.botc-parchment main:not(.botc-brass-card) section.space-y-3 {
+      background:
+        radial-gradient(circle at 7px 7px, #9c7236 0 2px, transparent 2.6px),
+        radial-gradient(circle at calc(100% - 7px) 7px, #9c7236 0 2px, transparent 2.6px),
+        radial-gradient(circle at 7px calc(100% - 7px), #9c7236 0 2px, transparent 2.6px),
+        radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), #9c7236 0 2px, transparent 2.6px),
+        linear-gradient(180deg, rgba(228, 204, 160, 0.44) 0%, rgba(252, 242, 222, 0.3) 8%, rgba(250, 238, 214, 0.26) 50%, rgba(232, 208, 166, 0.36) 92%, rgba(210, 178, 130, 0.5) 100%),
+        url('img/parchment_tile_tex.jpg?v=3') !important;
+      background-size: auto, auto, auto, auto, auto, 420px 420px !important;
+      border: 2px solid #755327 !important;
+      border-radius: 6px !important;
+      box-shadow: 0 8px 20px rgba(20, 10, 4, 0.4), inset 0 0 0 1px rgba(255, 250, 236, 0.46), inset 0 0 24px rgba(108, 68, 28, 0.24) !important;
+    }
+    /* Subtle textured vellum tint for Parchment scrolls, sub-cards, and night rows */
+    html.botc-parchment .botc-census-box,
+    html.botc-parchment .botc-exec-stat {
+      background: linear-gradient(180deg, rgba(255, 248, 230, 0.62) 0%, rgba(236, 214, 174, 0.58) 100%) !important;
+      border-color: rgba(132, 92, 42, 0.52) !important;
+      box-shadow: 0 2px 5px rgba(48, 30, 12, 0.14), inset 0 0 12px rgba(120, 76, 30, 0.14) !important;
+    }
+    html.botc-parchment .botc-seat-card:not(.botc-seat-dead):not(.botc-seat-night):not(.botc-seat-block) {
+      background-image:
+        linear-gradient(180deg, rgba(216, 186, 136, 0.52) 0%, rgba(252, 244, 224, 0.4) 16%, rgba(255, 248, 232, 0.34) 50%, rgba(236, 214, 172, 0.44) 86%, rgba(208, 176, 124, 0.58) 100%),
+        url('img/parchment_tile_tex.jpg?v=3') !important;
+      background-size: auto, 260px 260px !important;
+    }
+    html:not(.botc-parchment) main:not(.botc-brass-card) > section,
+    html:not(.botc-parchment) main:not(.botc-brass-card) section.rounded-2xl,
+    html:not(.botc-parchment) main:not(.botc-brass-card) > div.bg-stone-900,
+    html:not(.botc-parchment) main:not(.botc-brass-card) section.space-y-3 {
+      background:
+        radial-gradient(circle at 7px 7px, #cfa55a 0 2px, transparent 2.6px),
+        radial-gradient(circle at calc(100% - 7px) 7px, #cfa55a 0 2px, transparent 2.6px),
+        radial-gradient(circle at 7px calc(100% - 7px), #cfa55a 0 2px, transparent 2.6px),
+        radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), #cfa55a 0 2px, transparent 2.6px),
+        linear-gradient(180deg, #211811 0%, #2f241b 6%, #33271d 50%, #261d15 94%, #1a130d 100%) !important;
+      border: 2px solid #8a6634 !important;
+      border-radius: 6px !important;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.62), inset 0 0 0 1px rgba(235, 198, 130, 0.16) !important;
+    }
+
+    /* 7. Hide dark-mode atmospheric glow backdrop on walnut desk */
+    .glow-backdrop { opacity: 0.08 !important; }
+
+    /* 8. Readable helper subtitle sitting directly on the walnut desk (script pages) */
+    html.botc-parchment body > p,
+    html.botc-parchment body > div.max-w-6xl > p,
+    html.botc-parchment body > div.max-w-6xl > span {
+      color: #f3e6cc !important;
+      text-shadow: 0 1px 2px rgba(24, 12, 4, 0.85);
+    }
+    html:not(.botc-parchment) body > p,
+    html:not(.botc-parchment) body > div.max-w-6xl > p,
+    html:not(.botc-parchment) body > div.max-w-6xl > span {
+      color: #d6c5a5 !important;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+    }
+
+    /* 9. Embossed Parlor Character Cards on All 22 Script Pages */
+    html.botc-parchment .botc-script-char-card {
+      position: relative;
+      background:
+        radial-gradient(circle at 6px 6px, #8c6430 0 1.4px, transparent 1.85px),
+        radial-gradient(circle at calc(100% - 6px) 6px, #8c6430 0 1.4px, transparent 1.85px),
+        radial-gradient(circle at 6px calc(100% - 6px), #8c6430 0 1.4px, transparent 1.85px),
+        radial-gradient(circle at calc(100% - 6px) calc(100% - 6px), #8c6430 0 1.4px, transparent 1.85px),
+        linear-gradient(180deg, rgba(255, 250, 238, 0.94) 0%, rgba(244, 230, 200, 0.88) 100%) !important;
+      border: 1.5px solid #8a6432 !important;
+      border-left-width: 4.5px !important;
+      border-radius: 0.65rem !important;
+      box-shadow:
+        0 4px 10px rgba(42, 24, 10, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.82),
+        inset 0 -2px 0 rgba(124, 86, 36, 0.18) !important;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease !important;
+    }
+    html.botc-parchment .botc-script-char-card:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.03);
+      box-shadow:
+        0 7px 16px rgba(42, 24, 10, 0.26),
+        inset 0 1px 0 rgba(255, 255, 255, 0.92),
+        inset 0 0 0 1px rgba(212, 168, 92, 0.35) !important;
+    }
+    html.botc-parchment .botc-script-char-card[data-botc-team="townsfolk"] {
+      border-left-color: #1d4ed8 !important;
+      border-color: #6b88b8 !important;
+      background:
+        radial-gradient(circle at 6px 6px, #6c7f9e 0 1.4px, transparent 1.85px),
+        radial-gradient(circle at calc(100% - 6px) 6px, #6c7f9e 0 1.4px, transparent 1.85px),
+        radial-gradient(circle at 6px calc(100% - 6px), #6c7f9e 0 1.4px, transparent 1.85px),
+        radial-gradient(circle at calc(100% - 6px) calc(100% - 6px), #6c7f9e 0 1.4px, transparent 1.85px),
+        linear-gradient(135deg, rgba(244, 248, 255, 0.95) 0%, rgba(224, 234, 246, 0.9) 100%) !important;
+    }
+    html.botc-parchment .botc-script-char-card[data-botc-team="outsiders"] {
+      border-left-color: #0e7490 !important;
+      border-color: #5b93a3 !important;
+      background:
+        radial-gradient(circle at 6px 6px, #5b8794 0 1.4px, transparent 1.85px),
+        radial-gradient(circle at calc(100% - 6px) 6px, #5b8794 0 1.4px, transparent 1.85px),
+        radial-gradient(circle at 6px calc(100% - 6px), #5b8794 0 1.4px, transparent 1.85px),
+        radial-gradient(circle at calc(100% - 6px) calc(100% - 6px), #5b8794 0 1.4px, transparent 1.85px),
+        linear-gradient(135deg, rgba(240, 250, 252, 0.95) 0%, rgba(214, 236, 242, 0.9) 100%) !important;
+    }
+    html.botc-parchment .botc-script-char-card[data-botc-team="minions"] {
+      border-left-color: #b45309 !important;
+      border-color: #a67e46 !important;
+      background:
+        radial-gradient(circle at 6px 6px, #8c6430 0 1.4px, transparent 1.85px),
+        radial-gradient(circle at calc(100% - 6px) 6px, #8c6430 0 1.4px, transparent 1.85px),
+        radial-gradient(circle at 6px calc(100% - 6px), #8c6430 0 1.4px, transparent 1.85px),
+        radial-gradient(circle at calc(100% - 6px) calc(100% - 6px), #8c6430 0 1.4px, transparent 1.85px),
+        linear-gradient(135deg, rgba(255, 249, 234, 0.95) 0%, rgba(244, 224, 184, 0.9) 100%) !important;
+    }
+    html.botc-parchment .botc-script-char-card[data-botc-team="demons"] {
+      border-left-color: #9f1239 !important;
+      border-color: #a3646e !important;
+      background:
+        radial-gradient(circle at 6px 6px, #8c4a52 0 1.4px, transparent 1.85px),
+        radial-gradient(circle at calc(100% - 6px) 6px, #8c4a52 0 1.4px, transparent 1.85px),
+        radial-gradient(circle at 6px calc(100% - 6px), #8c4a52 0 1.4px, transparent 1.85px),
+        radial-gradient(circle at calc(100% - 6px) calc(100% - 6px), #8c4a52 0 1.4px, transparent 1.85px),
+        linear-gradient(135deg, rgba(255, 244, 245, 0.95) 0%, rgba(242, 214, 216, 0.9) 100%) !important;
+    }
+    html.botc-parchment .botc-script-char-card[data-botc-team="travelers"] {
+      border-left-color: #6d28d9 !important;
+      border-color: #846ea8 !important;
+      background:
+        radial-gradient(circle at 6px 6px, #6e5a8f 0 1.4px, transparent 1.85px),
+        radial-gradient(circle at calc(100% - 6px) 6px, #6e5a8f 0 1.4px, transparent 1.85px),
+        radial-gradient(circle at 6px calc(100% - 6px), #6e5a8f 0 1.4px, transparent 1.85px),
+        radial-gradient(circle at calc(100% - 6px) calc(100% - 6px), #6e5a8f 0 1.4px, transparent 1.85px),
+        linear-gradient(135deg, rgba(248, 244, 255, 0.95) 0%, rgba(228, 218, 244, 0.9) 100%) !important;
+    }
+    html.botc-parchment .botc-script-char-card[data-botc-team="fabled"] {
+      border-left-color: #a16207 !important;
+      border-color: #9e7c36 !important;
+      background:
+        radial-gradient(circle at 6px 6px, #8c6430 0 1.4px, transparent 1.85px),
+        radial-gradient(circle at calc(100% - 6px) 6px, #8c6430 0 1.4px, transparent 1.85px),
+        radial-gradient(circle at 6px calc(100% - 6px), #8c6430 0 1.4px, transparent 1.85px),
+        radial-gradient(circle at calc(100% - 6px) calc(100% - 6px), #8c6430 0 1.4px, transparent 1.85px),
+        linear-gradient(135deg, rgba(255, 251, 232, 0.95) 0%, rgba(242, 224, 174, 0.9) 100%) !important;
+    }
+    html.botc-parchment .botc-script-char-card .botc-char-medallion {
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f0e6d2 100%);
+      border: 1.5px solid rgba(138, 100, 50, 0.52);
+      box-shadow: 0 2px 5px rgba(42, 24, 10, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      transition: transform 0.16s ease;
+    }
+    html.botc-parchment .botc-script-char-card[data-botc-team="townsfolk"] .botc-char-medallion { border-color: rgba(29, 78, 216, 0.45); background: radial-gradient(circle at 35% 30%, #ffffff 0%, #dbeafe 100%); }
+    html.botc-parchment .botc-script-char-card[data-botc-team="outsiders"] .botc-char-medallion { border-color: rgba(14, 116, 144, 0.45); background: radial-gradient(circle at 35% 30%, #ffffff 0%, #cffafe 100%); }
+    html.botc-parchment .botc-script-char-card[data-botc-team="minions"] .botc-char-medallion { border-color: rgba(180, 83, 9, 0.48); background: radial-gradient(circle at 35% 30%, #fffdf5 0%, #fef3c7 100%); }
+    html.botc-parchment .botc-script-char-card[data-botc-team="demons"] .botc-char-medallion { border-color: rgba(159, 18, 57, 0.48); background: radial-gradient(circle at 35% 30%, #fff5f5 0%, #ffe4e6 100%); }
+    html.botc-parchment .botc-script-char-card[data-botc-team="travelers"] .botc-char-medallion { border-color: rgba(109, 40, 217, 0.45); background: radial-gradient(circle at 35% 30%, #ffffff 0%, #ede9fe 100%); }
+    html.botc-parchment .botc-script-char-card[data-botc-team="fabled"] .botc-char-medallion { border-color: rgba(161, 98, 7, 0.5); background: radial-gradient(circle at 35% 30%, #fffef5 0%, #fef08a 100%); }
+    html.botc-parchment .botc-script-char-card:hover .botc-char-medallion { transform: scale(1.07); }
+    html.botc-parchment .botc-script-char-card[data-botc-team="townsfolk"] .cinzel { color: #1e3a5f !important; }
+    html.botc-parchment .botc-script-char-card[data-botc-team="outsiders"] .cinzel { color: #155e75 !important; }
+    html.botc-parchment .botc-script-char-card[data-botc-team="minions"] .cinzel { color: #78350f !important; }
+    html.botc-parchment .botc-script-char-card[data-botc-team="demons"] .cinzel { color: #881337 !important; }
+    html.botc-parchment .botc-script-char-card[data-botc-team="travelers"] .cinzel { color: #4c1d95 !important; }
+    html.botc-parchment .botc-script-char-card[data-botc-team="fabled"] .cinzel { color: #713f12 !important; }
+
+    /* Dark Mode Matching Embossed Character Cards */
+    html:not(.botc-parchment) .botc-script-char-card {
+      border-left-width: 4.5px !important;
+      border-radius: 0.65rem !important;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 224, 160, 0.16) !important;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease !important;
+    }
+    html:not(.botc-parchment) .botc-script-char-card:hover { transform: translateY(-2px); }
+    html:not(.botc-parchment) .botc-script-char-card[data-botc-team="townsfolk"] { border-left-color: #3b82f6 !important; }
+    html:not(.botc-parchment) .botc-script-char-card[data-botc-team="outsiders"] { border-left-color: #06b6d4 !important; }
+    html:not(.botc-parchment) .botc-script-char-card[data-botc-team="minions"] { border-left-color: #f59e0b !important; }
+    html:not(.botc-parchment) .botc-script-char-card[data-botc-team="demons"] { border-left-color: #f43f5e !important; }
+    html:not(.botc-parchment) .botc-script-char-card[data-botc-team="travelers"] { border-left-color: #a855f7 !important; }
+    html:not(.botc-parchment) .botc-script-char-card[data-botc-team="fabled"] { border-left-color: #eab308 !important; }
+    html:not(.botc-parchment) .botc-script-char-card .botc-char-medallion {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(235, 198, 130, 0.3);
+      transition: transform 0.16s ease;
+    }
+    html:not(.botc-parchment) .botc-script-char-card:hover .botc-char-medallion { transform: scale(1.07); }
+
+    /* 10. Standardized Typography Scale across ALL dev pages (index.html = 17px baseline) */
+    html {
+      font-size: 17px !important;
+    }
+    body [class*="text-[9px]"],
+    body [class*="text-[10px]"],
+    body [class*="text-[11px]"] {
+      font-size: 0.78rem !important;
+      line-height: 1.35 !important;
+    }
+    body .text-xs {
+      font-size: 0.88rem !important;
+      line-height: 1.4 !important;
+    }
+    body .text-sm {
+      font-size: 0.98rem !important;
+      line-height: 1.45 !important;
+    }
+    /* Keep ultra-compact tabletop seat scrolls, census headers & narrow Phone sheet crisp without overflowing */
+    #botcDashboardGrid .botc-seat-card [class*="text-[9px]"],
+    #botcDashboardGrid .botc-seat-card [class*="text-[10px]"],
+    #botcDashboardGrid .botc-seat-card [class*="text-[11px]"],
+    #botcDashboardGrid .botc-census-hdr {
+      font-size: 0.62rem !important;
+      letter-spacing: 0.01em !important;
+      padding-left: 0.15rem !important;
+      padding-right: 0.15rem !important;
+      line-height: 1.2 !important;
+    }
+    #botcPhoneSheet [class*="text-[9px]"],
+    #botcPhoneSheet [class*="text-[10px]"],
+    #botcPhoneSheet [class*="text-[11px]"] {
+      font-size: 0.68rem !important;
+      line-height: 1.25 !important;
+    }
+    #botcPhoneSheet .text-xs {
+      font-size: 0.78rem !important;
+      line-height: 1.3 !important;
+    }
+    #botcPhoneSheet .text-sm {
+      font-size: 0.88rem !important;
+      line-height: 1.35 !important;
+    }
+  `;
+  (document.head || document.documentElement).appendChild(style);
+})();
+
+
+/* Live Animated Clocktower Rug Hands (shared by Display, Grimoire & Phone) */
+(function () {
+  function injectClockStyles() {
+    if (document.getElementById('botc-rug-clock-css')) return;
+    const s = document.createElement('style');
+    s.id = 'botc-rug-clock-css';
+    s.textContent = `
+      .botc-rug-clock-svg {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+        z-index: 2;
+        overflow: visible;
+      }
+      html.botc-parchment .botc-clock-hand {
+        fill: #2c1b0e;
+        stroke: #b08846;
+        stroke-width: 1.2;
+        filter: drop-shadow(0 1px 2px rgba(20, 10, 4, 0.45));
+      }
+      html.botc-parchment .botc-clock-pin-outer { fill: #8c6430; stroke: #2c1b0e; stroke-width: 1; }
+      html.botc-parchment .botc-clock-pin-inner { fill: #f3d796; }
+
+      html:not(.botc-parchment) .botc-clock-hand {
+        fill: #e8c474;
+        stroke: #1c1208;
+        stroke-width: 1.1;
+        filter: drop-shadow(0 0 4px rgba(245, 190, 90, 0.55)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85));
+      }
+      html:not(.botc-parchment) .botc-clock-pin-outer { fill: #c9a055; stroke: #1a1006; stroke-width: 1; }
+      html:not(.botc-parchment) .botc-clock-pin-inner { fill: #fff3cf; }
+
+      .botc-clock-hand-group {
+        transform-origin: 100px 100px;
+        transition: transform 0.65s cubic-bezier(0.35, 0.05, 0.25, 1);
+      }
+    `;
+    (document.head || document.documentElement).appendChild(s);
+  }
+
+  window.botcUpdateRugClockHands = function (viewportEl, st) {
+    if (!viewportEl || !st) return;
+    injectClockStyles();
+
+    let svg = viewportEl.querySelector('.botc-rug-clock-svg');
+    if (!svg) {
+      const ns = 'http://www.w3.org/2000/svg';
+      svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('class', 'botc-rug-clock-svg');
+      svg.setAttribute('viewBox', '0 0 200 200');
+      svg.innerHTML =
+        '<g class="botc-clock-hand-group botc-clock-hour-group">' +
+          '<path class="botc-clock-hand" d="M100,112 L94.5,100 L97.2,52 L100,44 L102.8,52 L105.5,100 Z"/>' +
+        '</g>' +
+        '<g class="botc-clock-hand-group botc-clock-min-group">' +
+          '<path class="botc-clock-hand" d="M100,116 L96.2,100 L98.3,30 L100,20 L101.7,30 L103.8,100 Z"/>' +
+        '</g>' +
+        '<circle class="botc-clock-pin-outer" cx="100" cy="100" r="6.2"/>' +
+        '<circle class="botc-clock-pin-inner" cx="100" cy="100" r="2.6"/>';
+      viewportEl.appendChild(svg);
+
+      if (window.ResizeObserver) {
+        const ro = new ResizeObserver(() => window.botcUpdateRugClockHands(viewportEl, window.__botcLastClockState || st));
+        ro.observe(viewportEl);
+      }
+    }
+    window.__botcLastClockState = st;
+
+    // Match the 1:1 background-size: cover rug dial ring precisely
+    const w = viewportEl.clientWidth || 0;
+    const h = viewportEl.clientHeight || 0;
+    const coverSize = Math.max(w, h);
+    if (coverSize > 0) {
+      const isParch = document.documentElement.classList.contains('botc-parchment');
+      const dialRatio = isParch ? 0.255 : 0.225;
+      const px = Math.round(coverSize * dialRatio);
+      svg.style.width = px + 'px';
+      svg.style.height = px + 'px';
+    }
+
+    // Exact hour schedule:
+    //   Day   (0):  6:00 -> 16:00 (6 AM -> 4 PM)
+    //   Dusk  (1): 16:00 -> 18:00 (4 PM -> 6 PM)
+    //   Noms  (2): 18:00 -> 21:00 (6 PM -> 9 PM)
+    //   Night (3 / First Night / !isDay): 21:00 (9:00, fixed since Night has no duration)
+    const timer = st.timer || {};
+    const stageIdx = (typeof timer.stageIndex === 'number') ? timer.stageIndex : 0;
+    const durations = Array.isArray(timer.durations) ? timer.durations : [5, 4, 3];
+    const isNight = (st.dayNumber === 0) || !st.isDay || (stageIdx === 3);
+
+    let hour = 21; // 9:00
+    if (!isNight) {
+      const ranges = [
+        [6, 16],   // Day: 6 -> 4
+        [16, 18],  // Dusk: 4 -> 6
+        [18, 21]   // Noms: 6 -> 9
+      ];
+      const [startH, endH] = ranges[stageIdx] || [6, 16];
+      const totalSec = Math.max(1, (Number(durations[stageIdx]) || 5) * 60);
+      const leftSec = (typeof timer.secondsLeft === 'number') ? timer.secondsLeft : totalSec;
+      const progress = Math.max(0, Math.min(1, 1 - (leftSec / totalSec)));
+      hour = startH + (endH - startH) * progress;
+    }
+
+    const hourDeg = ((hour % 12) * 30);
+    const minDeg = (hour - Math.floor(hour)) * 360;
+
+    const hourG = svg.querySelector('.botc-clock-hour-group');
+    const minG = svg.querySelector('.botc-clock-min-group');
+    if (hourG) hourG.style.transform = 'rotate(' + hourDeg.toFixed(2) + 'deg)';
+    if (minG) minG.style.transform = 'rotate(' + minDeg.toFixed(2) + 'deg)';
+  };
+})();
+/* Keep corner wax seal round and header height consistent across Dark & Parchment */
+(function(){
+  if (document.getElementById('botc-wax-seal-home-fix')) return;
+  const s = document.createElement('style');
+  s.id = 'botc-wax-seal-home-fix';
+  s.textContent = `
+    #portalHomeLink.botc-wax-seal {
+      border-radius: 9999px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 0 !important;
+      background: radial-gradient(circle at 32% 28%, #b91c1c 0%, #7f1d1d 55%, #450a0a 100%) !important;
+      border: 1.5px solid rgba(254, 202, 202, 0.55) !important;
+      color: #ffe4e6 !important;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.28) !important;
+    }
+    html.botc-parchment body > header,
+    html:not(.botc-parchment) body > header {
+      padding: 0.45rem 0.75rem !important;
+    }
+    #themeToggleBtn {
+      min-width: 6.4rem !important;
+      justify-content: center !important;
+    }
+  `;
+  (document.head || document.documentElement).appendChild(s);
+})();
+
+/* Unified Parlor Brass & Aged-Parchment Styling for ALL Modals (incl. Night Card #showCardModal) */
+(function(){
+  if (document.getElementById('botc-all-modals-parlor-css')) return;
+  const s = document.createElement('style');
+  s.id = 'botc-all-modals-parlor-css';
+  s.textContent = `
+    /* Full-screen Night Card backdrop matches the parlor desk in both themes */
+    html.botc-parchment #showCardModal {
+      background-color: #4f3722 !important;
+      background-image:
+        radial-gradient(ellipse at 50% 42%, rgba(255, 224, 170, 0.14) 0%, transparent 60%),
+        radial-gradient(ellipse at 50% 100%, rgba(20, 10, 4, 0.55) 0%, transparent 65%),
+        repeating-linear-gradient(0deg, rgba(24, 14, 6, 0.18) 0px, rgba(24, 14, 6, 0.18) 1.5px, transparent 1.5px, transparent 48px),
+        linear-gradient(180deg, #5d422a 0%, #4b331e 55%, #3a2615 100%) !important;
+    }
+    html:not(.botc-parchment) #showCardModal {
+      background-color: #120c08 !important;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(245, 162, 66, 0.12) 0%, transparent 38%),
+        radial-gradient(circle at 82% 14%, rgba(245, 162, 66, 0.1) 0%, transparent 36%),
+        radial-gradient(ellipse at 50% 100%, rgba(0, 0, 0, 0.72) 0%, transparent 65%),
+        linear-gradient(180deg, #211610 0%, #140d09 58%, #0b0705 100%) !important;
+    }
+    html.botc-parchment #showCardBannerText {
+      color: #fde68a !important;
+      text-shadow: 0 2px 6px rgba(24, 10, 2, 0.88), 0 0 18px rgba(180, 118, 28, 0.35);
+    }
+
+    /* Every modal card across Display, Grimoire, Phone & Night Card Controls */
+    html.botc-parchment div.fixed.inset-0 > div.bg-stone-900.rounded-2xl,
+    html.botc-parchment #showCardControls {
+      background:
+        radial-gradient(circle at 7px 7px, #9c7236 0 2.2px, #593d18 2.6px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 7px) 7px, #9c7236 0 2.2px, #593d18 2.6px, transparent 3.2px),
+        radial-gradient(circle at 7px calc(100% - 7px), #9c7236 0 2.2px, #593d18 2.6px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), #9c7236 0 2.2px, #593d18 2.6px, transparent 3.2px),
+        linear-gradient(180deg, rgba(226, 200, 154, 0.48) 0%, rgba(252, 242, 222, 0.34) 10%, rgba(250, 238, 214, 0.28) 50%, rgba(232, 208, 166, 0.38) 90%, rgba(206, 174, 124, 0.56) 100%),
+        url('img/parchment_tile_tex.jpg?v=3') !important;
+      background-size: auto, auto, auto, auto, auto, 420px 420px !important;
+      border: 2px solid #755327 !important;
+      border-radius: 0.65rem !important;
+      box-shadow:
+        0 18px 42px rgba(16, 8, 2, 0.58),
+        inset 0 0 0 1px rgba(255, 250, 236, 0.52),
+        inset 0 0 28px rgba(108, 68, 28, 0.24) !important;
+    }
+    html:not(.botc-parchment) div.fixed.inset-0 > div.bg-stone-900.rounded-2xl,
+    html:not(.botc-parchment) #showCardControls {
+      background:
+        radial-gradient(circle at 7px 7px, #cfa55a 0 2.2px, #6e4e20 2.6px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 7px) 7px, #cfa55a 0 2.2px, #6e4e20 2.6px, transparent 3.2px),
+        radial-gradient(circle at 7px calc(100% - 7px), #cfa55a 0 2.2px, #6e4e20 2.6px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), #cfa55a 0 2.2px, #6e4e20 2.6px, transparent 3.2px),
+        linear-gradient(180deg, #241912 0%, #31251b 8%, #34281e 50%, #261d15 92%, #19120c 100%) !important;
+      border: 2px solid #8a6634 !important;
+      border-radius: 0.65rem !important;
+      box-shadow:
+        0 20px 46px rgba(0, 0, 0, 0.78),
+        inset 0 0 0 1px rgba(235, 198, 130, 0.22),
+        inset 0 0 0 3px rgba(186, 142, 76, 0.12) !important;
+    }
+  `;
+  (document.head || document.documentElement).appendChild(s);
+})();
+
+/* Crisp warm-cream & antique-gold readability for ALL footer / bottom-nav text sitting on the walnut desk */
+(function(){
+  if (document.getElementById('botc-footer-contrast-fix')) return;
+  const s = document.createElement('style');
+  s.id = 'botc-footer-contrast-fix';
+  s.textContent = `
+    html.botc-parchment footer,
+    html.botc-parchment footer p,
+    html.botc-parchment footer span,
+    html.botc-parchment footer div,
+    html.botc-parchment #manualPartIndicator,
+    html.botc-parchment #manualPartLabel,
+    html.botc-parchment .botc-disclaimer,
+    html.botc-parchment body > div.border-t span,
+    html.botc-parchment body > div.border-t p,
+    html.botc-parchment body > div.border-t div:not(.botc-brass-card),
+    html.botc-parchment .border-t[class*="max-w-"] > span,
+    html.botc-parchment .border-t[class*="max-w-"] > div > span,
+    html.botc-parchment #manualBottomNav > span,
+    html.botc-parchment #manualBottomNav > div {
+      color: #f6ebd2 !important;
+      text-shadow: 0 1px 2px rgba(18, 9, 2, 0.92) !important;
+    }
+    html.botc-parchment footer a,
+    html.botc-parchment footer a span,
+    html.botc-parchment .botc-disclaimer a {
+      color: #fde68a !important;
+      text-shadow: 0 1px 2px rgba(18, 9, 2, 0.92) !important;
+    }
+    html.botc-parchment footer a:hover {
+      color: #ffffff !important;
+    }
+    /* Keep text INSIDE the main portal brass card dark on parchment */
+    html.botc-parchment main.botc-brass-card footer,
+    html.botc-parchment main.botc-brass-card footer span,
+    html.botc-parchment main.botc-brass-card footer a {
+      color: #5a4228 !important;
+      text-shadow: none !important;
+    }
+  `;
+  (document.head || document.documentElement).appendChild(s);
+})();
+/* High-contrast #botcFanDisclaimer on ALL pages in both Parchment & Dark modes */
+(function(){
+  if (document.getElementById('botc-disclaimer-bright-fix')) return;
+  const s = document.createElement('style');
+  s.id = 'botc-disclaimer-bright-fix';
+  s.textContent = `
+    html.botc-parchment body footer#botcFanDisclaimer {
+      color: #f6ebd2 !important;
+      opacity: 1 !important;
+      text-shadow: 0 1px 3px rgba(16, 8, 2, 0.95) !important;
+      border-top-color: rgba(212, 172, 102, 0.38) !important;
+    }
+    html:not(.botc-parchment) body footer#botcFanDisclaimer {
+      color: #d6c5a5 !important;
+      opacity: 1 !important;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9) !important;
+    }
+  `;
+  (document.head || document.documentElement).appendChild(s);
 })();

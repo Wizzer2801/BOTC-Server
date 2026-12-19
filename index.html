@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Blood on the Clocktower - Town Square Portal</title>
   <script src="vendor/tailwindcss.js"></script>
-  <script src="botc_data.js?v=30"></script>
+  <script src="botc_data.js?v=35"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Cormorant+Garamond:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -41,6 +41,363 @@
     }
     .glow-backdrop {
       animation: pulse-slow 6s ease-in-out infinite;
+    }
+  </style>
+  <style id="botc-portal-plaques-css">
+    /* Embossed Victorian Parlor Plaques for Portal Action & Reference Buttons */
+    html.botc-parchment main a.botc-recessed,
+    html.botc-parchment main button.botc-recessed {
+      position: relative;
+      background:
+        radial-gradient(circle at 6px 6px, #8c6430 0 1.45px, transparent 1.9px),
+        radial-gradient(circle at calc(100% - 6px) 6px, #8c6430 0 1.45px, transparent 1.9px),
+        radial-gradient(circle at 6px calc(100% - 6px), #8c6430 0 1.45px, transparent 1.9px),
+        radial-gradient(circle at calc(100% - 6px) calc(100% - 6px), #8c6430 0 1.45px, transparent 1.9px),
+        linear-gradient(180deg, rgba(255, 250, 238, 0.88) 0%, rgba(244, 229, 198, 0.82) 52%, rgba(226, 202, 162, 0.86) 100%) !important;
+      border: 1.5px solid #8a6432 !important;
+      border-left-width: 4px !important;
+      border-radius: 0.65rem !important;
+      box-shadow:
+        0 4px 10px rgba(42, 24, 10, 0.2),
+        0 1px 2px rgba(42, 24, 10, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.78),
+        inset 0 -2px 0 rgba(132, 92, 42, 0.22),
+        inset 0 0 0 1px rgba(255, 250, 236, 0.5) !important;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, filter 0.16s ease !important;
+    }
+    html.botc-parchment main a.botc-recessed:hover,
+    html.botc-parchment main button.botc-recessed:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.03);
+      box-shadow:
+        0 7px 16px rgba(42, 24, 10, 0.28),
+        0 2px 4px rgba(42, 24, 10, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        inset 0 -2px 0 rgba(132, 92, 42, 0.3),
+        inset 0 0 0 1px rgba(212, 168, 92, 0.45) !important;
+    }
+    html.botc-parchment main a.botc-recessed:active,
+    html.botc-parchment main button.botc-recessed:active {
+      transform: translateY(1px);
+      box-shadow:
+        0 2px 5px rgba(42, 24, 10, 0.26),
+        inset 0 2px 4px rgba(72, 42, 16, 0.24) !important;
+    }
+
+    /* Wax-seal-matched accent spines & gentle parchment washes */
+    html.botc-parchment #launchDisplayLink {
+      background:
+        radial-gradient(circle at 6px 6px, #8c6430 0 1.6px, transparent 2.05px),
+        radial-gradient(circle at calc(100% - 6px) 6px, #8c6430 0 1.6px, transparent 2.05px),
+        radial-gradient(circle at 6px calc(100% - 6px), #8c6430 0 1.6px, transparent 2.05px),
+        radial-gradient(circle at calc(100% - 6px) calc(100% - 6px), #8c6430 0 1.6px, transparent 2.05px),
+        linear-gradient(135deg, rgba(255, 246, 244, 0.92) 0%, rgba(242, 218, 206, 0.86) 58%, rgba(226, 188, 174, 0.88) 100%) !important;
+      border-color: #8f4742 !important;
+      border-left: 5px solid #7f1d1d !important;
+    }
+    html.botc-parchment #launchPhoneLink {
+      background:
+        radial-gradient(circle at 6px 6px, #8c6430 0 1.6px, transparent 2.05px),
+        radial-gradient(circle at calc(100% - 6px) 6px, #8c6430 0 1.6px, transparent 2.05px),
+        radial-gradient(circle at 6px calc(100% - 6px), #8c6430 0 1.6px, transparent 2.05px),
+        radial-gradient(circle at calc(100% - 6px) calc(100% - 6px), #8c6430 0 1.6px, transparent 2.05px),
+        linear-gradient(135deg, rgba(244, 252, 247, 0.92) 0%, rgba(214, 236, 222, 0.86) 58%, rgba(186, 218, 198, 0.88) 100%) !important;
+      border-color: #3f7a5f !important;
+      border-left: 5px solid #065f46 !important;
+    }
+    html.botc-parchment #launchGrimoireLink {
+      background:
+        radial-gradient(circle at 6px 6px, #8c6430 0 1.6px, transparent 2.05px),
+        radial-gradient(circle at calc(100% - 6px) 6px, #8c6430 0 1.6px, transparent 2.05px),
+        radial-gradient(circle at 6px calc(100% - 6px), #8c6430 0 1.6px, transparent 2.05px),
+        radial-gradient(circle at calc(100% - 6px) calc(100% - 6px), #8c6430 0 1.6px, transparent 2.05px),
+        linear-gradient(135deg, rgba(255, 250, 234, 0.94) 0%, rgba(242, 224, 178, 0.88) 58%, rgba(224, 196, 134, 0.9) 100%) !important;
+      border-color: #8a6432 !important;
+      border-left: 5px solid #784c14 !important;
+    }
+    html.botc-parchment #openScriptsModalBtn,
+    html.botc-parchment main a[href="botc_manual.html"] {
+      border-left-color: #882323 !important;
+    }
+    html.botc-parchment main a[href="botc_characters.html"],
+    html.botc-parchment main a[href="botc_guide.html"],
+    html.botc-parchment #openDownloadModalBtn {
+      border-left-color: #8c6222 !important;
+    }
+
+    /* Stronger hero-plaque depth on the top 3 launch buttons */
+    #launchDisplayLink,
+    #launchPhoneLink,
+    #launchGrimoireLink {
+      padding-top: 0.95rem !important;
+      padding-bottom: 0.95rem !important;
+    }
+    html.botc-parchment #launchDisplayLink,
+    html.botc-parchment #launchPhoneLink,
+    html.botc-parchment #launchGrimoireLink {
+      box-shadow:
+        0 6px 14px rgba(36, 20, 8, 0.28),
+        0 2px 3px rgba(36, 20, 8, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85),
+        inset 0 -3px 0 rgba(92, 60, 24, 0.25),
+        inset 0 0 0 1px rgba(255, 250, 236, 0.56) !important;
+    }
+
+    /* Dark-Mode Matching Embossed Walnut & Burnished-Gold Plaques */
+    html:not(.botc-parchment) main a.botc-recessed,
+    html:not(.botc-parchment) main button.botc-recessed {
+      position: relative;
+      background:
+        radial-gradient(circle at 6px 6px, #cfa55a 0 1.4px, transparent 1.85px),
+        radial-gradient(circle at calc(100% - 6px) 6px, #cfa55a 0 1.4px, transparent 1.85px),
+        radial-gradient(circle at 6px calc(100% - 6px), #cfa55a 0 1.4px, transparent 1.85px),
+        radial-gradient(circle at calc(100% - 6px) calc(100% - 6px), #cfa55a 0 1.4px, transparent 1.85px),
+        linear-gradient(180deg, #32251b 0%, #241a13 55%, #1a120c 100%) !important;
+      border: 1.5px solid #7d5c2e !important;
+      border-left-width: 4px !important;
+      border-radius: 0.65rem !important;
+      box-shadow:
+        0 5px 12px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(235, 198, 130, 0.28),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.45) !important;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, filter 0.16s ease !important;
+    }
+    html:not(.botc-parchment) main a.botc-recessed:hover,
+    html:not(.botc-parchment) main button.botc-recessed:hover {
+      transform: translateY(-2px);
+      border-color: #c9a055 !important;
+      filter: brightness(1.08);
+      box-shadow:
+        0 8px 18px rgba(0, 0, 0, 0.68),
+        0 0 12px rgba(212, 166, 86, 0.16),
+        inset 0 1px 0 rgba(255, 224, 160, 0.36),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.5) !important;
+    }
+    html:not(.botc-parchment) #launchDisplayLink {
+      background:
+        radial-gradient(circle at 6px 6px, #e0b467 0 1.6px, transparent 2px),
+        radial-gradient(circle at calc(100% - 6px) 6px, #e0b467 0 1.6px, transparent 2px),
+        radial-gradient(circle at 6px calc(100% - 6px), #e0b467 0 1.6px, transparent 2px),
+        radial-gradient(circle at calc(100% - 6px) calc(100% - 6px), #e0b467 0 1.6px, transparent 2px),
+        linear-gradient(135deg, #3c1e1d 0%, #2a1714 60%, #1c0f0d 100%) !important;
+      border-left: 5px solid #b91c1c !important;
+    }
+    html:not(.botc-parchment) #launchPhoneLink {
+      background:
+        radial-gradient(circle at 6px 6px, #e0b467 0 1.6px, transparent 2px),
+        radial-gradient(circle at calc(100% - 6px) 6px, #e0b467 0 1.6px, transparent 2px),
+        radial-gradient(circle at 6px calc(100% - 6px), #e0b467 0 1.6px, transparent 2px),
+        radial-gradient(circle at calc(100% - 6px) calc(100% - 6px), #e0b467 0 1.6px, transparent 2px),
+        linear-gradient(135deg, #173026 0%, #13221c 60%, #0d1713 100%) !important;
+      border-left: 5px solid #10b981 !important;
+    }
+    html:not(.botc-parchment) #launchGrimoireLink {
+      background:
+        radial-gradient(circle at 6px 6px, #e0b467 0 1.6px, transparent 2px),
+        radial-gradient(circle at calc(100% - 6px) 6px, #e0b467 0 1.6px, transparent 2px),
+        radial-gradient(circle at 6px calc(100% - 6px), #e0b467 0 1.6px, transparent 2px),
+        radial-gradient(circle at calc(100% - 6px) calc(100% - 6px), #e0b467 0 1.6px, transparent 2px),
+        linear-gradient(135deg, #3c2c16 0%, #2b1f10 60%, #1d150b 100%) !important;
+      border-left: 5px solid #d99b32 !important;
+    }
+    html:not(.botc-parchment) #openScriptsModalBtn,
+    html:not(.botc-parchment) main a[href="botc_manual.html"] {
+      border-left-color: #9f1239 !important;
+    }
+    html:not(.botc-parchment) main a[href="botc_characters.html"],
+    html:not(.botc-parchment) main a[href="botc_guide.html"],
+    html:not(.botc-parchment) #openDownloadModalBtn {
+      border-left-color: #b47c2a !important;
+    }
+
+    /* Game Room Panel — matching embossed parlor plaque */
+    html.botc-parchment main > div.botc-recessed.mb-5 {
+      background:
+        radial-gradient(circle at 7px 7px, #8c6430 0 1.6px, transparent 2.05px),
+        radial-gradient(circle at calc(100% - 7px) 7px, #8c6430 0 1.6px, transparent 2.05px),
+        radial-gradient(circle at 7px calc(100% - 7px), #8c6430 0 1.6px, transparent 2.05px),
+        radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), #8c6430 0 1.6px, transparent 2.05px),
+        linear-gradient(180deg, rgba(255, 249, 234, 0.86) 0%, rgba(242, 226, 194, 0.82) 58%, rgba(226, 202, 160, 0.86) 100%) !important;
+      border: 1.5px solid #8a6432 !important;
+      border-left: 4px solid #7c5624 !important;
+      border-radius: 0.7rem !important;
+      box-shadow:
+        0 5px 12px rgba(42, 24, 10, 0.2),
+        0 1px 2px rgba(42, 24, 10, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.78),
+        inset 0 -2px 0 rgba(124, 86, 36, 0.2),
+        inset 0 0 0 1px rgba(255, 250, 236, 0.48) !important;
+    }
+    html:not(.botc-parchment) main > div.botc-recessed.mb-5 {
+      background:
+        radial-gradient(circle at 7px 7px, #cfa55a 0 1.5px, transparent 1.95px),
+        radial-gradient(circle at calc(100% - 7px) 7px, #cfa55a 0 1.5px, transparent 1.95px),
+        radial-gradient(circle at 7px calc(100% - 7px), #cfa55a 0 1.5px, transparent 1.95px),
+        radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), #cfa55a 0 1.5px, transparent 1.95px),
+        linear-gradient(180deg, #2e2219 0%, #211811 60%, #17100b 100%) !important;
+      border: 1.5px solid #7d5c2e !important;
+      border-left: 4px solid #b88a3c !important;
+      border-radius: 0.7rem !important;
+      box-shadow:
+        0 6px 14px rgba(0, 0, 0, 0.52),
+        inset 0 1px 0 rgba(235, 198, 130, 0.24),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.42) !important;
+    }
+
+    /* Exact pixel-matched heights & bevels for Room input, Password, New, and Copy */
+    #roomCodeInput,
+    label:has(#roomPasswordCheck),
+    #newRoomBtn,
+    #copyRoomUrlBtn {
+      height: 2.5rem !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      box-sizing: border-box !important;
+      border-radius: 0.55rem !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      line-height: 1 !important;
+      vertical-align: middle !important;
+    }
+    #roomCodeInput {
+      display: block !important;
+      line-height: calc(2.5rem - 2px) !important;
+    }
+    html.botc-parchment label:has(#roomPasswordCheck),
+    html.botc-parchment #copyRoomUrlBtn {
+      background: linear-gradient(180deg, rgba(255, 250, 238, 0.94) 0%, rgba(236, 218, 184, 0.92) 100%) !important;
+      border: 1.5px solid #8a6432 !important;
+      box-shadow: 0 2px 5px rgba(42, 24, 10, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.8), inset 0 -1px 0 rgba(124, 86, 36, 0.22) !important;
+      color: #2b1d0e !important;
+    }
+    html.botc-parchment label:has(#roomPasswordCheck):hover,
+    html.botc-parchment #copyRoomUrlBtn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.03);
+      box-shadow: 0 4px 8px rgba(42, 24, 10, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+    }
+    html.botc-parchment #newRoomBtn {
+      border: 1.5px solid #7c5218 !important;
+      box-shadow: 0 2px 6px rgba(42, 24, 10, 0.22), inset 0 1px 0 rgba(255, 238, 190, 0.6), inset 0 -1px 0 rgba(92, 58, 14, 0.35) !important;
+    }
+    html.botc-parchment #newRoomBtn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.04);
+      box-shadow: 0 4px 9px rgba(42, 24, 10, 0.28), inset 0 1px 0 rgba(255, 244, 206, 0.72) !important;
+    }
+
+    /* Active Rooms Bubbles — raised brass-rimmed parlor tokens */
+    html.botc-parchment .active-room-pill {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 0.25rem !important;
+      padding: 0.28rem 0.7rem !important;
+      border-radius: 9999px !important;
+      background: linear-gradient(180deg, rgba(255, 250, 236, 0.92) 0%, rgba(235, 214, 174, 0.92) 100%) !important;
+      border: 1.5px solid #8c6430 !important;
+      color: #2b1d0e !important;
+      box-shadow: 0 2px 4px rgba(42, 24, 10, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.78), inset 0 -1px 0 rgba(124, 86, 36, 0.18) !important;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease !important;
+    }
+    html.botc-parchment .active-room-pill:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.04);
+      box-shadow: 0 4px 8px rgba(42, 24, 10, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+    }
+    html.botc-parchment .active-room-pill.bg-amber-950\/90 {
+      background: linear-gradient(180deg, #f3d796 0%, #c89238 100%) !important;
+      border-color: #6e4512 !important;
+      color: #231404 !important;
+      box-shadow: 0 2px 6px rgba(42, 24, 10, 0.24), inset 0 1px 0 rgba(255, 244, 210, 0.72) !important;
+    }
+    html:not(.botc-parchment) .active-room-pill {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 0.25rem !important;
+      padding: 0.28rem 0.7rem !important;
+      border-radius: 9999px !important;
+      background: linear-gradient(180deg, #33251b 0%, #1e150f 100%) !important;
+      border: 1.5px solid #7d5c2e !important;
+      color: #f3e4c6 !important;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(235, 198, 130, 0.24) !important;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease !important;
+    }
+    html:not(.botc-parchment) .active-room-pill:hover {
+      transform: translateY(-1px);
+      border-color: #c9a055 !important;
+    }
+    html:not(.botc-parchment) .active-room-pill.bg-amber-950\/90 {
+      background: linear-gradient(180deg, #5a3c16 0%, #3a250b 100%) !important;
+      border-color: #d99b32 !important;
+      color: #fde68a !important;
+    }
+
+    /* Loaded Scripts Modal cards — subtle embossed bookplates */
+    html.botc-parchment #scriptsModal a {
+      background:
+        radial-gradient(circle at 5px 5px, #8c6430 0 1.25px, transparent 1.65px),
+        radial-gradient(circle at calc(100% - 5px) 5px, #8c6430 0 1.25px, transparent 1.65px),
+        radial-gradient(circle at 5px calc(100% - 5px), #8c6430 0 1.25px, transparent 1.65px),
+        radial-gradient(circle at calc(100% - 5px) calc(100% - 5px), #8c6430 0 1.25px, transparent 1.65px),
+        linear-gradient(180deg, rgba(255, 250, 238, 0.92) 0%, rgba(242, 226, 194, 0.88) 100%) !important;
+      border: 1.5px solid #8a6432 !important;
+      border-left: 3.5px solid #8c6222 !important;
+      box-shadow: 0 2px 6px rgba(42, 24, 10, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease !important;
+    }
+    html.botc-parchment #scriptsModal a:hover {
+      transform: translateY(-1.5px);
+      filter: brightness(1.03);
+      box-shadow: 0 5px 12px rgba(42, 24, 10, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+    }
+    html.botc-parchment #scriptsModal a[class*="hover:border-rose-"] {
+      border-left-color: #882323 !important;
+    }
+    html.botc-parchment #scriptsModal a[class*="hover:border-emerald-"] {
+      border-left-color: #065f46 !important;
+    }
+
+    /* Dark Mode Matching Embossed Bookplates for Loaded Scripts Modal */
+    html:not(.botc-parchment) #scriptsModal a {
+      background:
+        radial-gradient(circle at 5px 5px, #cfa55a 0 1.25px, transparent 1.65px),
+        radial-gradient(circle at calc(100% - 5px) 5px, #cfa55a 0 1.25px, transparent 1.65px),
+        radial-gradient(circle at 5px calc(100% - 5px), #cfa55a 0 1.25px, transparent 1.65px),
+        radial-gradient(circle at calc(100% - 5px) calc(100% - 5px), #cfa55a 0 1.25px, transparent 1.65px),
+        linear-gradient(180deg, #34261c 0%, #241912 60%, #1a120c 100%) !important;
+      border: 1.5px solid #8a6634 !important;
+      border-left: 3.5px solid #d99b32 !important;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(235, 198, 130, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.4) !important;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease, filter 0.14s ease !important;
+    }
+    html:not(.botc-parchment) #scriptsModal a:hover {
+      transform: translateY(-1.5px);
+      border-color: #d9b066 !important;
+      filter: brightness(1.1);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.65), 0 0 10px rgba(212, 166, 86, 0.16), inset 0 1px 0 rgba(255, 224, 160, 0.34) !important;
+    }
+    html:not(.botc-parchment) #scriptsModal a[class*="hover:border-rose-"] {
+      background:
+        radial-gradient(circle at 5px 5px, #d9b066 0 1.25px, transparent 1.65px),
+        radial-gradient(circle at calc(100% - 5px) 5px, #d9b066 0 1.25px, transparent 1.65px),
+        radial-gradient(circle at 5px calc(100% - 5px), #d9b066 0 1.25px, transparent 1.65px),
+        radial-gradient(circle at calc(100% - 5px) calc(100% - 5px), #d9b066 0 1.25px, transparent 1.65px),
+        linear-gradient(135deg, #3a201e 0%, #261614 60%, #1b0f0e 100%) !important;
+      border-left-color: #b91c1c !important;
+    }
+    html:not(.botc-parchment) #scriptsModal a[class*="hover:border-emerald-"] {
+      background:
+        radial-gradient(circle at 5px 5px, #d9b066 0 1.25px, transparent 1.65px),
+        radial-gradient(circle at calc(100% - 5px) 5px, #d9b066 0 1.25px, transparent 1.65px),
+        radial-gradient(circle at 5px calc(100% - 5px), #d9b066 0 1.25px, transparent 1.65px),
+        radial-gradient(circle at calc(100% - 5px) calc(100% - 5px), #d9b066 0 1.25px, transparent 1.65px),
+        linear-gradient(135deg, #1a2f26 0%, #14221c 60%, #0e1813 100%) !important;
+      border-left-color: #10b981 !important;
+    }
+    html:not(.botc-parchment) #scriptsModal a .font-bold,
+    html:not(.botc-parchment) #scriptsModal a div > div:first-child {
+      color: #f5e6c8 !important;
     }
   </style>
 </head>
@@ -314,7 +671,7 @@
           <span><span data-botc-icon="sparkles" data-botc-icon-class="w-3.5 h-3.5"></span></span>
           <span>Custom Scripts</span>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <a href="script_devout.html" class="group p-3 rounded-xl bg-stone-950/90 hover:bg-stone-800/80 border border-stone-800 hover:border-rose-700/70 transition flex items-center justify-between shadow-sm active:scale-[0.98]">
             <div class="min-w-0">
               <div class="cinzel text-xs sm:text-sm font-bold text-stone-100 group-hover:text-rose-300 transition-colors truncate">Devout Theists</div>
@@ -488,7 +845,7 @@
 
   <!-- Download BOTC-App & System Requirements Modal -->
   <div id="downloadAppModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="bg-stone-900 border border-sky-800/80 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl relative text-left text-stone-200 max-h-[90vh] overflow-y-auto">
+    <div class="botc-brass-card rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl relative text-left text-stone-200 max-h-[90vh] overflow-y-auto">
       <button id="closeDownloadModalTopBtn" type="button" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-300 hover:text-white font-bold text-xs flex items-center justify-center transition">✕</button>
 
       <div class="flex items-center gap-3 mb-4 pr-8">
@@ -577,7 +934,7 @@
 
   <!-- Room Password Setup / Unlock Modal -->
   <div id="roomPasswordModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4">
-    <div class="w-full max-w-sm rounded-2xl bg-stone-900 border border-amber-700/70 shadow-2xl p-5 space-y-4 text-left">
+    <div class="botc-brass-card w-full max-w-sm rounded-2xl shadow-2xl p-5 space-y-4 text-left">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <span class="text-xl"><span data-botc-icon="lock" data-botc-icon-class="w-3.5 h-3.5"></span></span>
